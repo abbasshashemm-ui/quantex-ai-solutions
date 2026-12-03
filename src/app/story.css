@@ -333,6 +333,12 @@
     bottom: 2.75rem;
   }
 
+  /* The copy fills the lower half: the scrim covers it completely. */
+  .js .story__stage::after {
+    height: 62%;
+    background: linear-gradient(to top, var(--story-bg) 62%, transparent);
+  }
+
   .story__title {
     font-size: clamp(2.5rem, 11vw, 3.25rem);
   }
@@ -343,6 +349,7 @@
 
   /* On a phone the copy names the layer; side labels would only crowd it. */
   .js .story__labels,
+  .js .story__rail,
   .js .story.is-3d .story__readout {
     display: none;
   }

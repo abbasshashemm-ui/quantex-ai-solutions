@@ -293,7 +293,8 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
     camera.aspect = width / height;
     // Put the sculpture where the copy is not: beside it on wide screens, above it on phones.
     if (options.framing === "centred") camera.clearViewOffset();
-    else if (small()) camera.setViewOffset(width, height, 0, height * 0.22, width, height);
+    // On phones, between the header and the copy (the copy takes the lower half).
+    else if (small()) camera.setViewOffset(width, height, 0, height * 0.16, width, height);
     else camera.setViewOffset(width, height, width * (options.rtl ? 0.16 : -0.16), 0, width, height);
     camera.updateProjectionMatrix();
   };
@@ -378,7 +379,8 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
     const layerDistance = 2.2 + 2.9 * lerp(layerRadius(k0), layerRadius(k1), f);
     const fit = Math.max(1, 0.92 / camera.aspect);
     // In its own frame (service pages) the camera comes a little closer.
-    const frame = options.framing === "centred" ? 0.82 : 1;
+    // Phones stand back a little, so the widest layers clear the screen's edges.
+    const frame = options.framing === "centred" ? 0.82 : small() ? 1.14 : 1;
     const distance = lerp(pose.distance, layerDistance, mix) * fit * LENS * frame;
     // The sculpture leans a few degrees towards the pointer.
     const el = MathUtils.degToRad(Math.min(89.5, pose.elevation - pointer.y * 3 * life));

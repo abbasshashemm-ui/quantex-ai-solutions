@@ -116,8 +116,14 @@
   right: 9px;
 }
 
+/*
+ * On a phone the figures would sit on the chrome and on each other: the
+ * brackets, corner markers and orbit carry the idea on their own, and a
+ * leader line would cross the copy.
+ */
 @media (max-width: 700px) {
-  .hud-coord > span {
-    font-size: 0.625rem;
+  .hud-coord > span,
+  .hud-leader {
+    display: none;
   }
 }
