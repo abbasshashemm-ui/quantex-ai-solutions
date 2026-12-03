@@ -46,7 +46,7 @@ export function ClosingCta() {
           <div className="alu-final__sculpture" aria-hidden>
             <MiniSculpture mode="idle" minWidth={900} />
           </div>
-          <ClosingTitle />
+          <ClosingTitle fallback="No hype. Just work that works." />
           <div className="alu-ctas">
             <Link
               href="/contact"

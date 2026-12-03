@@ -21,6 +21,7 @@ import {
 } from "three";
 import { buildRingGeometry, buildRingSpecs } from "@/components/hero/chrome-geometry";
 import { createLiquidEnvironment } from "./liquid-environment";
+import { LIQUID_PULSE_EVENT } from "./liquid-events";
 
 // Named imports only, so the bundler can leave out the parts of three.js the
 // scene never uses.
@@ -64,12 +65,10 @@ const CHAPTERS: Pose[] = [
   { x: 0, y: REST_Y, turn: 0, spread: 0, wet: 1 },
   // 2 · The trick: it turns, and comes apart into 17 separate triangles.
   { x: 1, y: REST_Y + 0.1, turn: 1.15, spread: 1, wet: 0 },
-  // 3 · The fight: it goes back under.
+  // 3 · The fight: it goes back under while the cards surface.
   { x: 0, y: SUNK_Y, turn: 0.5, spread: 0.25, wet: 0.6 },
-  // 4 · Proof: still under; the liquid is the stage.
-  { x: 0, y: SUNK_Y, turn: 0, spread: 0, wet: 1 },
-  // 5 · The close: it rises again.
-  { x: 0, y: REST_Y, turn: 0, spread: 0, wet: 1 },
+  // 4 · Your business: it rises again beside the question.
+  { x: 1.05, y: REST_Y, turn: 0, spread: 0, wet: 1 },
 ];
 
 function poseAt(chapter: number): Pose {
@@ -375,9 +374,18 @@ export function createLiquidScene(
     addRipple(hit.x, hit.z, 0.4);
   };
   const onPointerDown = (event: PointerEvent) => {
+    // Clicks on the page's own controls are for the controls, not the sea.
+    const target = event.target as Element | null;
+    if (target?.closest("a, button, input, label, textarea, select")) return;
     if (input.current.calm || !surfacePoint(event)) return;
     addRipple(hit.x, hit.z, 1.1);
   };
+  // An answer lands like a drop: a strong ring out from the mark.
+  const onPulse = () => {
+    if (input.current.calm) return;
+    addRipple(mark.position.x, 0.35, 1.4);
+  };
+  window.addEventListener(LIQUID_PULSE_EVENT, onPulse);
   window.addEventListener("pointermove", onPointerMove, { passive: true });
   window.addEventListener("pointerdown", onPointerDown, { passive: true });
 
@@ -511,6 +519,7 @@ export function createLiquidScene(
       observer.disconnect();
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener(LIQUID_PULSE_EVENT, onPulse);
       environment.dispose();
       reflectionTarget.dispose();
       mercuryGeometry.dispose();

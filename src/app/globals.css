@@ -4069,6 +4069,9 @@ span.chat-panel__input {
  */
 .band-dark {
   isolation: isolate;
+  /* The drifting light must not widen the page on phones. clip, not hidden,
+     so nothing inside loses position: sticky. */
+  overflow-x: clip;
 }
 
 .band-dark > .alu-section__inner::before {
@@ -5014,4 +5017,113 @@ span.chat-panel__input {
 
 .qfig-node--hero .qfig-arrow {
   color: var(--void);
+}
+
+/*
+ * ——— Accent: the cyan-lime film (BRAND.md) ———
+ * The accent is light moving over chrome, never a flat fill. On the light
+ * theme, text and icons use deep cyan, because cyan and lime fail contrast
+ * on aluminium. The film only appears where a page opts in: the home page
+ * (.home-liquid) and anything marked .film-text.
+ */
+:root {
+  --film-cyan: #7ef0ff;
+  --film-lime: #d6ff8a;
+  --accent-ink: #0b6b80;
+  --chrome-text: linear-gradient(180deg, #3a404b 0%, #0b0c0f 46%, #5b6270 56%, #1a1d23 100%);
+  --film-sheen: linear-gradient(
+    100deg,
+    transparent 22%,
+    rgb(11 107 128 / 0.55) 38%,
+    rgb(84 120 20 / 0.4) 50%,
+    rgb(11 107 128 / 0.45) 60%,
+    transparent 72%
+  );
+}
+
+:root[data-theme="dark"],
+[data-force-dark] {
+  --accent-ink: #7ef0ff;
+  --chrome-text: linear-gradient(180deg, #ffffff 0%, #e9eef5 38%, #8b95a5 50%, #3a414c 54%, #c5ccd7 72%, #ffffff 100%);
+  --film-sheen: linear-gradient(
+    100deg,
+    transparent 22%,
+    rgb(126 240 255 / 0.6) 38%,
+    rgb(214 255 138 / 0.45) 50%,
+    rgb(126 240 255 / 0.5) 60%,
+    transparent 72%
+  );
+}
+
+.film-text,
+.home-liquid .stat-wall__value,
+.home-liquid .alu-final .alu-section__title {
+  background-image: var(--film-sheen), var(--chrome-text);
+  background-size: 260% 100%, 100% 100%;
+  background-position: 160% 0, 0 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  /* Italic caps lean past their box; keep the last letter inside the clip. */
+  padding-inline-end: 0.08em;
+  animation: film-sheen 7s ease-in-out infinite;
+}
+
+@keyframes film-sheen {
+  50% {
+    background-position: -60% 0, 0 0;
+  }
+}
+
+.home-liquid .page-eyebrow::before {
+  background: linear-gradient(90deg, var(--accent-ink), transparent);
+}
+
+.home-liquid .page-eyebrow--center::before {
+  background: linear-gradient(90deg, transparent, var(--accent-ink));
+}
+
+.home-liquid .page-eyebrow--center::after {
+  background: linear-gradient(90deg, var(--accent-ink), transparent);
+}
+
+.home-liquid .alu-link {
+  color: var(--accent-ink);
+}
+
+.home-liquid :is(a, button, input, textarea, select):focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 3px;
+}
+
+/* The button's sweep of light carries the film. */
+.home-liquid .btn-primary::before {
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    color-mix(in srgb, var(--film-cyan) 50%, transparent) 46%,
+    color-mix(in srgb, var(--film-lime) 45%, transparent) 54%,
+    transparent 70%
+  );
+}
+
+:root[data-theme="dark"] .home-liquid,
+.home-liquid [data-force-dark] {
+  --spot-edge: color-mix(in srgb, var(--film-cyan) 60%, transparent);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :root[data-theme="dark"] .home-liquid .btn-primary:hover,
+  .home-liquid [data-force-dark] .btn-primary:hover {
+    box-shadow: 0 14px 36px -12px color-mix(in srgb, var(--film-cyan) 45%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .film-text,
+  .home-liquid .stat-wall__value,
+  .home-liquid .alu-final .alu-section__title {
+    animation: none;
+  }
 }

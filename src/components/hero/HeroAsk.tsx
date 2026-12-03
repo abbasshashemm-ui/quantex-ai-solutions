@@ -20,6 +20,7 @@ import {
 } from "@/lib/visitor/profiles";
 import { ASK_UI } from "@/lib/visitor/ui";
 import { setVisitorAnswer, useVisitorAnswer } from "@/lib/visitor/store";
+import { pulseLiquid } from "@/components/liquid/liquid-events";
 import {
   nudgePresence,
   setPresenceRest,
@@ -73,9 +74,15 @@ function TypedLine({ text }: { text: string }) {
 export function HeroAsk({
   locale = "en",
   eyebrow = "Beirut AI studio · 10+ paying clients · Replies within 24 hours",
+  heading: Heading = "h1",
+  className = "alu-hero",
 }: {
   locale?: ProfileLocale;
   eyebrow?: ReactNode;
+  /** h1 when the question is the page's hero; h2 when it comes later. */
+  heading?: "h1" | "h2";
+  /** The hero stage animates .alu-hero; elsewhere pass the host's own class. */
+  className?: string;
 }) {
   const ui = ASK_UI[locale];
   const answer = useVisitorAnswer();
@@ -105,6 +112,7 @@ export function HeroAsk({
       setVisitorAnswer({ profile, text: said.slice(0, 80) });
       setPending(false);
       setPresenceThinking(false);
+      pulseLiquid();
     };
     if (reduce) {
       commit();
@@ -136,16 +144,16 @@ export function HeroAsk({
     const line = profile.answerLine;
     return (
       <div
-        className="alu-hero ask ask--answered"
+        className={`${className} ask ask--answered`}
         aria-live="polite"
         style={{ "--type-ms": `${line.length * TYPE_MS}ms` } as CSSProperties}
       >
         <PageEyebrow>
           {ui.youSaid} <q>{answer.text}</q>
         </PageEyebrow>
-        <h1 className="alu-display ask__title ask__title--answer">
+        <Heading className="alu-display ask__title ask__title--answer">
           <TypedLine key={line} text={line} />
-        </h1>
+        </Heading>
         <ol className="ask-steps">
           {profile.steps.map((step, index) => (
             <li key={step.title}>
@@ -173,11 +181,11 @@ export function HeroAsk({
   }
 
   return (
-    <div className="alu-hero ask" data-pending={pending ? "true" : undefined}>
+    <div className={`${className} ask`} data-pending={pending ? "true" : undefined}>
       <PageEyebrow>{eyebrow}</PageEyebrow>
-      <h1 className="alu-display ask__title">
+      <Heading className="alu-display ask__title">
         <span>{ui.question[0]}</span> <span>{ui.question[1]}</span>
-      </h1>
+      </Heading>
       <form className="ask-form" onSubmit={onSubmit}>
         <label htmlFor="ask-input" className="sr-only">
           {ui.inputLabel}

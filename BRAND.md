@@ -2,7 +2,7 @@
 
 The story, voice and visual rules behind the site. Anything we build (pages, sections, components, posts) should be checkable against this file. If something here is wrong, change this file first, then the work.
 
-> **Status.** The story, voice and accent colour are **decided**. The web design is being **reimagined** from this document; the prototype at `/lab/liquid` (liquid metal world) is the approved direction.
+> **Status.** The story, voice and accent colour are **decided**. The web design is being **reimagined** from this document; the liquid metal world that now opens the home page is the approved direction.
 
 ---
 
@@ -168,7 +168,7 @@ The accent is not a flat colour. It is the film of light that moves across chrom
 - **Never a large flat fill.** The ground stays graphite; the accent is light on it, not paint.
 - **Lime never stands alone as a status colour.** Live and healthy states keep signal green (`#1f7a54`), so the two greens never mean the same thing.
 - **On the light theme**, cyan and lime fail contrast as text (about 1.2:1). Use deep cyan `#0b6b80` (5.4:1 on aluminium) for text and icons; the film may still run over chrome.
-- The site's current `--accent` token is graphite. The redesign replaces it with these values; until then, nothing outside `/lab` uses them.
+- In code: `--film-cyan`, `--film-lime`, `--accent-ink` and the `.film-text` class (globals.css). The home page uses them; other pages adopt them as they are rebuilt. The older `--accent` token is still graphite and is not the brand accent.
 
 ### Type — Decided
 
