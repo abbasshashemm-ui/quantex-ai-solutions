@@ -1,0 +1,395 @@
+/*
+ * The home page story. Charcoal, chrome and black only.
+ *
+ * Without JavaScript the chapters read top to bottom like a normal page, with
+ * the still chrome mark above them. The head script adds `js` to <html>
+ * before first paint; from then on the section is a pinned stage and the
+ * chapters crossfade (StoryStage.tsx drives them).
+ */
+
+.story {
+  --story-bg: #161616;
+  --story-ink: #ebebeb;
+  --story-mute: #8e8e8e;
+  --story-line: color-mix(in srgb, #ebebeb 18%, transparent);
+  position: relative;
+  background: var(--story-bg);
+  color: var(--story-ink);
+  isolation: isolate;
+}
+
+.story__stage {
+  position: relative;
+  padding: 7.5rem clamp(1.25rem, 6vw, 5.5rem) 4rem;
+}
+
+.story__visual {
+  width: min(64vw, 26rem);
+  margin: 0 auto 3rem;
+}
+
+.story__poster {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.story__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.story__labels,
+.story__rail,
+.story__readout {
+  display: none;
+}
+
+.story__chapter {
+  max-width: 39rem;
+  margin: 0 0 4.5rem;
+}
+
+.story__kicker {
+  display: flex;
+  gap: 0.9rem;
+  margin: 0;
+  font: 500 0.6875rem/1.5 var(--font-plex-mono), ui-monospace, monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--story-ink);
+}
+
+.story__kicker span {
+  color: var(--story-mute);
+}
+
+.story__title {
+  margin: 0.9rem 0 0;
+  font: 400 clamp(2.75rem, 6.8vw, 6.25rem) / 0.95 var(--font-serif), Georgia, serif;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+  color: var(--story-ink);
+}
+
+/* Emphasis is brushed chrome, not colour. */
+.story__title em {
+  font-style: italic;
+  background: linear-gradient(180deg, #fff 0%, #bdbdb9 48%, #6f6f6c 52%, #e6e6e2 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.story__body {
+  max-width: 31em;
+  margin: 1.1rem 0 0;
+  font-size: clamp(1rem, 1.3vw, 1.125rem);
+  line-height: 1.55;
+  color: var(--story-mute);
+}
+
+.story__more {
+  display: inline-block;
+  margin-top: 1rem;
+  font: 500 0.6875rem/1.5 var(--font-plex-mono), ui-monospace, monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--story-ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--story-line);
+  padding-bottom: 2px;
+}
+
+.story__more:hover {
+  border-color: var(--story-ink);
+}
+
+.story__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1.6rem;
+}
+
+.story__btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0 1.4rem;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f4f4f2, #c9c9c5);
+  color: #0b0b0b;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.story__btn--ghost {
+  background: transparent;
+  color: var(--story-ink);
+  border: 1px solid var(--story-line);
+}
+
+.story__btn:focus-visible,
+.story__more:focus-visible {
+  outline: 2px solid var(--story-ink);
+  outline-offset: 3px;
+}
+
+/* ——— With JavaScript: one pinned stage ——— */
+
+.js .story {
+  height: 1400vh;
+}
+
+.js .story__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  padding: 0;
+}
+
+/* Charcoal centre falling to black at the edges, over the canvas. */
+.js .story__stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(120% 95% at 62% 42%, transparent 35%, rgb(0 0 0 / 0.55) 100%);
+}
+
+/* Keeps the copy readable where the sculpture passes behind it. */
+.js .story__stage::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 58%;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(to top, var(--story-bg) 18%, transparent);
+}
+
+.js .story__visual {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  margin: 0;
+}
+
+/*
+ * The still image sits where the 3D scene draws the mark from above, so the
+ * hand-over is a crossfade, not a jump. Its triangle is 71.3% of the image
+ * height, centred at (50.6%, 39.4%) of it.
+ */
+.js .story__poster {
+  --size: min(80vh, 87vw);
+  --cx: 66vw;
+  --cy: 50vh;
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  left: calc(var(--cx) - var(--size) * 0.5055);
+  top: calc(var(--cy) - var(--size) * 0.3935);
+  transition: opacity 0.6s ease;
+}
+
+[dir="rtl"] .js .story__poster,
+.js [dir="rtl"] .story__poster {
+  --cx: 34vw;
+}
+
+.js .story.is-3d .story__poster {
+  opacity: 0;
+}
+
+.js .story__copy {
+  position: absolute;
+  inset-inline-start: clamp(1.25rem, 6vw, 5.5rem);
+  bottom: clamp(2.5rem, 10vh, 6.5rem);
+  z-index: 5;
+  width: min(39rem, calc(100vw - 2.5rem));
+  pointer-events: none;
+}
+
+.js .story__chapter {
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: 0;
+  width: 100%;
+  margin: 0;
+  opacity: 0;
+  visibility: hidden;
+  will-change: opacity, transform;
+}
+
+.js .story__chapter[data-chapter="intro"] {
+  opacity: 1;
+  visibility: visible;
+}
+
+.story__chapter a {
+  pointer-events: auto;
+}
+
+.js .story__labels {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+
+.story__label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.story__label-in {
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  font: 500 0.6875rem/1 var(--font-plex-mono), ui-monospace, monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--story-ink);
+}
+
+[dir="rtl"] .story__label-in {
+  left: auto;
+  right: 0;
+}
+
+.story__label-in::before {
+  content: "";
+  width: 2.1rem;
+  height: 1px;
+  background: var(--story-line);
+  transition: width 0.3s ease, background 0.3s ease;
+}
+
+.story__label-in span {
+  color: var(--story-mute);
+}
+
+.story__label.is-on .story__label-in::before {
+  width: 3.5rem;
+  background: var(--story-ink);
+}
+
+.js .story__rail {
+  position: absolute;
+  inset-inline-end: clamp(1rem, 3vw, 2.5rem);
+  top: 50%;
+  z-index: 6;
+  display: grid;
+  gap: 0.75rem;
+  transform: translateY(-50%);
+}
+
+.story__rail i {
+  display: block;
+  width: 2px;
+  height: 1.6rem;
+  background: var(--story-line);
+  transition: background 0.3s ease;
+}
+
+.story__rail i.is-on {
+  background: var(--story-ink);
+}
+
+.js .story.is-3d .story__readout {
+  display: block;
+  position: absolute;
+  inset-inline-start: clamp(1.25rem, 6vw, 5.5rem);
+  top: 5.5rem;
+  z-index: 6;
+  margin: 0;
+  direction: ltr;
+  white-space: pre;
+  font: 400 0.6875rem/1.5 var(--font-plex-mono), ui-monospace, monospace;
+  letter-spacing: 0.06em;
+  color: var(--story-mute);
+}
+
+@media (max-width: 700px) {
+  .js .story__poster {
+    --cx: 50vw;
+    --cy: 28vh;
+  }
+
+  [dir="rtl"] .js .story__poster,
+  .js [dir="rtl"] .story__poster {
+    --cx: 50vw;
+  }
+
+  .js .story__copy {
+    bottom: 2.75rem;
+  }
+
+  .story__title {
+    font-size: clamp(2.5rem, 11vw, 3.25rem);
+  }
+
+  .story__body {
+    font-size: 0.95rem;
+  }
+
+  /* On a phone the copy names the layer; side labels would only crowd it. */
+  .js .story__labels,
+  .js .story.is-3d .story__readout {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .story__poster,
+  .story__label-in::before {
+    transition: none;
+  }
+}
+
+/* ——— Arabic ——— The serif and mono have no Arabic; Cairo carries both roles. */
+[dir="rtl"] .story__title {
+  font-family: var(--font-arabic), system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(2.25rem, 5.2vw, 4.5rem);
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+
+[dir="rtl"] .story__title em {
+  font-style: normal;
+}
+
+[dir="rtl"] .story__kicker,
+[dir="rtl"] .story__more,
+[dir="rtl"] .story__label-in {
+  font-family: var(--font-arabic), var(--font-plex-mono), system-ui, sans-serif;
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.js [dir="rtl"] .story__stage::before {
+  background: radial-gradient(120% 95% at 38% 42%, transparent 35%, rgb(0 0 0 / 0.55) 100%);
+}

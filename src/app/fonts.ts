@@ -27,6 +27,27 @@ export const condensed = localFont({
   ],
 });
 
+/** Statements: the large editorial headlines, with an italic for emphasis. */
+export const serif = localFont({
+  variable: "--font-serif",
+  display: "swap",
+  src: [
+    { path: "../fonts/instrument-serif-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/instrument-serif-latin-400-italic.woff2", weight: "400", style: "italic" },
+  ],
+});
+
+/** Instrument readouts, kickers and labels. Small, so not preloaded. */
+export const mono = localFont({
+  variable: "--font-plex-mono",
+  display: "swap",
+  preload: false,
+  src: [
+    { path: "../fonts/ibm-plex-mono-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/ibm-plex-mono-latin-500-normal.woff2", weight: "500", style: "normal" },
+  ],
+});
+
 /**
  * Arabic only. It is not preloaded, and the unicode range means the browser
  * fetches it only when Arabic text is actually on the page; Latin text on
@@ -50,4 +71,4 @@ export const arabic = localFont({
   ],
 });
 
-export const fontVariables = `${outfit.variable} ${condensed.variable} ${arabic.variable}`;
+export const fontVariables = `${outfit.variable} ${condensed.variable} ${serif.variable} ${mono.variable} ${arabic.variable}`;

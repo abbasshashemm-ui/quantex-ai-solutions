@@ -8,15 +8,14 @@ import { buildGlobalSchemas } from "@/lib/seo/json-ld";
 import { THEME_COLOR, THEME_INIT_SCRIPT } from "@/lib/theme/theme";
 import { fontVariables } from "./fonts";
 import "./globals.css";
+import "./story.css";
 
 export const rootViewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: THEME_COLOR.light },
-    { media: "(prefers-color-scheme: dark)", color: THEME_COLOR.dark },
-  ],
+  themeColor: THEME_COLOR,
+  colorScheme: "dark",
 };
 
 /**
@@ -34,6 +33,7 @@ export function RootShell({
   return (
     <html
       lang={lang}
+      data-theme="dark"
       suppressHydrationWarning
       className={`${fontVariables} h-full antialiased`}
     >

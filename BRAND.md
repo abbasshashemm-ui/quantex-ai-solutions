@@ -2,7 +2,7 @@
 
 The story, voice and visual rules behind the site. Anything we build (pages, sections, components, posts) should be checkable against this file. If something here is wrong, change this file first, then the work.
 
-> **Status.** The story and voice are **decided**. The web design is **Quantex OS** (glass): the site is one interface, not a stack of pages. Phase 1 (the shell, the desktop home, Work, Services and the assistant) is built; the remaining pages still carry old layouts inside their windows and are rewritten in phase 2. The liquid metal direction and its cyan-lime accent were dropped.
+> **Status.** The story and voice are **decided**. The web design is **the chrome pyramid** in **charcoal, chrome and black**: the home page is one scroll story in which the logo, seen from the side, is a pyramid whose six layers are the services. Liquid metal, Quantex OS (glass) and the engineering-drawing direction were each built and dropped.
 
 ---
 
@@ -11,16 +11,16 @@ The story, voice and visual rules behind the site. Anything we build (pages, sec
 | Question | Decision |
 | --- | --- |
 | Scope | **Keep** the name Quantex, the wordmark and the chrome triangle-spiral mark. |
-| Web design | **Quantex OS, glass.** A command bar, a dock and windows over a living wallpaper of the triangle. Every page keeps a real URL and is rendered on the server; the OS is how it is presented. |
-| Theme | **Dark only.** The OS has one look; there is no theme toggle. |
+| Web design | **The chrome pyramid.** The home page is one scroll story: the chrome mark seen from above, turned to reveal a pyramid, split into six layers (the services), folded back into the mark. Every word is in the server HTML. |
+| Theme | **One look: charcoal, chrome, black.** No light theme, no toggle. |
 | Personality | **Bold challenger.** Arrogant, but realistic: every claim has proof behind it. |
 | Edge | **Provocative.** It calls out the visitor's current setup and dares them to check it. |
 | What we stand against | **Vibe-coded, template-looking websites and apps**, and **AI used as a toy**: a chat bubble instead of a tool. |
 | AI assistants | **Kept, reframed as tools.** Sold by what they do (book, quote, qualify, check), not as "chatbots". |
 | Tagline | **"No hype. Just work that works."** |
 | Founder | **Signed, not starring.** The studio is the hero; Abbas appears on the about and contact pages and in a signed line near the close. |
-| Headings | **System voice.** Upright, sentence case, the device's own interface font. Condensed italic is kept for the wordmark only. |
-| Accent colour | **Open.** The OS runs on ink, glass and light; ice `#9be6ff` marks focus and selection, amber `#ffbf7a` marks prices. Not yet a brand decision. No pink, no purple. |
+| Headings | **Editorial serif** (Instrument Serif), sentence case, with an italic for the one emphasised phrase. |
+| Colour | **None.** Charcoal `#161616`, black, off-white ink `#ebebeb`, greys, and chrome. Emphasis is brightness and finish, never hue. The one exception is a muted red for form errors. No orange, no pink, no purple. |
 
 ---
 
@@ -143,38 +143,41 @@ These are drafts in the right voice; final copy is written per page against the 
 
 ## 6. Visual identity
 
-### The concept: Quantex OS — Decided
+### The concept: the chrome pyramid — Decided
 
-The site is an operating system. The home page is the **desktop**: one line that says what we do, the command bar, and the apps laid out as panes. Every other page opens as a **window** over it, with its URL shown in the title bar. A **dock** holds the apps; a **menu bar** holds the studio menu (the triangle), the services, the language, Beirut time and "Start a project". The **assistant** is an app that stays open while you move between pages. **⌘K** (or Ask) opens the command bar anywhere: type what your business does and it says where to start; type an app, service, price or guide and it opens it; type anything else and the assistant answers.
+The mark is seventeen nested triangles; each corner sits 7.8% along the edge of the ring before it. Seen from above, the stack is the logo. Seen from the side, it is a pyramid. The home page tells that as one camera move:
+
+1. **"It looks like magic."** Straight down on the chrome mark.
+2. **"And it's engineering."** The camera tilts; the rings rise into a twisted pyramid.
+3. **"Six layers. Take one, or the whole stack."** The pyramid separates into six layers.
+4. **The services**, base to apex: system design, websites, SEO, custom software, automation, AI assistants. The camera climbs layer by layer; the layer being described is mirror chrome and in focus, the rest are black chrome and out of focus.
+5. **"If it works here, it works anywhere."** The pyramid folds back into the mark, with the call to action.
+
+The pyramid says the layers build on each other; the copy says clients can take one layer on its own. Keep both.
 
 Rules:
-- Every window is a real page with a real URL, rendered on the server. Nothing important exists only inside JavaScript.
-- Dragging and resizing are a desktop bonus (mouse, wide screen). On phones a window is the page and the document scrolls.
-- The dock stays plain enough for a visitor who has never used a computer much: icon plus label on phones, label on hover on desktop.
+- The 3D scene (three.js, real depth of field) loads after first paint and only on hardware-accelerated WebGL. Everyone else, and the first moment for everyone, sees the still chrome mark in the same place.
+- Without JavaScript the chapters read top to bottom as a normal page.
+- Depth of field is switched off on phones with four cores or fewer, or four gigabytes of memory or less; the rest of the story stays.
 
-### Ground and glass — Decided
+### Ground — Decided
 
-Near-black ground `#05070a`. Panes are frosted glass: translucent graphite with a 1px light rim and a soft shadow. Ink `#f2f5f8`, secondary text at 70% and 48%. Mint `#7ef0b8` is reserved for "live".
-
-**Performance rule:** real blur (backdrop-filter) only on screens with a mouse. On touch screens the same panes are tinted, nearly opaque glass with no live blur; the menu bar and dock keep theirs because they are small.
-
-### The wallpaper — Decided
-
-The triangle's seventeen nested rings, drawn as lines of light (2D canvas, no 3D library), turning slowly over drifting pools of teal, deep blue and amber. At most 30 frames a second (15 on phones), stopped when the tab is hidden, drawn once under reduced motion. On phones it sits low, under the type, never behind it.
+Charcoal `#161616` falling to black at the edges. Surfaces `#1b1b1b` and `#222222`, rules at 12% and 24% white. Ink `#ebebeb`, secondary text `#9a9a9a` and `#8e8e8e`. Buttons are a chrome pill (light-to-mid grey gradient, black text) or an outline.
 
 ### Type — Decided
 
 | Register | Typeface | Where |
 | --- | --- | --- |
-| **Interface** (everything) | The device's system font (SF, Segoe, Roboto), 650 for headings, tight tracking | All text. Costs no download. |
-| **Wordmark** | Barlow Condensed 800 italic | "Quantex" in the menu bar. Nothing else. |
-| Mono | The system mono | Window locations, step numbers |
-| Arabic | Cairo | All Arabic text |
+| **Statements** | Instrument Serif 400, italic for emphasis | Headlines, page and section titles |
+| **Reading** | Outfit 400 / 500 | Body text, buttons, navigation |
+| **Instrument** | IBM Plex Mono 400 / 500, uppercase, tracked | Kickers, labels, layer names, the camera readout |
+| **Wordmark** | Outfit 500, tracked caps, beside a drawn triangle | "Quantex" in the header and footer |
+| Arabic | Cairo | All Arabic text, in every register |
 
 ### Motion — Draft
 
-- Windows open with a short rise; menus pop; nothing bounces.
-- Dock icons lift on hover (mouse only).
+- The scroll drives the camera; the camera eases toward the scroll, it never jumps.
+- Copy crossfades between chapters; nothing bounces.
 - Reduced motion is respected everywhere.
 - **Performance is a brand promise:** if an effect costs load time on a mid-range phone, it goes.
 

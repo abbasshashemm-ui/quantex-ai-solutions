@@ -5,7 +5,6 @@ import { CONVERSION_EVENTS } from "@/lib/analytics/events";
 import { SITE_NAV } from "@/lib/site/contact";
 import { BrandLogo } from "./BrandLogo";
 import { MobileNav } from "./MobileNav";
-import { ThemeToggle } from "./ThemeToggle";
 import { ServicesNavDropdown } from "./ServicesNavDropdown";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { usePathname } from "next/navigation";
@@ -76,7 +75,6 @@ export function Navbar() {
             {startLabel}
           </Link>
           <LanguageSwitcher className="hidden sm:flex" />
-          <ThemeToggle />
           <MobileNav />
         </div>
       </nav>

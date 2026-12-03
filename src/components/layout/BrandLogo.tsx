@@ -22,11 +22,13 @@ export function BrandLogo({
   priority = false,
   variant = "full",
 }: BrandLogoProps) {
-  // The wordmark is live text in the same condensed italic as the headlines,
-  // so it needs no image and always matches the theme.
+  // The wordmark is live text beside a drawn triangle, so it needs no image.
   if (variant === "full") {
     return (
-      <span className={`brand-wordmark ${className ?? "text-heading"}`}>
+      <span className={`brand-wordmark ${className ?? ""}`}>
+        <svg viewBox="0 0 20 18" aria-hidden className="brand-wordmark__mark">
+          <path d="M10 1 19 17H1Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+        </svg>
         Quantex
       </span>
     );
