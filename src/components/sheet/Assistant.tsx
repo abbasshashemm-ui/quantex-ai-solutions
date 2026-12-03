@@ -6,10 +6,9 @@ import { useSalesChat } from "@/components/chat/useSalesChat";
 import { CONVERSION_EVENTS, trackConversion } from "@/lib/analytics/events";
 import { buildWhatsAppQuoteUrl } from "@/lib/chat/whatsapp";
 import { CHAT_MESSAGE_LIMITS } from "@/lib/sanitize/chat-message";
-import { Glyph } from "./Glyph";
 
 const STARTERS = ["Build a website", "AI assistants", "What does it cost?"] as const;
-const LOCATION = "os_assistant";
+const LOCATION = "assistant_sheet";
 
 function textOf(message: UIMessage): string {
   return message.parts
@@ -19,11 +18,11 @@ function textOf(message: UIMessage): string {
 }
 
 /**
- * The live assistant, as an app. It is the same assistant we build for
- * clients, answering from what Quantex actually offers. Loaded only when the
- * visitor opens it, because the chat library is large.
+ * The live assistant. It is the same assistant we build for clients,
+ * answering from what Quantex actually offers. Loaded only when the visitor
+ * opens it, because the chat library is large.
  */
-export function AssistantApp({ question }: { question: { text: string; id: number } | null }) {
+export function Assistant({ question }: { question: { text: string; id: number } | null }) {
   const { messages, sendMessage, regenerate, status, error, clearError } = useSalesChat("terminal");
   const [input, setInput] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
@@ -127,7 +126,7 @@ export function AssistantApp({ question }: { question: { text: string; id: numbe
           }}
         />
         <button type="submit" className="os-chat__send" disabled={busy || !input.trim()} aria-label="Send message">
-          <Glyph name="send" />
+          <svg viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M12 5l-6 6M12 5l6 6" /></svg>
         </button>
       </form>
       <button type="button" className="os-chat__person" onClick={handoff}>

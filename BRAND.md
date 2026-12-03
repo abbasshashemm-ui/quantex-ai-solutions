@@ -2,7 +2,7 @@
 
 The story, voice and visual rules behind the site. Anything we build (pages, sections, components, posts) should be checkable against this file. If something here is wrong, change this file first, then the work.
 
-> **Status.** The story and voice are **decided**. The web design is **Quantex OS** (glass): the site is one interface, not a stack of pages. Phase 1 (the shell, the desktop home, Work, Services and the assistant) is built; the remaining pages still carry old layouts inside their windows and are rewritten in phase 2. The liquid metal direction and its cyan-lime accent were dropped.
+> **Status.** The story and voice are **decided**. The web design is **the drawing** (direction A): the site is one engineering drawing on warm paper. Built so far: the header, the footer (title block), the English home page, Work and Services. The other pages still carry their old layouts inside the new header and footer and are redrawn next. The liquid metal and Quantex OS (glass) directions were dropped.
 
 ---
 
@@ -11,16 +11,16 @@ The story, voice and visual rules behind the site. Anything we build (pages, sec
 | Question | Decision |
 | --- | --- |
 | Scope | **Keep** the name Quantex, the wordmark and the chrome triangle-spiral mark. |
-| Web design | **Quantex OS, glass.** A command bar, a dock and windows over a living wallpaper of the triangle. Every page keeps a real URL and is rendered on the server; the OS is how it is presented. |
-| Theme | **Dark only.** The OS has one look; there is no theme toggle. |
+| Web design | **The drawing.** One continuous engineering drawing: a graph grid, an orange spine with leader-line labels, mono annotations, and the triangle drawn as a technical figure. Not slides: elements cross section edges and the density changes. |
+| Theme | **Light only, on paper.** One look; no theme toggle. Dark appears only as charcoal bands. |
 | Personality | **Bold challenger.** Arrogant, but realistic: every claim has proof behind it. |
 | Edge | **Provocative.** It calls out the visitor's current setup and dares them to check it. |
 | What we stand against | **Vibe-coded, template-looking websites and apps**, and **AI used as a toy**: a chat bubble instead of a tool. |
 | AI assistants | **Kept, reframed as tools.** Sold by what they do (book, quote, qualify, check), not as "chatbots". |
 | Tagline | **"No hype. Just work that works."** |
 | Founder | **Signed, not starring.** The studio is the hero; Abbas appears on the about and contact pages and in a signed line near the close. |
-| Headings | **System voice.** Upright, sentence case, the device's own interface font. Condensed italic is kept for the wordmark only. |
-| Accent colour | **Open.** The OS runs on ink, glass and light; ice `#9be6ff` marks focus and selection, amber `#ffbf7a` marks prices. Not yet a brand decision. No pink, no purple. |
+| Headings | **Upright, bold, tight.** Sentence case, the device's own font at 700 with tight tracking. Condensed italic is kept for the wordmark only. |
+| Colour | **Paper, ink, charcoal and one safety orange.** Paper `#f2f0ea`, ink `#111214`, charcoal `#2e3034`, orange `#ff4a1c`. No pink, no purple, no gradients. |
 
 ---
 
@@ -143,41 +143,49 @@ These are drafts in the right voice; final copy is written per page against the 
 
 ## 6. Visual identity
 
-### The concept: Quantex OS — Decided
+### The concept: the drawing — Decided
 
-The site is an operating system. The home page is the **desktop**: one line that says what we do, the command bar, and the apps laid out as panes. Every other page opens as a **window** over it, with its URL shown in the title bar. A **dock** holds the apps; a **menu bar** holds the studio menu (the triangle), the services, the language, Beirut time and "Start a project". The **assistant** is an app that stays open while you move between pages. **⌘K** (or Ask) opens the command bar anywhere: type what your business does and it says where to start; type an app, service, price or guide and it opens it; type anything else and the assistant answers.
+The site is one engineering drawing. The mark says "it looks like magic; turn it, and it's engineering", so the site is drawn the way an engineer would present it: on a grid, dimensioned, labelled, with nothing hidden.
 
-Rules:
-- Every window is a real page with a real URL, rendered on the server. Nothing important exists only inside JavaScript.
-- Dragging and resizing are a desktop bonus (mouse, wide screen). On phones a window is the page and the document scrolls.
-- The dock stays plain enough for a visitor who has never used a computer much: icon plus label on phones, label on hover on desktop.
+- **One sheet, not slides.** A single orange **spine** runs down the left; each section hangs off it with a node and a leader line to a mono label. Sections differ in shape and density, and things cross their edges (frames overlap, the site check sticks out, the chat card is tilted). If a page starts to look like a deck of equal boxes, it is wrong.
+- **The title block is the footer.** Studio, where it is drawn, contact, languages and a real revision line (never backdated or invented).
+- Every page keeps a real URL and is rendered on the server. Anything that moves sends its finished state in the HTML, so it reads without JavaScript.
 
-### Ground and glass — Decided
+### Colour — Decided
 
-Near-black ground `#05070a`. Panes are frosted glass: translucent graphite with a 1px light rim and a soft shadow. Ink `#f2f5f8`, secondary text at 70% and 48%. Mint `#7ef0b8` is reserved for "live".
+| Role | Colour |
+| --- | --- |
+| Paper (ground) | `#f2f0ea`, with a 48px grid at 7% ink |
+| Ink (text, lines) | `#111214` |
+| Charcoal (dark bands, secondary marks) | `#2e3034` |
+| Muted text | `#6b6a66` |
+| Signal (the spine, prices, fails, the one emphasis) | `#ff4a1c` |
 
-**Performance rule:** real blur (backdrop-filter) only on screens with a mouse. On touch screens the same panes are tinted, nearly opaque glass with no live blur; the menu bar and dock keep theirs because they are small.
-
-### The wallpaper — Decided
-
-The triangle's seventeen nested rings, drawn as lines of light (2D canvas, no 3D library), turning slowly over drifting pools of teal, deep blue and amber. At most 30 frames a second (15 on phones), stopped when the tab is hidden, drawn once under reduced motion. On phones it sits low, under the type, never behind it.
+Orange is for one thing per view. White is used only for sheets laid on the paper (frames, plans, tables).
 
 ### Type — Decided
 
 | Register | Typeface | Where |
 | --- | --- | --- |
-| **Interface** (everything) | The device's system font (SF, Segoe, Roboto), 650 for headings, tight tracking | All text. Costs no download. |
-| **Wordmark** | Barlow Condensed 800 italic | "Quantex" in the menu bar. Nothing else. |
-| Mono | The system mono | Window locations, step numbers |
+| Everything | The device's system font, 700 for headings with tight tracking | All text. Costs no download. |
+| Annotations | The system mono, small capitals with tracking | Labels, figure numbers, measurements |
+| Wordmark | Barlow Condensed 800 italic | "QUANTEX" in the header. Nothing else. |
 | Arabic | Cairo | All Arabic text |
 
-### Motion — Draft
+### The home page's moving parts — Decided
 
-- Windows open with a short rise; menus pop; nothing bounces.
-- Dock icons lift on hover (mouse only).
+1. **The triangle turns** as you scroll: flat spiral, then a tunnel pulling straight back from the viewer, then flat again with the 7.8% rule marked. The headline lights up in step. Pinned only while it plays; reduced motion shows the last step and does not pin.
+2. **One question changes the page.** "What does your business do?" marks where to start in the price table and swaps the sample conversation. Matched in the browser, kept for the tab only.
+3. **Work, taken apart.** One project drawn as exploded layers (domain, hosting, code, analytics, design), each stamped "owned by client". The layers must be true for the project shown.
+4. **EACML, checking.** A sample plan checked rule by rule: stamps land, rows fill, the AI's words are marked as the only words it writes. Labelled as a sample.
+5. **The site check answers in red pen.** The real check runs and its results are drawn as a marked-up page with a plain-word fix list.
+
+### Motion — Decided
+
+- Nothing bounces; stamps settle, layers separate, the pen draws.
 - Reduced motion is respected everywhere.
-- **Performance is a brand promise:** if an effect costs load time on a mid-range phone, it goes.
+- **Performance is a brand promise:** no 3D library, no video, no blur on touch screens. If an effect costs load time on a mid-range phone, it goes.
 
-### Imagery — Draft
+### Imagery — Decided
 
-Real client work in browser frames, real numbers, sample data labelled as such. The triangle is the only abstract image. No stock photos, glowing brains, robots, or AI-generated "futuristic" scenes; those are exactly the look we stand against.
+Real client work in plain frames, real numbers, sample data labelled as such. The triangle and technical drawings are the only illustrations. No stock photos, glowing brains, robots, or AI-generated "futuristic" scenes.

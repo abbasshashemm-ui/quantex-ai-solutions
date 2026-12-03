@@ -1,4 +1,4 @@
-import { ServicesApp } from "@/components/os/apps/ServicesApp";
+import { ServicesPage as ServicesSheet } from "@/components/sheet/pages/ServicesPage";
 import { createPageMetadata } from "@/lib/seo/metadata";
 
 export const dynamic = "force-static";
@@ -12,5 +12,5 @@ export const metadata = createPageMetadata({
 });
 
 export default function ServicesPage() {
-  return <ServicesApp />;
+  return <ServicesSheet />;
 }
