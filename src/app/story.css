@@ -192,8 +192,20 @@
   --cx: 34vw;
 }
 
-.js .story.is-3d .story__poster {
+/* With JavaScript the still mark waits hidden: the 3D mark fades in from
+   nothing, and the still one shows only if the 3D can't run (is-still). */
+.js .story__poster {
   opacity: 0;
+}
+.js .story.is-still .story__poster {
+  opacity: 1;
+}
+.js .story__canvas {
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+.js .story.is-3d .story__canvas {
+  opacity: 1;
 }
 
 .js .story__copy {

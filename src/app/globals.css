@@ -5036,8 +5036,11 @@ h3 em,
   transition: opacity 0.6s ease;
 }
 
-.service-layer.is-3d .service-layer__poster {
+.js .service-layer__poster {
   opacity: 0;
+}
+.js .service-layer.is-still .service-layer__poster {
+  opacity: 1;
 }
 
 .service-layer__caption,
