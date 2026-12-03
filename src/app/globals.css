@@ -4657,8 +4657,8 @@ span.chat-panel__input {
  * ——— Charcoal, chrome, black ———
  * The site's one look (see BRAND.md). It sits last so it wins over the older
  * condensed-italic rules above without rewriting each of them: statements are
- * set in the editorial serif, labels and figures in the mono, buttons are a
- * chrome pill. No colour: emphasis is brightness and finish, never hue.
+ * set in the editorial serif, labels in the mono, and calls to action are
+ * chrome serif italic on a hairline. No colour: emphasis is brightness and finish, never hue.
  */
 body::before {
   background: radial-gradient(120% 80% at 50% 0%, #1b1b1b 0%, #121212 70%);
@@ -4700,38 +4700,226 @@ h2 em,
   font-style: italic;
 }
 
+/*
+ * Y2K chrome: bright sky, a hard dark horizon just below the middle, a bright
+ * floor. Used on type only (emphasis, figures, the wordmark, calls to action),
+ * never on panels, so it stays a finish and not a theme.
+ */
+:root {
+  --chrome-y2k: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #e4e4e1 30%,
+    #9c9c98 47%,
+    #3c3c3a 52%,
+    #7a7a77 62%,
+    #dcdcd8 84%,
+    #ffffff 100%
+  );
+}
+
+.chrome-text,
+h1 em,
+h2 em,
+h3 em,
+.section-heading em,
+.page-title em,
+.alu-display.text-figure,
+.ask-step__price,
+.mock-score__ring strong,
+.brand-wordmark {
+  background-image: var(--chrome-y2k);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.ask-step__price {
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 1.3rem;
+  font-weight: 400;
+  font-style: italic;
+}
+
+.mock-score__ring strong {
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 400;
+}
+
+/* The triangle keeps a solid stroke; text fill does not reach SVG. */
+.brand-wordmark {
+  color: #dcdcd8;
+}
+
+/*
+ * Calls to action: no pill, no box. Chrome serif italic on a hairline, with an
+ * arrow. The hairline is the button's edge; the whole line stays a 48px target.
+ */
 .btn-primary,
 .btn-secondary {
+  position: relative;
   min-height: 3rem;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  padding-inline: 1.4rem;
-  font-family: var(--font-outfit), system-ui, sans-serif;
-  font-size: 0.975rem;
-  font-weight: 500;
-  font-style: normal;
+  justify-content: flex-start;
+  gap: 0.7rem;
+  border: 0;
+  border-radius: 0;
+  padding: 0 0.1rem 0.15rem;
+  background: none;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 1.6rem;
+  font-weight: 400;
+  font-style: italic;
   text-transform: none;
-  letter-spacing: 0;
+  letter-spacing: -0.005em;
+  line-height: 1;
+  color: #d9d9d6;
 }
 
 .btn-primary {
-  background: linear-gradient(180deg, #f4f4f4, #c9c9c9);
-  color: #0b0b0b;
-}
-
-.btn-primary:hover {
-  background: linear-gradient(180deg, #ffffff, #d6d6d6);
-  border-color: transparent;
+  background-image: var(--chrome-y2k);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .btn-secondary {
-  border-color: rgba(235, 235, 235, 0.22);
-  color: var(--foreground);
+  color: rgba(235, 235, 235, 0.62);
 }
 
+.btn-primary::before,
+.btn-secondary::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0.45rem;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.18));
+  transform-origin: left;
+  transition: opacity 0.25s ease, transform 0.35s var(--ease-out);
+}
+
+[dir="rtl"] .btn-primary::before,
+[dir="rtl"] .btn-secondary::before {
+  background: linear-gradient(270deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.18));
+  transform-origin: right;
+}
+
+.btn-secondary::before {
+  opacity: 0.35;
+}
+
+.btn-primary::after,
+.btn-secondary::after {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.9em;
+  font-style: normal;
+  font-weight: 400;
+  -webkit-text-fill-color: currentColor;
+  color: #d9d9d6;
+  transition: translate 0.3s var(--ease-out);
+}
+
+.btn-primary:hover,
 .btn-secondary:hover {
-  background: rgba(235, 235, 235, 0.08);
-  color: var(--foreground);
+  background: none;
+  background-image: var(--chrome-y2k);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  border-color: transparent;
+}
+
+.btn-primary:hover::before,
+.btn-secondary:hover::before {
+  opacity: 1;
+}
+
+.btn-primary:hover::after,
+.btn-secondary:hover::after {
+  translate: 0.3rem 0;
+}
+
+[dir="rtl"] .btn-primary:hover::after,
+[dir="rtl"] .btn-secondary:hover::after {
+  translate: -0.3rem 0;
+}
+
+.btn-primary:focus-visible,
+.btn-secondary:focus-visible {
+  outline: 1px solid #ebebeb;
+  outline-offset: 4px;
+}
+
+/* The serif has no Arabic: Cairo, upright, carries the same role. */
+.rtl-page .btn-primary,
+.rtl-page .btn-secondary,
+[dir="rtl"] .btn-primary,
+[dir="rtl"] .btn-secondary {
+  font-family: var(--font-arabic), system-ui, sans-serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  font-style: normal;
+}
+
+/* ——— Navigation: the serif, chrome where you are ——— */
+.nav-link,
+.nav-lang {
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: rgba(235, 235, 235, 0.66);
+  transition: color 0.2s ease;
+}
+
+.nav-link {
+  font-size: 1.2rem;
+}
+
+.nav-lang {
+  font-size: 1.05rem;
+}
+
+/*
+ * Hover brightens to chrome but stays upright: italics are narrower, so
+ * switching on hover would nudge the links beside it. The current page, the
+ * open menu and the current language are the ones set in chrome italic.
+ */
+.nav-link:hover,
+.nav-lang:hover {
+  color: #ffffff;
+}
+
+.nav-link[aria-current="page"],
+.nav-link[aria-expanded="true"],
+.nav-lang[aria-current] {
+  font-style: italic;
+  background-image: var(--chrome-y2k);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* In the phone menu the links are the page: large serif, one per line. */
+.nav-link--panel {
+  font-size: 2rem;
+  line-height: 1.1;
+  color: #ebebeb;
+}
+
+.rtl-page .nav-link,
+.rtl-page .nav-lang {
+  font-family: var(--font-arabic), system-ui, sans-serif;
+  font-size: 1rem;
+  font-style: normal;
+}
+
+.rtl-page .nav-link--panel {
+  font-size: 1.5rem;
+}
+
+.nav-lang[lang="ar"] {
+  font-family: var(--font-arabic), system-ui, sans-serif;
+  font-style: normal;
 }
 
 .site-header::before {
@@ -4743,6 +4931,7 @@ h2 em,
 }
 
 .site-header__cta {
-  min-height: 2.5rem !important;
-  font-size: 0.875rem;
+  min-height: 2.75rem !important;
+  padding-inline: 0.1rem !important;
+  font-size: 1.3rem;
 }

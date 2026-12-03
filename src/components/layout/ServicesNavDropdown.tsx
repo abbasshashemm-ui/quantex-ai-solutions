@@ -52,7 +52,7 @@ export function ServicesNavDropdown({
         <button
           type="button"
           data-interactive
-          className="flex min-h-12 w-full items-center justify-between text-base text-foreground"
+          className="nav-link nav-link--panel flex min-h-14 w-full items-center justify-between"
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
         >
@@ -117,11 +117,7 @@ export function ServicesNavDropdown({
       <button
         type="button"
         data-interactive
-        className={`inline-flex min-h-12 items-center gap-1.5 rounded-control border px-4 text-sm transition-colors ${
-          open
-            ? "border-line-strong bg-foreground/6 text-foreground"
-            : "border-transparent text-foreground/80 hover:border-foreground/40 hover:bg-foreground/6 hover:text-foreground"
-        }`}
+        className="nav-link inline-flex min-h-12 items-center gap-1.5 px-4"
         aria-expanded={open}
         aria-haspopup="true"
         aria-controls={menuId}

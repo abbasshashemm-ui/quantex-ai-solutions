@@ -162,14 +162,14 @@ Rules:
 
 ### Ground — Decided
 
-Charcoal `#161616` falling to black at the edges. Surfaces `#1b1b1b` and `#222222`, rules at 12% and 24% white. Ink `#ebebeb`, secondary text `#9a9a9a` and `#8e8e8e`. Buttons are a chrome pill (light-to-mid grey gradient, black text) or an outline.
+Charcoal `#161616` falling to black at the edges. Surfaces `#1b1b1b` and `#222222`, rules at 12% and 24% white. Ink `#ebebeb`, secondary text `#9a9a9a` and `#8e8e8e`. No pills and no button boxes: a call to action is Instrument Serif italic in Y2K chrome (bright top, a hard dark horizon just below the middle, bright base) on a 1px hairline, with an arrow. The same chrome is used on type only: emphasised words, prices and figures, the wordmark, and the current page in the navigation. The sculpture's corners flash four-point star glints, one at a time. ✦ separates the parts of a kicker.
 
 ### Type — Decided
 
 | Register | Typeface | Where |
 | --- | --- | --- |
-| **Statements** | Instrument Serif 400, italic for emphasis | Headlines, page and section titles |
-| **Reading** | Outfit 400 / 500 | Body text, buttons, navigation |
+| **Statements** | Instrument Serif 400, italic for emphasis | Headlines, page and section titles, navigation, calls to action, prices |
+| **Reading** | Outfit 400 / 500 | Body text |
 | **Instrument** | IBM Plex Mono 400 / 500, uppercase, tracked | Kickers, labels, layer names, the camera readout |
 | **Wordmark** | Outfit 500, tracked caps, beside a drawn triangle | "Quantex" in the header and footer |
 | Arabic | Cairo | All Arabic text, in every register |

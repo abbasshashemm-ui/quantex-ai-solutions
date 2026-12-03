@@ -75,7 +75,7 @@ export function MobileNav() {
             <li>
               <Link
                 href="/"
-                className="flex min-h-12 items-center border-b border-line text-sm text-foreground transition-colors hover:bg-foreground/6 hover:text-foreground"
+                className="nav-link nav-link--panel flex min-h-14 items-center border-b border-line"
                 onClick={close}
               >
                 {t.nav.home}
@@ -86,7 +86,7 @@ export function MobileNav() {
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className="flex min-h-12 items-center border-b border-line text-sm text-foreground transition-colors hover:bg-foreground/6 hover:text-foreground"
+                  className="nav-link nav-link--panel flex min-h-14 items-center border-b border-line"
                   onClick={close}
                 >
                   {t.nav[NAV_KEY[link.href as keyof typeof NAV_KEY]] ?? link.label}

@@ -93,7 +93,7 @@ export function StoryHome({ lang }: Props) {
           <div className="story__actions">
             <Link
               href={path("/contact")}
-              className="story__btn"
+              className="btn-primary"
               data-interactive
               data-conversion={CONVERSION_EVENTS.CTA_CLICK}
               data-conversion-location="story"
@@ -104,7 +104,7 @@ export function StoryHome({ lang }: Props) {
               href={CONTACT.whatsapp}
               target="_blank"
               rel="noopener noreferrer"
-              className="story__btn story__btn--ghost"
+              className="btn-secondary"
               data-interactive
               data-conversion={CONVERSION_EVENTS.WHATSAPP_CLICK}
               data-conversion-location="story"

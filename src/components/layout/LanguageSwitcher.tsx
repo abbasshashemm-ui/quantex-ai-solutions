@@ -30,11 +30,7 @@ export function LanguageSwitcher({ className = "" }: { className?: string }) {
               aria-label={l.name}
               aria-current={active ? "true" : undefined}
               data-interactive
-              className={`inline-flex min-h-11 min-w-9 items-center justify-center px-1.5 text-xs font-semibold tracking-wide transition-colors ${
-                active
-                  ? "text-foreground underline underline-offset-[6px]"
-                  : "text-foreground/60 hover:text-foreground"
-              }`}
+              className="nav-lang inline-flex min-h-11 min-w-9 items-center justify-center px-1.5"
             >
               {l.label}
             </Link>

@@ -8,6 +8,7 @@ import { MobileNav } from "./MobileNav";
 import { ServicesNavDropdown } from "./ServicesNavDropdown";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { usePathname } from "next/navigation";
+import { splitLang } from "@/lib/i18n/routes";
 import { useChrome } from "@/lib/i18n/use-chrome";
 import { useHeaderOverDark } from "@/lib/visitor/header-tone";
 import { getProfile } from "@/lib/visitor/profiles";
@@ -23,6 +24,12 @@ const NAV_KEY = {
   "/about": "about",
   "/contact": "contact",
 } as const;
+
+/** True on the link's page, or a page below it, in any language. */
+function isCurrent(pathname: string, href: string): boolean {
+  const { base } = splitLang(pathname);
+  return base === href || base.startsWith(`${href}/`);
+}
 
 export function Navbar() {
   const { t, rtl, lang } = useChrome();
@@ -57,7 +64,8 @@ export function Navbar() {
             <li key={link.href}>
               <Link
                 href={link.href}
-                className="inline-flex min-h-11 items-center rounded-control px-3 text-sm text-foreground/80 transition-colors hover:bg-foreground/6 hover:text-foreground sm:px-4"
+                aria-current={isCurrent(pathname, link.href) ? "page" : undefined}
+                className="nav-link inline-flex min-h-11 items-center px-3 sm:px-4"
               >
                 {t.nav[NAV_KEY[link.href as keyof typeof NAV_KEY]] ?? link.label}
               </Link>

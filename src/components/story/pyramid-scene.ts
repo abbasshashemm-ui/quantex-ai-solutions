@@ -1,5 +1,6 @@
 import {
   ACESFilmicToneMapping,
+  AdditiveBlending,
   BufferGeometry,
   CanvasTexture,
   Color,
@@ -115,6 +116,50 @@ function softDot() {
   return new CanvasTexture(canvas);
 }
 
+/** A four-point star with a soft core: the Y2K glint. */
+function starSprite() {
+  const size = 128;
+  const c = size / 2;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext("2d")!;
+  const core = ctx.createRadialGradient(c, c, 0, c, c, c * 0.22);
+  core.addColorStop(0, "rgba(255,255,255,1)");
+  core.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = core;
+  ctx.fillRect(0, 0, size, size);
+  // Two long thin rays and two short ones, so it reads as a star, not a cross.
+  ctx.fillStyle = "#fff";
+  const ray = (angle: number, length: number, waist: number) => {
+    ctx.save();
+    ctx.translate(c, c);
+    ctx.rotate(angle);
+    ctx.beginPath();
+    ctx.moveTo(0, -length);
+    ctx.quadraticCurveTo(waist * 0.15, 0, 0, length);
+    ctx.quadraticCurveTo(-waist * 0.15, 0, 0, -length);
+    ctx.fill();
+    ctx.restore();
+  };
+  ray(0, c * 0.98, 16);
+  ray(Math.PI / 2, c * 0.98, 16);
+  ctx.globalAlpha = 0.5;
+  ray(Math.PI / 4, c * 0.4, 12);
+  ray(-Math.PI / 4, c * 0.4, 12);
+  return new CanvasTexture(canvas);
+}
+
+/** The three corners of each layer's outer ring, in the ring's own plane. */
+const STAR_CORNERS = Array.from({ length: LAYER_COUNT }, (_, k) => k * 3).flatMap((ring) =>
+  [Math.PI / 2, -Math.PI / 6, (-5 * Math.PI) / 6].map((angle, corner) => {
+    const spec = RING_SPECS[ring];
+    const a = angle + spec.rotation;
+    // The corners are rounded, so the tube's tip sits a little inside the vertex.
+    const r = spec.scale * 0.955;
+    return { ring, x: Math.cos(a) * r, z: -Math.sin(a) * r, phase: ring * 1.7 + corner * 2.3 };
+  }),
+);
+
 function specks(count: number, seed: number) {
   let s = seed;
   const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -168,6 +213,27 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
   );
   scene.add(dust, glints);
 
+  // Star glints on the corners of each layer, flashing one at a time.
+  const star = starSprite();
+  const starPositions = new Float32Array(STAR_CORNERS.length * 3);
+  const starColors = new Float32Array(STAR_CORNERS.length * 3);
+  const starGeometry = new BufferGeometry();
+  starGeometry.setAttribute("position", new Float32BufferAttribute(starPositions, 3));
+  starGeometry.setAttribute("color", new Float32BufferAttribute(starColors, 3));
+  const stars = new Points(
+    starGeometry,
+    new PointsMaterial({
+      size: 0.9,
+      map: star,
+      vertexColors: true,
+      transparent: true,
+      depthWrite: false,
+      blending: AdditiveBlending,
+    }),
+  );
+  stars.frustumCulled = false;
+  pyramid.add(stars);
+
   // Post-processing renders off screen, where the canvas's own antialiasing
   // does not apply; a multisampled target keeps the tube edges clean.
   const composer = new EffectComposer(
@@ -208,6 +274,18 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
       mesh.position.y = ringY(i, open, split);
     });
     pyramid.rotation.y = options.calm ? 0 : Math.sin(time * 0.35) * 0.05;
+
+    const position = starGeometry.attributes.position;
+    const color = starGeometry.attributes.color;
+    STAR_CORNERS.forEach((c, n) => {
+      position.setXYZ(n, c.x, ringY(c.ring, open, split) + 0.03, c.z);
+      // A short sharp flash, then dark: sin^8 is near zero most of the cycle.
+      const flash = options.calm ? 0.25 : Math.max(0, Math.sin(time * 0.8 + c.phase)) ** 8;
+      const v = flash * (0.35 + 0.65 * (1 - mix * 0.6));
+      color.setXYZ(n, v, v, v);
+    });
+    position.needsUpdate = true;
+    color.needsUpdate = true;
 
     // The rings lie flat, so the studio is turned with them: from above they
     // see the same hard horizon the hero's rings see face-on, which is what
@@ -302,6 +380,9 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
       (dust.material as PointsMaterial).dispose();
       (glints.material as PointsMaterial).dispose();
       dot.dispose();
+      starGeometry.dispose();
+      (stars.material as PointsMaterial).dispose();
+      star.dispose();
       environment.dispose();
       composer.dispose();
       renderer.dispose();
