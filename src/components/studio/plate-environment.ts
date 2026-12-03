@@ -33,7 +33,7 @@ const DOME_FRAGMENT = /* glsl */ `
   varying vec3 vDirection;
   void main() {
     float y = normalize(vDirection).y;
-    vec3 sky = mix(vec3(2.4), vec3(0.32), smoothstep(0.0, 0.5, y));
+    vec3 sky = mix(vec3(1.5), vec3(0.26), smoothstep(0.0, 0.5, y));
     vec3 ground = mix(vec3(0.012), vec3(0.2), smoothstep(0.02, 0.7, -y));
     gl_FragColor = vec4(mix(ground, sky, smoothstep(-0.006, 0.006, y)), 1.0);
   }
@@ -41,10 +41,10 @@ const DOME_FRAGMENT = /* glsl */ `
 
 /** Tall strips around the plate: [azimuth, width, intensity]. */
 const STRIPS: [number, number, number][] = [
-  [0.5, 1.4, 14],
-  [1.9, 0.6, 20],
-  [3.3, 2.2, 10],
-  [4.6, 0.9, 18],
+  [0.5, 1.4, 8],
+  [1.9, 0.6, 12],
+  [3.3, 2.2, 6],
+  [4.6, 0.9, 10],
 ];
 
 export function createPlateEnvironment(renderer: WebGLRenderer): { texture: Texture; dispose: () => void } {

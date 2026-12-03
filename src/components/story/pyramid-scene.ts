@@ -15,14 +15,13 @@ import {
   Points,
   PointsMaterial,
   Scene,
-  Vector2,
   Vector3,
   WebGLRenderTarget,
   WebGLRenderer,
 } from "three";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
-import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { createGlow } from "@/components/story/glow";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { createStudioEnvironment } from "@/components/hero/chrome-environment";
 import { buildRingGeometry } from "@/components/hero/chrome-geometry";
@@ -278,7 +277,7 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
   // A soft glow on the brightest highlights only. It replaces depth of field,
   // whose blur smeared halos round the chrome and doubled the thin tubes.
   // Skipped on low-power devices (the depthOfField flag).
-  if (options.depthOfField) composer.addPass(new UnrealBloomPass(new Vector2(256, 256), 0.32, 0.55, 0.92));
+  if (options.depthOfField) composer.addPass(createGlow(0.32, 0.55, 1.3));
   composer.addPass(new OutputPass());
 
   let width = 1;

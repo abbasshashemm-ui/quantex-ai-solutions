@@ -29,7 +29,7 @@ import {
 } from "three";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
-import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { createGlow } from "@/components/story/glow";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { createPlateEnvironment } from "@/components/studio/plate-environment";
@@ -395,7 +395,7 @@ export function createPlateScene(canvas: HTMLCanvasElement, options: Options): P
 
   const composer = new EffectComposer(renderer, new WebGLRenderTarget(1, 1, { samples: 4, type: HalfFloatType }));
   composer.addPass(new RenderPass(scene, camera));
-  if (options.bloom) composer.addPass(new UnrealBloomPass(new Vector2(256, 256), 0.42, 0.5, 0.9));
+  if (options.bloom) composer.addPass(createGlow(0.3, 0.5, 1.3));
   composer.addPass(new OutputPass());
 
   let width = 1;
@@ -433,7 +433,9 @@ export function createPlateScene(canvas: HTMLCanvasElement, options: Options): P
     // Where the plate wants to face: a three-quarter turn that the scroll
     // brings round to face-on, plus the pointer, plus a slow sway.
     const goalY = -0.42 + turn * 0.5 + pointer.x * 0.28 * live + Math.sin(time * 0.4) * 0.05 * live;
-    const goalX = 0.1 - pointer.y * 0.2 * live + Math.sin(time * 0.31 + 1) * 0.03 * live;
+    // Kept small: tipped further, the horizon leaves the face and the mirror
+    // goes all sky (white) or all floor (black).
+    const goalX = 0.1 - pointer.y * 0.07 * live + Math.sin(time * 0.31 + 1) * 0.03 * live;
     const k = options.calm ? 1 : 1 - Math.exp(-4 * dt);
     tilt.y += (goalY - tilt.y) * k;
     tilt.x += (goalX - tilt.x) * k;
@@ -448,9 +450,11 @@ export function createPlateScene(canvas: HTMLCanvasElement, options: Options): P
     glintColors.needsUpdate = true;
 
     // The light sweeps across the plate as it turns.
-    // Face-on, the plate mirrors the horizon: a hard line across the middle
-    // that slides as the plate tilts.
-    scene.environmentRotation.set(0.1 + Math.sin(time * 0.17) * 0.06 * live, 0.6 + tilt.y * 1.6 + time * 0.12 * live, 0, "XYZ");
+    // Face-on, the plate mirrors the horizon: a hard line across it. A flat
+    // mirror shows only a thin slice of the world, so the reflection is
+    // turned against the tilt (x 3) to keep the line on the face; otherwise
+    // the plate goes all sky (white) or all floor (black) as it tips.
+    scene.environmentRotation.set(0.17 + (tilt.x - 0.1) * 3 + Math.sin(time * 0.17) * 0.06 * live, 0.6 + tilt.y * 1.6 + time * 0.12 * live, 0, "XYZ");
 
     composer.render();
 

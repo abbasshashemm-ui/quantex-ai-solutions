@@ -29,7 +29,7 @@ import {
 } from "three";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
-import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { createGlow } from "@/components/story/glow";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { createStudioEnvironment } from "@/components/hero/chrome-environment";
@@ -391,7 +391,7 @@ export function createTowerScene(canvas: HTMLCanvasElement, specs: TabletSpec[],
   const composer = new EffectComposer(renderer, new WebGLRenderTarget(1, 1, { samples: 4, type: HalfFloatType }));
   composer.addPass(new RenderPass(scene, camera));
   // A soft glow on the brightest highlights (low-power devices skip it).
-  if (options.depthOfField) composer.addPass(new UnrealBloomPass(new Vector2(256, 256), 0.3, 0.55, 0.92));
+  if (options.depthOfField) composer.addPass(createGlow(0.3, 0.55, 1.3));
   composer.addPass(new OutputPass());
 
   let width = 1;
