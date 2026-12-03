@@ -403,3 +403,70 @@
 .rtl-page .price-col__price {
   font-family: var(--font-serif), serif;
 }
+
+/* ——— HUD framing: corner brackets instead of boxes and browser bars ——— */
+:root :is(.work-frame, .service-layer) {
+  position: relative;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+:root .service-layer {
+  overflow: hidden;
+}
+:root .work-frame__bar {
+  display: none;
+}
+:root .work-frame__shot {
+  overflow: hidden;
+}
+:root :is(.work-frame, .service-layer)::after {
+  --c: rgb(235 235 235 / 0.55);
+  --l: 14px;
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--c), var(--c)) 0 0 / var(--l) 1px,
+    linear-gradient(var(--c), var(--c)) 0 0 / 1px var(--l),
+    linear-gradient(var(--c), var(--c)) 100% 0 / var(--l) 1px,
+    linear-gradient(var(--c), var(--c)) 100% 0 / 1px var(--l),
+    linear-gradient(var(--c), var(--c)) 0 100% / var(--l) 1px,
+    linear-gradient(var(--c), var(--c)) 0 100% / 1px var(--l),
+    linear-gradient(var(--c), var(--c)) 100% 100% / var(--l) 1px,
+    linear-gradient(var(--c), var(--c)) 100% 100% / 1px var(--l);
+  background-repeat: no-repeat;
+}
+
+/* ——— Spec tags: a middot list, not pills ——— */
+.spec-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+  font: 500 0.6875rem/1.8 var(--font-text), system-ui, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.spec-tags li + li::before {
+  content: "·";
+  margin-inline: 0.6rem;
+  color: var(--muted);
+}
+.rtl-page .spec-tags {
+  font: 600 0.85rem/1.8 var(--font-arabic), sans-serif;
+  letter-spacing: 0;
+}
+:root :is(.service-page__aside, .page-shell aside) p.font-medium {
+  font: 400 1.5rem/1.2 var(--font-serif), serif;
+}
+.rtl-page :is(.service-page__aside, .page-shell aside) p.font-medium {
+  font: 700 1.2rem/1.5 var(--font-arabic), sans-serif;
+}
