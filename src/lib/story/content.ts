@@ -101,7 +101,7 @@ const en: StoryCopy = {
     whatsapp: "WhatsApp",
   },
   sculptureLabel:
-    "The Quantex mark, seventeen nested chrome triangles, seen from above and then from the side as a pyramid of six layers.",
+    "The Quantex mark, seventeen nested chrome triangles, seen from above and then from the side as a pyramid of six layers, which at the end turns to dripping, melted chrome.",
 };
 
 const ar: StoryCopy = {
@@ -169,7 +169,7 @@ const ar: StoryCopy = {
     whatsapp: "واتساب",
   },
   sculptureLabel:
-    "شعار كوانتكس: سبعة عشر مثلثاً من الكروم، يُرى من الأعلى ثم من الجانب كهرم من ست طبقات.",
+    "شعار كوانتكس: سبعة عشر مثلثاً من الكروم، يُرى من الأعلى ثم من الجانب كهرم من ست طبقات، يتحول في النهاية إلى كروم ذائب يقطر.",
 };
 
 const fr: StoryCopy = {
@@ -237,7 +237,7 @@ const fr: StoryCopy = {
     whatsapp: "WhatsApp",
   },
   sculptureLabel:
-    "Le logo Quantex, dix-sept triangles de chrome imbriqués, vu de dessus puis de côté comme une pyramide de six couches.",
+    "Le logo Quantex, dix-sept triangles de chrome imbriqués, vu de dessus puis de côté comme une pyramide de six couches, qui devient à la fin du chrome fondu qui coule.",
 };
 
 const STORY: Record<"en" | Locale, StoryCopy> = { en, ar, fr };

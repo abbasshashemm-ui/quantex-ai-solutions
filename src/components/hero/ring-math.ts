@@ -164,6 +164,17 @@ function getRoundedTriangle(): Loop {
   return cachedLoop;
 }
 
+/** The unit triangle's outline: points with outward normals, clockwise. */
+export function getUnitLoop(): { readonly points: readonly Vec2[]; readonly normals: readonly Vec2[] } {
+  return getRoundedTriangle();
+}
+
+/** Tube width and depth for a ring of this scale. */
+export function tubeSize(scale: number): { width: number; depth: number } {
+  const width = TUBE_RADIUS * scale ** TUBE_FALLOFF;
+  return { width, depth: width * TUBE_FLATTEN };
+}
+
 /** The unit triangle's outline points, for renderers that draw it directly. */
 export function getUnitLoopPoints(): readonly (readonly [number, number])[] {
   return getRoundedTriangle().points;

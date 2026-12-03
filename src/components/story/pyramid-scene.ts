@@ -34,9 +34,11 @@ import {
   layerRadius,
   layerY,
   lerp,
+  meltAt,
   poseAt,
   ringY,
 } from "./story-script";
+import { createMeltRings, type MeltRing } from "./melt";
 
 /** The page background. The scene solves for it through the tone mapper. */
 const CHARCOAL = "#161616";
@@ -221,6 +223,19 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
   });
   scene.add(pyramid);
 
+  // The melted chrome at the end of the story, built when the reader gets close to it.
+  const FLOOR = -0.03;
+  const topRingY = ringY(RING_SPECS.length - 1, 1, 0);
+  let melting: MeltRing[] | null = null;
+  const prepareMelt = () => {
+    if (melting) return;
+    melting = createMeltRings(RING_SPECS, small());
+    // The drips are near vertical: they get their own turn of the studio, so
+    // they catch the edge of its horizon (light against dark) as the flat
+    // tops do from above, instead of one flat sheet of white.
+    melting.forEach((m) => (m.material.envMap = environment.texture));
+  };
+
   const dot = softDot();
   const dust = new Points(
     specks(110, 11),
@@ -296,13 +311,29 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
   const render = (p: number, time: number): SceneFrame => {
     const pose = poseAt(p);
     const { open, split, mix, focus } = pose;
+    const melt = meltAt(p);
+    if (p > 0.8) prepareMelt();
 
     // Alive: each ring turns and floats a hair, out of step with its
     // neighbours, so the spiral breathes.
-    const life = options.calm ? 0 : 1;
+    const life = (options.calm ? 0 : 1) * (1 - melt);
     rings.forEach((mesh, i) => {
       mesh.position.y = ringY(i, open, split) + Math.sin(time * 0.9 + i * 0.5) * 0.012 * open * life;
       mesh.rotation.z = Math.sin(time * 0.55 + i * 0.37) * 0.02 * life;
+      const m = melting?.[i];
+      if (m && melt > 0) {
+        // The top has run furthest, down over the layers below.
+        const delay = 0.42 * (1 - ringY(i, 1, 0) / topRingY);
+        m.uniforms.uMelt.value = clamp((melt - delay) / (1 - 0.42), 0, 1);
+        m.uniforms.uLift.value = mesh.position.y;
+        m.uniforms.uFloor.value = FLOOR;
+        m.material.color.copy(materials[layerOf(i)].color);
+        mesh.geometry = m.geometry;
+        mesh.material = m.material;
+      } else {
+        mesh.geometry = geometries[i];
+        mesh.material = materials[layerOf(i)];
+      }
     });
     pyramid.rotation.y = options.calm ? 0 : Math.sin(time * 0.35) * 0.05;
 
@@ -327,6 +358,14 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
       REFLECTION_OFFSET + time * 0.1 * ambient + p * 2.4,
       0,
       "XYZ",
+    );
+    melting?.forEach((m) =>
+      m.material.envMapRotation.set(
+        Math.PI * 0.2 + Math.sin(time * 0.17) * 0.1 * ambient,
+        scene.environmentRotation.y,
+        0,
+        "XYZ",
+      ),
     );
 
     const k0 = Math.floor(focus);
@@ -388,7 +427,9 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
     const sign = pose.azimuth >= 0 ? "+" : "−";
     const readout = `ELEV ${pose.elevation.toFixed(1).padStart(4, "0")}°  AZ ${sign}${Math.abs(pose.azimuth)
       .toFixed(0)
-      .padStart(2, "0")}°  FOCUS ${focusDistance.toFixed(2)} M  ${open < 0.02 ? "VIEW: TOP" : "VIEW: SIDE"}`;
+      .padStart(2, "0")}°  FOCUS ${focusDistance.toFixed(2)} M  ${
+      melt > 0 ? `MELT ${String(Math.round(melt * 100)).padStart(3, "0")}%` : open < 0.02 ? "VIEW: TOP" : "VIEW: SIDE"
+    }`;
 
     // The lock: the layer in focus, or the whole mark before the layers part.
     const lockId = mix > 0.5 ? Math.round(focus) : -1;
@@ -434,6 +475,10 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
     resize,
     dispose: () => {
       geometries.forEach((geometry) => geometry.dispose());
+      melting?.forEach((m) => {
+        m.geometry.dispose();
+        m.material.dispose();
+      });
       materials.forEach((material) => material.dispose());
       dust.geometry.dispose();
       glints.geometry.dispose();
