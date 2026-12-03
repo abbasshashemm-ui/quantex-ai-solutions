@@ -5023,8 +5023,7 @@ span.chat-panel__input {
  * ——— Accent: the cyan-lime film (BRAND.md) ———
  * The accent is light moving over chrome, never a flat fill. On the light
  * theme, text and icons use deep cyan, because cyan and lime fail contrast
- * on aluminium. The film only appears where a page opts in: the home page
- * (.home-liquid) and anything marked .film-text.
+ * on aluminium. It applies across the site.
  */
 :root {
   --film-cyan: #7ef0ff;
@@ -5056,8 +5055,8 @@ span.chat-panel__input {
 }
 
 .film-text,
-.home-liquid .stat-wall__value,
-.home-liquid .alu-final .alu-section__title {
+.stat-wall__value,
+.alu-final .alu-section__title {
   background-image: var(--film-sheen), var(--chrome-text);
   background-size: 260% 100%, 100% 100%;
   background-position: 160% 0, 0 0;
@@ -5076,29 +5075,29 @@ span.chat-panel__input {
   }
 }
 
-.home-liquid .page-eyebrow::before {
+.page-eyebrow::before {
   background: linear-gradient(90deg, var(--accent-ink), transparent);
 }
 
-.home-liquid .page-eyebrow--center::before {
+.page-eyebrow--center::before {
   background: linear-gradient(90deg, transparent, var(--accent-ink));
 }
 
-.home-liquid .page-eyebrow--center::after {
+.page-eyebrow--center::after {
   background: linear-gradient(90deg, var(--accent-ink), transparent);
 }
 
-.home-liquid .alu-link {
+.alu-link {
   color: var(--accent-ink);
 }
 
-.home-liquid :is(a, button, input, textarea, select):focus-visible {
+:is(a, button, input, textarea, select):focus-visible {
   outline: 2px solid var(--accent-ink);
   outline-offset: 3px;
 }
 
 /* The button's sweep of light carries the film. */
-.home-liquid .btn-primary::before {
+.btn-primary::before {
   background: linear-gradient(
     105deg,
     transparent 30%,
@@ -5108,22 +5107,191 @@ span.chat-panel__input {
   );
 }
 
-:root[data-theme="dark"] .home-liquid,
-.home-liquid [data-force-dark] {
+:root[data-theme="dark"],
+[data-force-dark] {
   --spot-edge: color-mix(in srgb, var(--film-cyan) 60%, transparent);
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  :root[data-theme="dark"] .home-liquid .btn-primary:hover,
-  .home-liquid [data-force-dark] .btn-primary:hover {
+  :root[data-theme="dark"] .btn-primary:hover,
+  [data-force-dark] .btn-primary:hover {
     box-shadow: 0 14px 36px -12px color-mix(in srgb, var(--film-cyan) 45%, transparent);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .film-text,
-  .home-liquid .stat-wall__value,
-  .home-liquid .alu-final .alu-section__title {
+  .stat-wall__value,
+  .alu-final .alu-section__title {
+    animation: none;
+  }
+}
+
+/*
+ * ——— Liquid metal skin ———
+ * The rest of the site in the home page's world: a near-black ground, every
+ * page title over the same mercury horizon, chrome pill buttons, dark glass
+ * panels with a cyan rim, tracked caps for labels. Placed last so it wins.
+ */
+:root[data-theme="dark"],
+[data-force-dark] {
+  --void: #05070a;
+  --surface: #0b0d11;
+  --surface-elevated: #111419;
+  --border: #22272f;
+  --line: rgba(238, 240, 244, 0.1);
+  --line-strong: rgba(238, 240, 244, 0.2);
+}
+
+/* Inner pages: the title sits over the liquid horizon, as on the home page. */
+.page-shell {
+  overflow-x: clip;
+}
+
+.page-hero {
+  position: relative;
+  isolation: isolate;
+}
+
+.page-hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  /* Undo the generic dark-zone edge (a short strip pinned to both sides). */
+  inset: 0 auto;
+  height: auto;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 34% 26% at 30% 62%, rgb(126 240 255 / 0.13), transparent 70%),
+    radial-gradient(ellipse 30% 22% at 74% 60%, rgb(214 255 138 / 0.06), transparent 70%),
+    url("/world/liquid-horizon.webp") center bottom / max(100%, 1200px) auto no-repeat;
+  /* The sea lies under the copy, and fades into the page below. */
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 40%, #000 80%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 40%, #000 80%, transparent 100%);
+}
+
+/* Copy that crosses the horizon keeps its contrast. */
+.page-hero :is(p, li, .page-back) {
+  text-shadow: 0 1px 18px rgb(5 7 10 / 0.85);
+}
+
+/* The grid pattern belongs to the aluminium theme, not the dark world. */
+:root[data-theme="dark"] .page-grid-bg {
+  display: none;
+}
+
+/* Page titles are brand moments: chrome with the film. */
+.page-hero .page-title {
+  background-image: var(--film-sheen), var(--chrome-text);
+  background-size: 260% 100%, 100% 100%;
+  background-position: 160% 0, 0 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  padding-inline-end: 0.08em;
+  animation: film-sheen 7s ease-in-out infinite;
+}
+
+/* Labels: tracked capitals with a cyan rule, like the home page's chapters. */
+.page-eyebrow {
+  font-size: 0.72rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+[data-force-dark] .page-eyebrow,
+:root[data-theme="dark"] .page-eyebrow {
+  color: #c9d0da;
+}
+
+/* Arabic joins its letters: no tracking and no forced case. */
+.rtl-page .page-eyebrow,
+:lang(ar) .page-eyebrow {
+  font-size: 0.8rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Buttons: pills. Chrome on the dark ground, graphite on aluminium. */
+.btn-primary,
+.btn-secondary,
+.alu-chip {
+  border-radius: 999px;
+}
+
+.btn-primary,
+.btn-secondary {
+  padding-inline: 1.6rem;
+}
+
+:root[data-theme="dark"] .btn-primary,
+[data-force-dark] .btn-primary {
+  border-color: transparent;
+  background: linear-gradient(180deg, #ffffff 0%, #dfe5ee 45%, #a7b0be 52%, #eef2f7 100%);
+  color: #07080b;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.55);
+}
+
+:root[data-theme="dark"] .btn-primary:hover,
+[data-force-dark] .btn-primary:hover {
+  border-color: transparent;
+  background: linear-gradient(180deg, #ffffff 0%, #e8edf4 45%, #b6bfcc 52%, #f4f7fa 100%);
+}
+
+:root[data-theme="dark"] .btn-secondary,
+[data-force-dark] .btn-secondary {
+  border: 1px solid rgb(255 255 255 / 0.32);
+  background: rgb(255 255 255 / 0.03);
+  color: var(--foreground);
+}
+
+:root[data-theme="dark"] .btn-secondary:hover,
+[data-force-dark] .btn-secondary:hover {
+  border-color: color-mix(in srgb, var(--film-cyan) 70%, transparent);
+  background: rgb(126 240 255 / 0.08);
+  color: var(--foreground);
+}
+
+.ask-form__input {
+  border-width: 1px;
+  border-radius: 999px;
+  padding-inline: 1.25rem;
+}
+
+/* Panels: dark glass with light caught on the top rim. */
+:root[data-theme="dark"] :is(.alu-glass, .glass-panel),
+[data-force-dark] :is(.alu-glass, .glass-panel) {
+  border-color: rgb(255 255 255 / 0.1);
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.055), rgb(255 255 255 / 0.015));
+  box-shadow:
+    inset 0 1px 0 rgb(126 240 255 / 0.22),
+    0 24px 60px -30px rgb(0 0 0 / 0.8);
+}
+
+/* Section rules pick up the film where a list of offers begins. */
+:root[data-theme="dark"] .offer {
+  border-top-color: rgb(255 255 255 / 0.14);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :root[data-theme="dark"] .offer:hover {
+    border-top-color: var(--film-cyan);
+  }
+}
+
+/* Dark bands glow from the horizon in the brand's colours, not grey. */
+.band-dark > .alu-section__inner::before {
+  background:
+    radial-gradient(ellipse 45% 55% at 78% 35%, rgb(126 240 255 / 0.09), transparent 70%),
+    radial-gradient(ellipse 40% 50% at 18% 75%, rgb(214 255 138 / 0.05), transparent 70%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-hero .page-title {
     animation: none;
   }
 }
