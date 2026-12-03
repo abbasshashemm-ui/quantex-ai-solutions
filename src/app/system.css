@@ -422,7 +422,7 @@
 :root .work-frame__shot {
   overflow: hidden;
 }
-:root :is(.work-frame, .service-layer)::after {
+:root :is(.work-frame, .service-layer, .qfig)::after {
   --c: rgb(235 235 235 / 0.55);
   --l: 14px;
   content: "";
@@ -550,4 +550,44 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--muted);
+}
+
+/* ——— Article diagrams: hairlines inside HUD brackets ——— */
+:root .qfig {
+  position: relative;
+  padding: 1.5rem 1.25rem 1.25rem;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+:root .qfig-node,
+:root .qfig-flow__bubble {
+  border: 0;
+  border-top: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  padding-inline: 0;
+}
+:root .qfig-node--hero {
+  border-top-color: #fff;
+  background: none;
+}
+:root .qfig-node--hero :is(li, p, span, dt, dd, .qfig-arrow, .qfig-node__t, .qfig-node__d) {
+  color: var(--foreground);
+}
+:root :is(.qfig-node--ok, .qfig-node--warn) {
+  border-inline-start: 0;
+}
+:root .qfig-node--warn {
+  border-top-color: #fff;
+}
+:root .qfig-split__line span {
+  background: #161616;
+}
+:root .qfig-split__list--ok li::before {
+  color: var(--muted);
+}
+:root .qfig-split__list--warn li::before {
+  color: #fff;
 }
