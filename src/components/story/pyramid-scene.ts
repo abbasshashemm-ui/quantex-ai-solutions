@@ -5,6 +5,7 @@ import {
   Color,
   Float32BufferAttribute,
   Group,
+  HalfFloatType,
   LinearSRGBColorSpace,
   MathUtils,
   Mesh,
@@ -14,6 +15,7 @@ import {
   PointsMaterial,
   Scene,
   Vector3,
+  WebGLRenderTarget,
   WebGLRenderer,
 } from "three";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
@@ -37,7 +39,14 @@ import {
 /** The page background. The scene solves for it through the tone mapper. */
 const CHARCOAL = "#161616";
 const CHROME = new Color("#ffffff");
-const BLACK_CHROME = new Color("#2b2c2e");
+/** Dark, but still a mirror: the reflections stay sharp, only dimmer. */
+const BLACK_CHROME = new Color("#4a4a4a");
+/** The hero's lens. A long lens keeps the mark from distorting. */
+const FOV = 24;
+/** Story distances were set for a 30° lens; this keeps the framing. */
+const LENS = Math.tan((30 * Math.PI) / 360) / Math.tan((FOV * Math.PI) / 360);
+/** Where the hero's light streaks sit at rest (see hero/choreography.ts). */
+const REFLECTION_OFFSET = 0.9;
 
 export type LabelSlot = { x: number; y: number; opacity: number; blur: number; active: boolean };
 
@@ -130,7 +139,7 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
   scene.background = new Color().setRGB(r, g, b, LinearSRGBColorSpace);
   const environment = createStudioEnvironment(renderer);
   scene.environment = environment.texture;
-  const camera = new PerspectiveCamera(30, 1, 0.1, 80);
+  const camera = new PerspectiveCamera(FOV, 1, 0.1, 120);
 
   const materials = Array.from(
     { length: LAYER_COUNT },
@@ -159,7 +168,12 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
   );
   scene.add(dust, glints);
 
-  const composer = new EffectComposer(renderer);
+  // Post-processing renders off screen, where the canvas's own antialiasing
+  // does not apply; a multisampled target keeps the tube edges clean.
+  const composer = new EffectComposer(
+    renderer,
+    new WebGLRenderTarget(1, 1, { samples: 4, type: HalfFloatType }),
+  );
   composer.addPass(new RenderPass(scene, camera));
   const bokeh = options.depthOfField ? new BokehPass(scene, camera, { focus: 5, aperture: 0.004, maxblur: 0.01 }) : null;
   if (bokeh) composer.addPass(bokeh);
@@ -195,6 +209,17 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
     });
     pyramid.rotation.y = options.calm ? 0 : Math.sin(time * 0.35) * 0.05;
 
+    // The rings lie flat, so the studio is turned with them: from above they
+    // see the same hard horizon the hero's rings see face-on, which is what
+    // makes chrome read as chrome. The streaks drift, as in the hero.
+    const ambient = options.calm ? 0 : 1;
+    scene.environmentRotation.set(
+      Math.PI / 2 + Math.sin(time * 0.17) * 0.12 * ambient,
+      REFLECTION_OFFSET + time * 0.1 * ambient + p * 2.4,
+      0,
+      "XYZ",
+    );
+
     const k0 = Math.floor(focus);
     const k1 = Math.min(LAYER_COUNT - 1, k0 + 1);
     const f = focus - k0;
@@ -204,7 +229,7 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
     // Each layer is framed to its size; tall phone screens need the camera further back.
     const layerDistance = 2.2 + 2.9 * lerp(layerRadius(k0), layerRadius(k1), f);
     const fit = Math.max(1, 0.92 / camera.aspect);
-    const distance = lerp(pose.distance, layerDistance, mix) * fit;
+    const distance = lerp(pose.distance, layerDistance, mix) * fit * LENS;
     const el = MathUtils.degToRad(pose.elevation);
     const az = MathUtils.degToRad(pose.azimuth);
     camera.position
@@ -218,16 +243,18 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
       const on = clamp(1 - Math.abs(k - focus), 0, 1);
       const dim = mix * (1 - on);
       material.color.copy(CHROME).lerp(BLACK_CHROME, dim);
-      material.roughness = 0.07 + dim * 0.13;
-      material.envMapIntensity = 1.1 - dim * 0.35;
+      material.roughness = 0.07 + dim * 0.03;
     });
 
     const focusDistance = camera.position.distanceTo(target);
+    // Depth of field only while the camera is on one layer; the overview
+    // shots and the mark itself stay pin-sharp.
     if (bokeh) {
+      bokeh.enabled = mix > 0.02;
       const u = bokeh.uniforms as Record<string, { value: number }>;
       u.focus.value = focusDistance;
-      u.aperture.value = lerp(0.0025, 0.011, mix) / fit;
-      u.maxblur.value = lerp(0.007, 0.018, mix);
+      u.aperture.value = (0.0075 * mix) / (fit * LENS);
+      u.maxblur.value = 0.012 * mix;
     }
 
     composer.render();
