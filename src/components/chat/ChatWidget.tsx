@@ -99,7 +99,7 @@ export function ChatWidget() {
 
       <button
         type="button"
-        className="chat-widget__launcher glass-panel"
+        className="chat-widget__launcher"
         onClick={toggleOpen}
         aria-expanded={open}
         aria-controls="quantex-chat-panel"
@@ -109,7 +109,8 @@ export function ChatWidget() {
           variant="mark"
           className="chat-widget__mark h-7 w-auto"
         />
-        <span className="chat-widget__label">{open ? "Close" : "Chat"}</span>
+        <span className="chat-widget__label">{open ? "Close" : "Ask"}</span>
+        <span className="chat-widget__arrow" aria-hidden>{open ? "×" : "↗"}</span>
       </button>
     </div>
   );

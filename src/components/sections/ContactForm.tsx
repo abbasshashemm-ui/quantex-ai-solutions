@@ -49,10 +49,8 @@ function buildWhatsAppBody(data: ContactFormFields, f: LocalizedContact["form"])
 
 export function ContactForm({
   copy = CONTACT_EN.form,
-  rtl = false,
 }: {
   copy?: LocalizedContact["form"];
-  rtl?: boolean;
 }) {
   const [form, setForm] = useState<ContactFormFields>(initialState);
   const [error, setError] = useState<string | null>(null);
@@ -206,7 +204,6 @@ export function ContactForm({
           className="contact-form__submit btn-primary w-full gap-2"
         >
           {copy.submit}
-          <span aria-hidden>{rtl ? "←" : "→"}</span>
         </button>
         <p className="contact-form__promise">
           <span className="live-dot" aria-hidden />

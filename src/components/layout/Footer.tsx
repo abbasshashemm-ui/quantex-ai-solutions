@@ -50,7 +50,7 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Instagram"
-                  className="footer-social inline-flex h-11 w-11 items-center justify-center rounded-control border border-line-strong text-foreground/85 transition-colors hover:border-foreground/40 hover:bg-foreground/6 hover:text-foreground"
+                  className="footer-social inline-flex h-11 w-11 items-center justify-center text-foreground/70 transition-colors hover:text-foreground"
                 >
                   <svg
                     viewBox="0 0 24 24"
@@ -84,7 +84,7 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="LinkedIn"
-                  className="footer-social inline-flex h-11 w-11 items-center justify-center rounded-control border border-line-strong text-foreground/85 transition-colors hover:border-foreground/40 hover:bg-foreground/6 hover:text-foreground"
+                  className="footer-social inline-flex h-11 w-11 items-center justify-center text-foreground/70 transition-colors hover:text-foreground"
                 >
                   <svg
                     viewBox="0 0 24 24"
@@ -108,7 +108,7 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="WhatsApp"
-                  className="footer-social inline-flex h-11 w-11 items-center justify-center rounded-control border border-line-strong text-foreground/85 transition-colors hover:border-foreground/40 hover:bg-foreground/6 hover:text-foreground"
+                  className="footer-social inline-flex h-11 w-11 items-center justify-center text-foreground/70 transition-colors hover:text-foreground"
                 >
                   <svg
                     viewBox="0 0 24 24"
@@ -134,7 +134,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h2 className="text-xs font-semibold text-metallic">
+            <h2 className="page-eyebrow-plain">
               {t.footer.contact}
             </h2>
             <ul className="mt-2 space-y-0.5 text-xs sm:text-sm">
@@ -155,7 +155,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h2 className="text-xs font-semibold text-metallic">
+            <h2 className="page-eyebrow-plain">
               {t.footer.navigate}
             </h2>
             <ul className="mt-2 space-y-0.5 text-xs sm:text-sm">

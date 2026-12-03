@@ -211,7 +211,7 @@ export function ContactSection({
             </div>
           </aside>
 
-          <ContactForm copy={copy.form} rtl={rtl} />
+          <ContactForm copy={copy.form} />
         </div>
       </div>
     </article>
