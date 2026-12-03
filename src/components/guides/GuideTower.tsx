@@ -17,6 +17,8 @@ export type TowerGuide = {
   /** Short name of the guide's group, engraved on the tablet. */
   group: string;
   groupIndex: number;
+  /** The metal of the guide's group: 0 polished chrome, 1 brushed steel, 2 black chrome. */
+  finish: number;
 };
 
 type Props = {
@@ -36,7 +38,7 @@ const settle = (x: number) => {
 };
 
 /**
- * The guides as a tower of engraved chrome tablets, one per guide. Scrolling
+ * The guides as a tower of chrome cartridges, one per guide. Scrolling
  * descends the tower; a tracking overlay locks on to the guide in focus (or
  * the one under the pointer) and names it. Only with hardware WebGL: without
  * it this renders nothing and the ordinary list below is the page.
@@ -54,8 +56,11 @@ export function GuideTower({ guides, rtl, labels, pace = 70 }: Props) {
     () =>
       guides.map((g, i) => ({
         number: String(i + 1).padStart(2, "0"),
+        title: g.title,
+        readingTime: g.readingTime,
         group: g.group,
         groupIndex: g.groupIndex,
+        finish: g.finish,
       })),
     [guides],
   );

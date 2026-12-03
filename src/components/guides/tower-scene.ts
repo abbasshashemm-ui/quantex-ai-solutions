@@ -1,7 +1,10 @@
 import {
   ACESFilmicToneMapping,
+  BoxGeometry,
+  BufferGeometry,
   CanvasTexture,
   Color,
+  CylinderGeometry,
   ExtrudeGeometry,
   Group,
   HalfFloatType,
@@ -10,12 +13,15 @@ import {
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
+  Path,
   PerspectiveCamera,
   PlaneGeometry,
   Raycaster,
   SRGBColorSpace,
   Scene,
   Shape,
+  ShapeGeometry,
+  SphereGeometry,
   Vector2,
   Vector3,
   WebGLRenderTarget,
@@ -25,24 +31,36 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { createStudioEnvironment } from "@/components/hero/chrome-environment";
-import { getUnitLoopPoints } from "@/components/hero/ring-math";
+import { buildRingSpecs, getUnitLoopPoints } from "@/components/hero/ring-math";
 import { untoned } from "@/components/story/pyramid-scene";
 
-/** One tablet per guide: its number and its group's short name are engraved on it. */
-export type TabletSpec = { number: string; group: string; groupIndex: number };
+/**
+ * One cartridge per guide. Its label carries the guide's number, title, group
+ * and reading time; `finish` is the metal of its group (0 polished chrome,
+ * 1 brushed steel, 2 black chrome).
+ */
+export type TabletSpec = {
+  number: string;
+  title: string;
+  readingTime: string;
+  group: string;
+  groupIndex: number;
+  finish: number;
+};
 
 export type LockFrame = {
-  /** The locked tablet's three top corners on screen, in CSS pixels. */
+  /** The locked cartridge's three top corners on screen, in CSS pixels. */
   corners: [number, number][];
   center: [number, number];
   readout: string;
 };
 
 export type TowerScene = {
-  /** Draw with the camera at fractional tablet `focus`, locked on tablet `lock`. */
+  /** Draw with the camera at fractional cartridge `focus`, locked on cartridge `lock`. */
   render: (focus: number, time: number, lock: number) => LockFrame;
-  /** The tablet under a point in CSS pixels on the canvas, or -1. */
+  /** The cartridge under a point in CSS pixels on the canvas, or -1. */
   pick: (x: number, y: number) => number;
   resize: () => void;
   dispose: () => void;
@@ -51,23 +69,38 @@ export type TowerScene = {
 type Options = { rtl: boolean; calm: boolean; depthOfField: boolean };
 
 const FOV = 24;
-const CHROME = new Color("#ffffff");
 const BLACK_CHROME = new Color("#4a4a4a");
-/** The tops: dark polished chrome, so the chrome engraving reads on them. */
-const GLASS = new Color("#5a5a5a");
+/** Edge and top metal for each finish. */
+const FINISHES = [
+  { edge: "#ffffff", edgeRough: 0.09, top: "#5a5a5a", topRough: 0.14 }, // polished chrome
+  { edge: "#d2d2cf", edgeRough: 0.34, top: "#454543", topRough: 0.42 }, // brushed steel
+  { edge: "#7a7a7a", edgeRough: 0.1, top: "#2a2a2a", topRough: 0.16 }, // black chrome
+];
 /** Slab thickness, gap between slabs, and extra gap between groups of guides. */
 const DEPTH = 0.09;
 const STEP = 0.4;
 const GROUP_GAP = 0.38;
-/** Each tablet turns a little further than the one above, like the logo's spiral. */
+/** Each cartridge turns a little further than the one above, like the logo's spiral. */
 const TWIST = 0.42;
 const BEVEL = 0.02;
 const TOP = DEPTH / 2 + BEVEL;
 const CORNER_ANGLES = [Math.PI / 2, -Math.PI / 6, (-5 * Math.PI) / 6];
+/** The window: a rounded triangle cut through the cartridge, in the triangle's own units. */
+const WINDOW_Y = 0.24;
+const WINDOW_R = 0.34;
+/** The label strip, centred low on the top face. */
+const LABEL = { y: -0.27, w: 1.04, h: 0.28 };
+/** How far the locked cartridge slides out of the stack. */
+const EJECT = 0.42;
 
-function tabletGeometry() {
-  const points = getUnitLoopPoints();
-  const shape = new Shape(points.map(([x, y]) => new Vector2(x, y)));
+const loop = () => getUnitLoopPoints();
+/** Triangle-space (x, y) on the top face to the cartridge's local 3D frame. */
+const onTop = (x: number, y: number, lift = 0) => new Vector3(x, TOP + lift, -y);
+
+/** The body: the rounded triangle with its window cut through. */
+function bodyGeometry() {
+  const shape = new Shape(loop().map(([x, y]) => new Vector2(x, y)));
+  shape.holes.push(new Path(loop().map(([x, y]) => new Vector2(x * WINDOW_R, y * WINDOW_R + WINDOW_Y))));
   const geometry = new ExtrudeGeometry(shape, {
     depth: DEPTH,
     bevelEnabled: true,
@@ -82,52 +115,219 @@ function tabletGeometry() {
   return geometry;
 }
 
-/** The engraving: dark cut letters with a thin lit lower edge, on a transparent ground. */
-function engraving(spec: TabletSpec, rtl: boolean) {
+/** The dark floor seen through the window. */
+function floorGeometry() {
+  const geometry = new ShapeGeometry(new Shape(loop().map(([x, y]) => new Vector2(x * WINDOW_R, y * WINDOW_R + WINDOW_Y))));
+  geometry.rotateX(-Math.PI / 2);
+  geometry.translate(0, -TOP + 0.006, 0);
+  return geometry;
+}
+
+/** The rotor in the window: the logo's spiral in miniature, on a hub. Spins about its centre. */
+function rotorGeometry() {
+  const radius = WINDOW_R * 0.46;
+  const band = 0.024;
+  const specs = buildRingSpecs();
+  const parts: BufferGeometry[] = [];
+  for (const k of [0, 3, 6, 9, 12]) {
+    const spec = specs[k];
+    const r = radius * spec.scale;
+    const turn = (x: number, y: number, s: number) => {
+      const c = Math.cos(spec.rotation);
+      const n = Math.sin(spec.rotation);
+      return new Vector2((x * c - y * n) * s, (x * n + y * c) * s);
+    };
+    const shape = new Shape(loop().map(([x, y]) => turn(x, y, r)));
+    shape.holes.push(new Path(loop().map(([x, y]) => turn(x, y, r - band))));
+    const ring = new ExtrudeGeometry(shape, { depth: 0.014, bevelEnabled: false, curveSegments: 4 });
+    ring.deleteAttribute("uv");
+    parts.push(ring);
+  }
+  const hub = new CylinderGeometry(0.03, 0.03, 0.03, 24).toNonIndexed();
+  hub.deleteAttribute("uv");
+  hub.rotateX(Math.PI / 2);
+  hub.translate(0, 0, 0.007);
+  parts.push(hub);
+  const geometry = mergeGeometries(parts)!;
+  parts.forEach((p) => p.dispose());
+  geometry.rotateX(-Math.PI / 2);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+/** Chrome hardware: domed screws in the corners and a ridged grip along one edge. */
+function hardwareGeometry() {
+  const parts: BufferGeometry[] = [];
+  for (const a of CORNER_ANGLES) {
+    const head = new SphereGeometry(0.042, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2);
+    head.scale(1, 0.38, 1);
+    const p = onTop(Math.cos(a) * 0.74, Math.sin(a) * 0.74);
+    head.translate(p.x, p.y, p.z);
+    parts.push(head);
+  }
+  // Along the right-hand edge, from the apex down: short ridges square to it.
+  const apex = new Vector2(0, 1);
+  const along = new Vector2(0.866, -1.5).normalize();
+  const inward = new Vector2(-1.5, -0.866).normalize();
+  for (let t = 0.6; t <= 0.98; t += 0.045) {
+    const ridge = new BoxGeometry(0.1, 0.012, 0.014);
+    ridge.rotateY(Math.atan2(inward.y, inward.x));
+    const c = apex.clone().addScaledVector(along, t).addScaledVector(inward, 0.1);
+    const p = onTop(c.x, c.y, 0.006);
+    ridge.translate(p.x, p.y, p.z);
+    parts.push(ridge);
+  }
+  const geometry = mergeGeometries(parts)!;
+  parts.forEach((p) => p.dispose());
+  return geometry;
+}
+
+/** Dark details: the screw slots and the notch in the front edge. */
+function detailGeometry() {
+  const parts: BufferGeometry[] = [];
+  CORNER_ANGLES.forEach((a, i) => {
+    const slot = new BoxGeometry(0.062, 0.008, 0.01);
+    slot.rotateY(0.6 + i * 1.3);
+    const p = onTop(Math.cos(a) * 0.74, Math.sin(a) * 0.74, 0.042 * 0.38 - 0.002);
+    slot.translate(p.x, p.y, p.z);
+    parts.push(slot);
+  });
+  const notch = new BoxGeometry(0.15, 0.05, 0.02);
+  notch.translate(0.42, 0, 0.5 + BEVEL - 0.006);
+  parts.push(notch);
+  const geometry = mergeGeometries(parts)!;
+  parts.forEach((p) => p.dispose());
+  return geometry;
+}
+
+type Fonts = { sans: string; serif: string; mono: string; arabic: string };
+
+function fonts(): Fonts {
+  const root = getComputedStyle(document.documentElement);
+  const v = (name: string, fallback: string) => root.getPropertyValue(name).trim() || fallback;
+  return {
+    sans: v("--font-text", "system-ui"),
+    serif: v("--font-serif", "Georgia"),
+    mono: v("--font-plex-mono", "monospace"),
+    arabic: v("--font-arabic", "system-ui"),
+  };
+}
+
+/** Wraps `text` to at most `lines` lines of `width` pixels, ending with an ellipsis if cut. */
+function wrap(ctx: CanvasRenderingContext2D, text: string, width: number, lines: number) {
+  const words = text.split(/\s+/);
+  const out: string[] = [];
+  let line = "";
+  for (let i = 0; i < words.length; i++) {
+    const next = line ? `${line} ${words[i]}` : words[i];
+    if (ctx.measureText(next).width <= width || !line) {
+      line = next;
+      continue;
+    }
+    out.push(line);
+    line = words[i];
+    if (out.length === lines - 1) {
+      let rest = words.slice(i).join(" ");
+      while (ctx.measureText(`${rest}…`).width > width && rest.length > 1) rest = rest.slice(0, -1);
+      out.push(rest.length < words.slice(i).join(" ").length ? `${rest.trimEnd()}…` : rest);
+      return out;
+    }
+  }
+  if (line) out.push(line);
+  return out;
+}
+
+function canvasTexture(width: number, height: number, draw: (ctx: CanvasRenderingContext2D) => void) {
   const canvas = document.createElement("canvas");
-  canvas.width = 1024;
-  canvas.height = 512;
+  canvas.width = width;
+  canvas.height = height;
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
-  texture.anisotropy = 4;
-  const root = getComputedStyle(document.documentElement);
-  const sans = root.getPropertyValue("--font-text").trim() || "system-ui";
-  const mono = root.getPropertyValue("--font-plex-mono").trim() || "monospace";
-  const arabic = root.getPropertyValue("--font-arabic").trim() || "system-ui";
-  const draw = () => {
+  texture.anisotropy = 8;
+  const paint = () => {
     const ctx = canvas.getContext("2d")!;
-    ctx.clearRect(0, 0, 1024, 512);
-    ctx.textAlign = "center";
-    ctx.textBaseline = "alphabetic";
-    // Cut letters: a dark lip above, chrome inside (bright top, dark horizon, bright base).
-    const cut = (text: string, font: string, y: number, size: number, spacing: string) => {
-      ctx.font = font;
-      ctx.letterSpacing = spacing;
-      ctx.fillStyle = "rgba(0,0,0,0.85)";
-      ctx.fillText(text, 512, y - 4);
-      const chrome = ctx.createLinearGradient(0, y - size * 0.75, 0, y);
-      chrome.addColorStop(0, "#ffffff");
-      chrome.addColorStop(0.45, "#cfcfcc");
-      chrome.addColorStop(0.52, "#5a5a58");
-      chrome.addColorStop(0.62, "#9a9a97");
-      chrome.addColorStop(1, "#f4f4f2");
-      ctx.fillStyle = chrome;
-      ctx.fillText(text, 512, y);
-    };
-    cut(spec.number, `600 260px ${sans}`, 300, 260, "-6px");
-    cut(
-      `✦  ${rtl ? spec.group : spec.group.toUpperCase()}`,
-      rtl ? `700 58px ${arabic}` : `500 46px ${mono}`,
-      420,
-      50,
-      rtl ? "0px" : "6px",
-    );
+    ctx.clearRect(0, 0, width, height);
+    draw(ctx);
     texture.needsUpdate = true;
   };
-  draw();
-  // Webfonts may not be ready yet; draw again once they are.
-  document.fonts?.ready.then(draw).catch(() => {});
+  paint();
+  // Webfonts may not be ready yet; paint again once they are.
+  document.fonts?.ready.then(paint).catch(() => {});
   return texture;
+}
+
+/** The paper label: number, title, group and reading time. */
+function labelTexture(spec: TabletSpec, rtl: boolean) {
+  const W = 1024;
+  const H = Math.round((W * LABEL.h) / LABEL.w);
+  return canvasTexture(W, H, (ctx) => {
+    const f = fonts();
+    // Paper, with rounded corners (cut by the material's alpha test) and a little tooth.
+    ctx.fillStyle = "#e8e7e2";
+    ctx.beginPath();
+    ctx.roundRect(4, 4, W - 8, H - 8, 22);
+    ctx.fill();
+    let seed = spec.number.charCodeAt(1) * 97 + 13;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 1400; i++) {
+      ctx.fillStyle = `rgba(0,0,0,${0.025 + rnd() * 0.04})`;
+      ctx.fillRect(rnd() * W, rnd() * H, 1.5, 1.5);
+    }
+    const ink = "#161616";
+    const x = (px: number) => (rtl ? W - px : px);
+    ctx.direction = rtl ? "rtl" : "ltr";
+    ctx.textAlign = "left";
+    if (rtl) ctx.textAlign = "right";
+
+    // The number, large, then a rule.
+    ctx.fillStyle = ink;
+    ctx.font = `600 150px ${f.sans}`;
+    ctx.letterSpacing = "-4px";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillText(spec.number, x(40), 172);
+    ctx.fillStyle = "rgba(0,0,0,0.55)";
+    ctx.fillRect(rtl ? W - 252 : 250, 40, 2, H - 80);
+
+    // The title, in the serif (Cairo in Arabic).
+    const left = 284;
+    const width = W - left - 44;
+    ctx.fillStyle = ink;
+    ctx.letterSpacing = "0px";
+    ctx.font = rtl ? `700 50px ${f.arabic}` : `400 60px ${f.serif}`;
+    const lines = wrap(ctx, spec.title, width, 2);
+    lines.forEach((line, i) => ctx.fillText(line, x(left), (lines.length === 1 ? 118 : 92) + i * 62));
+
+    // Group and reading time, in the mono.
+    ctx.fillStyle = "rgba(0,0,0,0.6)";
+    ctx.font = rtl ? `600 28px ${f.arabic}` : `500 24px ${f.mono}`;
+    ctx.letterSpacing = rtl ? "0px" : "4px";
+    const meta = rtl ? `${spec.group}  ·  ${spec.readingTime}` : `${spec.group}  ·  ${spec.readingTime}`.toUpperCase();
+    ctx.fillText(meta, x(left), H - 40);
+  });
+}
+
+/** The serial stamped into the metal between the window and the label. */
+function serialTexture(spec: TabletSpec, rtl: boolean) {
+  return canvasTexture(1024, 128, (ctx) => {
+    const f = fonts();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    ctx.font = `500 54px ${f.mono}`;
+    ctx.letterSpacing = "14px";
+    // The group's first letters, Latin only: the Arabic serial is the number alone.
+    const code = rtl ? "" : spec.group.replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase();
+    const text = code ? `QX-${spec.number}  ✦  ${code}` : `QX-${spec.number}`;
+    // Stamped: a dark lip above, chrome inside.
+    ctx.fillStyle = "rgba(0,0,0,0.85)";
+    ctx.fillText(text, 512, 86);
+    const chrome = ctx.createLinearGradient(0, 40, 0, 90);
+    chrome.addColorStop(0, "#ffffff");
+    chrome.addColorStop(0.45, "#cfcfcc");
+    chrome.addColorStop(0.52, "#5a5a58");
+    chrome.addColorStop(1, "#f4f4f2");
+    ctx.fillStyle = chrome;
+    ctx.fillText(text, 512, 90);
+  });
 }
 
 export function createTowerScene(canvas: HTMLCanvasElement, specs: TabletSpec[], options: Options): TowerScene {
@@ -142,29 +342,50 @@ export function createTowerScene(canvas: HTMLCanvasElement, specs: TabletSpec[],
   scene.environment = environment.texture;
   const camera = new PerspectiveCamera(FOV, 1, 0.1, 120);
 
-  const geometry = tabletGeometry();
-  const plane = new PlaneGeometry(1.04, 0.52);
-  plane.rotateX(-Math.PI / 2);
+  // Shared by every cartridge.
+  const body = bodyGeometry();
+  const floor = floorGeometry();
+  const rotor = rotorGeometry();
+  const hardware = hardwareGeometry();
+  const details = detailGeometry();
+  const labelPlane = new PlaneGeometry(LABEL.w, LABEL.h);
+  labelPlane.rotateX(-Math.PI / 2);
+  const serialPlane = new PlaneGeometry(0.72, 0.09);
+  serialPlane.rotateX(-Math.PI / 2);
+  const chrome = new MeshStandardMaterial({ color: "#ffffff", metalness: 1, roughness: 0.1, envMapIntensity: 1.1 });
+  const dark = new MeshStandardMaterial({ color: "#0b0b0b", metalness: 0.4, roughness: 0.55 });
+  // The window's floor: dark, but not so dark the rotor disappears against it.
+  const well = new MeshStandardMaterial({ color: "#2a2a2a", metalness: 0.6, roughness: 0.45 });
 
   let y = 0;
   const tablets = specs.map((spec, i) => {
     if (i > 0) y -= STEP + (spec.groupIndex !== specs[i - 1].groupIndex ? GROUP_GAP : 0);
-    const material = new MeshStandardMaterial({ color: CHROME.clone(), metalness: 1, roughness: 0.09, envMapIntensity: 1.1 });
-    const glass = new MeshStandardMaterial({ color: GLASS, metalness: 1, roughness: 0.14, envMapIntensity: 1 });
-    const texture = engraving(spec, options.rtl);
-    const ink = new MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false, toneMapped: false });
+    const finish = FINISHES[spec.finish % FINISHES.length];
+    const base = new Color(finish.edge);
+    const edge = new MeshStandardMaterial({ color: base.clone(), metalness: 1, roughness: finish.edgeRough, envMapIntensity: 1.1 });
+    const top = new MeshStandardMaterial({ color: finish.top, metalness: 1, roughness: finish.topRough, envMapIntensity: 1 });
+    const labelMap = labelTexture(spec, options.rtl);
+    const paper = new MeshStandardMaterial({ map: labelMap, metalness: 0, roughness: 0.82, alphaTest: 0.5 });
+    const serialMap = serialTexture(spec, options.rtl);
+    const stamp = new MeshBasicMaterial({ map: serialMap, transparent: true, depthWrite: false, toneMapped: false });
+
     const group = new Group();
-    // ExtrudeGeometry's first group is the two flat faces, the second the edges.
-    const body = new Mesh(geometry, [glass, material]);
-    body.userData.index = i;
-    const label = new Mesh(plane, ink);
-    // The text sits in the wide lower part of the triangle, just above the top face.
-    label.position.set(0, TOP + 0.002, 0.2);
-    group.add(body, label);
+    const slab = new Group();
+    // ExtrudeGeometry's first group is the two flat faces, the second the edges (window walls included).
+    const shell = new Mesh(body, [top, edge]);
+    shell.userData.index = i;
+    const spinner = new Mesh(rotor, chrome);
+    spinner.position.set(0, -TOP + 0.03, -WINDOW_Y);
+    const label = new Mesh(labelPlane, paper);
+    label.position.copy(onTop(0, LABEL.y, 0.002));
+    const serial = new Mesh(serialPlane, stamp);
+    serial.position.copy(onTop(0, -0.035, 0.002));
+    slab.add(shell, new Mesh(floor, well), spinner, new Mesh(hardware, chrome), new Mesh(details, dark), label, serial);
+    group.add(slab);
     group.position.y = y;
     group.rotation.y = i * TWIST;
     scene.add(group);
-    return { group, body, material, glass, ink, texture };
+    return { group, slab, shell, spinner, edge, top, base, paper, stamp, labelMap, serialMap, eject: 0, spin: 0, angle: i * 1.7 };
   });
 
   const composer = new EffectComposer(renderer, new WebGLRenderTarget(1, 1, { samples: 4, type: HalfFloatType }));
@@ -194,10 +415,14 @@ export function createTowerScene(canvas: HTMLCanvasElement, specs: TabletSpec[],
   const point = new Vector3();
   const raycaster = new Raycaster();
   const ndc = new Vector2();
-  const bodies = tablets.map((t) => t.body);
+  const shells = tablets.map((t) => t.shell);
   const last = specs.length - 1;
+  let lastTime = -1;
+  let lastLock = -1;
 
   const render = (focus: number, time: number, lock: number): LockFrame => {
+    const dt = lastTime < 0 ? 0 : MathUtils.clamp(time - lastTime, 0, 0.05);
+    lastTime = time;
     const f = MathUtils.clamp(focus, 0, last);
     const k0 = Math.floor(f);
     const k1 = Math.min(last, k0 + 1);
@@ -206,7 +431,7 @@ export function createTowerScene(canvas: HTMLCanvasElement, specs: TabletSpec[],
     target.set(0, MathUtils.lerp(tablets[k0].group.position.y, tablets[k1].group.position.y, t), 0);
 
     // A three-quarter view from above that turns with the spiral, so each
-    // tablet is met at the same angle.
+    // cartridge is met at the same angle.
     const fit = Math.max(1, 0.95 / camera.aspect);
     const distance = 7.2 * fit;
     const el = MathUtils.degToRad(27 + Math.sin(time * 0.3) * 1.2 * sway);
@@ -225,18 +450,37 @@ export function createTowerScene(canvas: HTMLCanvasElement, specs: TabletSpec[],
       "XYZ",
     );
 
+    // The locked cartridge slides out towards the camera, and its rotor
+    // spins up, then settles to a slow turn; the others wind down.
+    const outX = Math.sin(az);
+    const outZ = Math.cos(az);
+    const ease = options.calm ? 1 : 1 - Math.exp(-7 * dt);
     tablets.forEach((tablet, i) => {
+      const locked = i === lock;
+      if (locked && lock !== lastLock && !options.calm) tablet.spin = 7;
+      tablet.eject += ((locked ? 1 : 0) - tablet.eject) * ease;
+      // The slab moves in world terms, so undo the group's own turn.
+      const c = Math.cos(-tablet.group.rotation.y);
+      const s = Math.sin(-tablet.group.rotation.y);
+      const ox = outX * EJECT * tablet.eject;
+      const oz = outZ * EJECT * tablet.eject;
+      tablet.slab.position.set(ox * c + oz * s, 0, -ox * s + oz * c);
+      tablet.spin += ((locked && !options.calm ? 0.9 : 0) - tablet.spin) * (1 - Math.exp(-1.4 * dt));
+      tablet.angle += tablet.spin * dt;
+      tablet.spinner.rotation.y = tablet.angle;
+
       const on = MathUtils.clamp(1 - Math.abs(i - f), 0, 1);
-      const locked = i === lock ? 1 : 0;
-      const dim = 1 - Math.max(on, locked * 0.7);
-      tablet.material.color.copy(CHROME).lerp(BLACK_CHROME, dim);
-      tablet.ink.opacity = 0.35 + 0.65 * (1 - dim);
+      const dim = 1 - Math.max(on, locked ? 0.7 : 0);
+      tablet.edge.color.copy(tablet.base).lerp(BLACK_CHROME, dim);
+      tablet.paper.color.setScalar(0.86 - 0.45 * dim);
+      tablet.stamp.opacity = 0.35 + 0.65 * (1 - dim);
     });
+    lastLock = lock;
 
     composer.render();
 
-    // Where the locked tablet's corners are on screen, for the tracking overlay.
-    const locked = tablets[MathUtils.clamp(lock, 0, last)].group;
+    // Where the locked cartridge's corners are on screen, for the tracking overlay.
+    const locked = tablets[MathUtils.clamp(lock, 0, last)].slab;
     locked.updateMatrixWorld();
     camera.updateMatrixWorld();
     const corners: [number, number][] = CORNER_ANGLES.map((a) => {
@@ -259,7 +503,7 @@ export function createTowerScene(canvas: HTMLCanvasElement, specs: TabletSpec[],
   const pick = (x: number, y: number) => {
     ndc.set((x / width) * 2 - 1, -(y / height) * 2 + 1);
     raycaster.setFromCamera(ndc, camera);
-    const hit = raycaster.intersectObjects(bodies, false)[0];
+    const hit = raycaster.intersectObjects(shells, false)[0];
     return hit ? (hit.object.userData.index as number) : -1;
   };
 
@@ -268,13 +512,17 @@ export function createTowerScene(canvas: HTMLCanvasElement, specs: TabletSpec[],
     pick,
     resize,
     dispose: () => {
-      geometry.dispose();
-      plane.dispose();
+      [body, floor, rotor, hardware, details, labelPlane, serialPlane].forEach((geometry) => geometry.dispose());
+      chrome.dispose();
+      dark.dispose();
+      well.dispose();
       tablets.forEach((t) => {
-        t.material.dispose();
-        t.glass.dispose();
-        t.ink.dispose();
-        t.texture.dispose();
+        t.edge.dispose();
+        t.top.dispose();
+        t.paper.dispose();
+        t.stamp.dispose();
+        t.labelMap.dispose();
+        t.serialMap.dispose();
       });
       environment.dispose();
       composer.dispose();

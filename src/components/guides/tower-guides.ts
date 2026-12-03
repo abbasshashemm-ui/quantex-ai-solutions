@@ -9,8 +9,11 @@ const ENGRAVED: Record<string, { en: string; ar: string }> = {
   more: { en: "More", ar: "المزيد" },
 };
 
+/** Each group's metal, so a topic keeps its finish wherever its guides appear. */
+const FINISH: Record<string, number> = { business: 0, industries: 1, search: 2, more: 1 };
+
 /**
- * The guides as tower tablets, in the order given by `hrefs` (default: every
+ * The guides as tower cartridges, in the order given by `hrefs` (default: every
  * guide, group by group). A change of group opens a wider gap in the tower.
  */
 export function towerGuides(lang: Lang, hrefs?: readonly string[]): TowerGuide[] {
@@ -28,6 +31,13 @@ export function towerGuides(lang: Lang, hrefs?: readonly string[]): TowerGuide[]
   let groupIndex = 0;
   return picked.map((g, i) => {
     if (i > 0 && g.groupId !== picked[i - 1].groupId) groupIndex += 1;
-    return { href: g.href, title: g.title, readingTime: g.readingTime, group: g.group, groupIndex };
+    return {
+      href: g.href,
+      title: g.title,
+      readingTime: g.readingTime,
+      group: g.group,
+      groupIndex,
+      finish: FINISH[g.groupId] ?? 0,
+    };
   });
 }
