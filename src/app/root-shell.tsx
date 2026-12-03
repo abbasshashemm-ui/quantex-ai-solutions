@@ -2,23 +2,21 @@ import type { Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { AppProviders } from "@/components/providers/AppProviders";
-import { SiteFooter } from "@/components/sheet/SiteFooter";
-import { SiteHeader } from "@/components/sheet/SiteHeader";
+import { OsShell } from "@/components/os/OsShell";
+import { buildCommandIndex } from "@/components/os/command-index";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { buildGlobalSchemas } from "@/lib/seo/json-ld";
 import { fontVariables } from "./fonts";
 import "./globals.css";
-import "./sheet.css";
-
-const SKIP = { en: "Skip to content", ar: "انتقل إلى المحتوى", fr: "Aller au contenu" } as const;
+import "./os.css";
 
 export const rootViewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  // The site is one drawing on warm paper.
-  themeColor: "#f2f0ea",
-  colorScheme: "light",
+  // Quantex OS has one look: a dark desktop.
+  themeColor: "#05070a",
+  colorScheme: "dark",
 };
 
 /**
@@ -36,25 +34,23 @@ export function RootShell({
   return (
     <html
       lang={lang}
-      dir={lang === "ar" ? "rtl" : "ltr"}
+      data-theme="dark"
       suppressHydrationWarning
-      className={`${fontVariables} sheet antialiased`}
+      className={`${fontVariables} os antialiased`}
     >
       <head>
         <link rel="alternate" type="application/rss+xml" title="Quantex guides" href="/feed.xml" />
         <link rel="llms-txt" href="/llms.txt" />
       </head>
-      <body suppressHydrationWarning>
+      <body
+        suppressHydrationWarning
+        className="os-body"
+      >
         <JsonLd data={buildGlobalSchemas()} />
         <AppProviders>
-          <a className="skip" href="#main">
-            {SKIP[lang]}
-          </a>
-          <SiteHeader lang={lang} />
-          <main id="main" className="page">
+          <OsShell lang={lang} index={buildCommandIndex(lang)}>
             {children}
-          </main>
-          <SiteFooter lang={lang} />
+          </OsShell>
         </AppProviders>
         <Analytics />
         <SpeedInsights />

@@ -1,4 +1,4 @@
-import { HomePage } from "@/components/sheet/home/HomePage";
+import { Desktop } from "@/components/os/desktop/Desktop";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { absoluteUrl, createPageMetadata } from "@/lib/seo/metadata";
 import { buildHomePageSchemas } from "@/lib/seo/json-ld";
@@ -30,7 +30,7 @@ export default function Home() {
   return (
     <>
       <JsonLd data={buildHomePageSchemas()} />
-      <HomePage />
+      <Desktop />
     </>
   );
 }

@@ -1,4 +1,4 @@
-import { WorkPage as WorkSheet } from "@/components/sheet/pages/WorkPage";
+import { WorkApp } from "@/components/os/apps/WorkApp";
 import { createPageMetadata } from "@/lib/seo/metadata";
 
 export const dynamic = "force-static";
@@ -12,5 +12,5 @@ export const metadata = createPageMetadata({
 });
 
 export default function WorkPage() {
-  return <WorkSheet />;
+  return <WorkApp />;
 }
