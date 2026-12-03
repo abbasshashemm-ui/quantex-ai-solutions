@@ -41,7 +41,7 @@ export function MobileNav() {
     <>
       <button
         type="button"
-        className="relative z-[41] inline-flex min-h-11 min-w-11 items-center justify-center rounded-control border border-line-strong text-foreground transition-colors hover:border-foreground/40 hover:bg-foreground/6 lg:hidden"
+        className="relative z-[41] inline-flex min-h-11 min-w-11 items-center justify-center text-foreground lg:hidden"
         aria-expanded={open}
         aria-controls="mobile-nav"
         aria-label={open ? t.nav.closeMenu : t.nav.openMenu}
@@ -68,7 +68,7 @@ export function MobileNav() {
         <div
           id="mobile-nav"
           dir={rtl ? "rtl" : undefined}
-          className={`fixed inset-0 z-40 border-t border-line bg-void/98 backdrop-blur-xl lg:hidden${rtl ? " rtl-page" : ""}`}
+          className={`fixed inset-0 z-40 border-t border-line bg-[#161616] lg:hidden${rtl ? " rtl-page" : ""}`}
           style={{ paddingTop: "calc(4.5rem + env(safe-area-inset-top))" }}
         >
           <ul className="flex flex-col px-4 pb-[env(safe-area-inset-bottom)]">

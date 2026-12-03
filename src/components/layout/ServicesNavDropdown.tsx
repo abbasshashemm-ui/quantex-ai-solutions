@@ -79,17 +79,17 @@ export function ServicesNavDropdown({
                 <Link
                   href={item.href}
                   data-interactive
-                  className="flex min-h-11 items-start gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-foreground/6"
+                  className="menu-row flex min-h-11 items-start gap-3 py-2.5"
                   onClick={close}
                 >
                   <span className="layer-mark-slot mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center">
                     <ServiceNavIcon icon={item.icon} className="h-4 w-4" />
                   </span>
                   <span>
-                    <span className="block text-sm font-medium text-foreground">
+                    <span className="menu-row__label block">
                       {t.services[item.slug]?.label ?? item.label}
                     </span>
-                    <span className="mt-0.5 block text-xs text-foreground/70">
+                    <span className="menu-row__tag mt-0.5 block">
                       {t.services[item.slug]?.tagline ?? item.tagline}
                     </span>
                   </span>
@@ -140,16 +140,16 @@ export function ServicesNavDropdown({
         <div
           id={menuId}
           role="menu"
-          className="services-nav-dropdown absolute top-[calc(100%+0.65rem)] left-1/2 z-50 w-[min(22rem,calc(100vw-2rem))] -translate-x-1/2 rounded-2xl border border-line bg-surface/95 p-2 shadow-[0_24px_60px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:left-0 sm:w-[20.5rem] sm:translate-x-0"
+          className="services-nav-dropdown absolute top-[calc(100%+0.65rem)] left-1/2 z-50 w-[min(22rem,calc(100vw-2rem))] -translate-x-1/2 border border-line-strong bg-[#161616] px-4 py-2 sm:left-0 sm:w-[20.5rem] sm:translate-x-0"
         >
-          <ul className="space-y-0.5">
+          <ul>
             {NAV_SERVICE_ITEMS.map((item) => (
               <li key={item.slug} role="none">
                 <Link
                   href={item.href}
                   role="menuitem"
                   data-interactive
-                  className="services-nav-dropdown__item group flex gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-foreground/6"
+                  className="services-nav-dropdown__item group flex gap-3 py-3"
                   onClick={close}
                 >
                   <span className="layer-mark-slot flex h-10 w-10 shrink-0 items-center justify-center">
@@ -159,10 +159,10 @@ export function ServicesNavDropdown({
                     />
                   </span>
                   <span className="min-w-0 pt-0.5">
-                    <span className="block text-sm font-semibold text-foreground">
+                    <span className="menu-row__label block">
                       {t.services[item.slug]?.label ?? item.label}
                     </span>
-                    <span className="mt-0.5 block text-xs leading-snug text-foreground/70">
+                    <span className="menu-row__tag mt-0.5 block">
                       {t.services[item.slug]?.tagline ?? item.tagline}
                     </span>
                   </span>
@@ -176,7 +176,7 @@ export function ServicesNavDropdown({
               href={SOLUTIONS_OVERVIEW_HREF}
               role="menuitem"
               data-interactive
-              className="services-nav-dropdown__item group flex gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-foreground/6"
+              className="services-nav-dropdown__item group flex gap-3 py-3"
               onClick={close}
             >
               <span className="layer-mark-slot flex h-10 w-10 shrink-0 items-center justify-center">
@@ -192,10 +192,10 @@ export function ServicesNavDropdown({
                 </svg>
               </span>
               <span className="min-w-0 pt-0.5">
-                <span className="block text-sm font-semibold text-foreground">
+                <span className="menu-row__label block">
                   {t.nav.allSolutions}
                 </span>
-                <span className="mt-0.5 block text-xs text-foreground/70">
+                <span className="menu-row__tag mt-0.5 block">
                   {t.nav.overviewHome}
                 </span>
               </span>

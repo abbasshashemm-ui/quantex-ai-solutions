@@ -61,7 +61,7 @@ export default function EacmlCopilotArPage() {
               <Link href="/ar#work" data-interactive className="page-back">
                 → أعمالنا
               </Link>
-              <Link href={EACML_PATH} hrefLang="en" lang="en" dir="ltr" data-interactive className="inline-flex min-h-11 items-center text-sm font-semibold text-foreground underline underline-offset-4">
+              <Link href={EACML_PATH} hrefLang="en" lang="en" dir="ltr" data-interactive className="text-link">
                 English
               </Link>
             </div>
@@ -135,7 +135,7 @@ export default function EacmlCopilotArPage() {
             <p className={`mt-6 max-w-3xl ${BODY}`}>{EACML.principle.body}</p>
             <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {EACML.principle.states.map((state) => (
-                <li key={state.name} className="border border-line-strong p-4">
+                <li key={state.name} className="border-t border-line-strong pt-4">
                   <p className="alu-display text-heading">{state.name}</p>
                   <p className="mt-2 text-sm leading-relaxed text-foreground/80">{state.detail}</p>
                 </li>
@@ -149,7 +149,7 @@ export default function EacmlCopilotArPage() {
               <ul className="mt-5 space-y-3">
                 {EACML.does.map((item) => (
                   <li key={item} className="flex gap-3 text-body-sm leading-relaxed text-foreground/85">
-                    <span className="mt-2.5 h-1.5 w-1.5 shrink-0 bg-foreground" aria-hidden />
+                    <span className="shrink-0 text-foreground/45" aria-hidden>–</span>
                     {item}
                   </li>
                 ))}
@@ -160,7 +160,7 @@ export default function EacmlCopilotArPage() {
               <ul className="mt-5 space-y-3">
                 {EACML.doesNot.map((item) => (
                   <li key={item} className="flex gap-3 text-body-sm leading-relaxed text-foreground/85">
-                    <span className="mt-2.5 h-1.5 w-1.5 shrink-0 border border-foreground" aria-hidden />
+                    <span className="shrink-0 text-foreground/45" aria-hidden>×</span>
                     {item}
                   </li>
                 ))}
@@ -191,7 +191,7 @@ export default function EacmlCopilotArPage() {
             <ul className="mt-6 max-w-3xl space-y-3">
               {EACML.build.items.map((item) => (
                 <li key={item} className={`flex gap-3 ${BODY}`}>
-                  <span className="mt-3 h-1.5 w-1.5 shrink-0 bg-foreground" aria-hidden />
+                  <span className="shrink-0 text-foreground/45" aria-hidden>–</span>
                   {item}
                 </li>
               ))}

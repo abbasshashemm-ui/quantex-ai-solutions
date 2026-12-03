@@ -6,6 +6,10 @@ import { getLocaleContent, localePath } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/types";
 import { GuidesList } from "@/components/home/GuidesList";
 import { SiteCheckBand } from "@/components/home/SiteCheckBand";
+import { ChromeSweep } from "@/components/home/ChromeSweep";
+import { FaqCartridge } from "@/components/faq/FaqCartridge";
+import { GuideTower } from "@/components/guides/GuideTower";
+import { towerGuides } from "@/components/guides/tower-guides";
 
 const FEATURED = [
   "get-recommended-by-chatgpt-and-ai-search",
@@ -25,6 +29,8 @@ export function LocalizedHomePage({ locale }: { locale: Locale }) {
           (g) => g.slug === "ai-in-lebanon" || FEATURED.includes(g.slug),
         )
       : [];
+  const tower = locale === "ar" ? towerGuides("ar", guides.map((g) => g.href)) : [];
+  const arrow = rtl ? "←" : "→";
 
   return (
     <div lang={c.htmlLang} dir={c.dir} className={rtl ? "rtl-page" : undefined}>
@@ -41,75 +47,110 @@ export function LocalizedHomePage({ locale }: { locale: Locale }) {
             </h2>
             <p className="alu-lede max-w-2xl">{h.guides.lede}</p>
           </div>
-          {guides.length > 0 ? (
-            <GuidesList
-              locale={locale}
-              guides={guides.map(({ href, title, description, readingTime }) => ({
-                href,
-                title,
-                description,
-                readingTime,
-              }))}
-            />
+          {tower.length > 0 ? (
+            <>
+              <GuideTower
+                guides={tower}
+                rtl={rtl}
+                pace={50}
+                labels={{
+                  read: "اقرأ",
+                  skip: "انتقل إلى القائمة",
+                  skipTo: "#guides-list",
+                  index: "الأدلة، لوح لكل دليل",
+                }}
+              />
+              <div id="guides-list" className="scroll-mt-24" />
+              <div className="guides-fallback">
+                <GuidesList
+                  locale={locale}
+                  guides={guides.map(({ href, title, description, readingTime }) => ({
+                    href,
+                    title,
+                    description,
+                    readingTime,
+                  }))}
+                />
+              </div>
+            </>
           ) : null}
-          <p className="mt-6 text-sm">
-            <Link
-              href={locale === "ar" ? INSIGHTS_PATH.ar : INSIGHTS_PATH.en}
-              data-interactive
-              className="font-semibold underline underline-offset-4"
-            >
-              {h.guides.viewAll}
-            </Link>
-          </p>
+          <ul className="aeo-links mt-8">
+            <li>
+              <Link
+                href={locale === "ar" ? INSIGHTS_PATH.ar : INSIGHTS_PATH.en}
+                data-interactive
+                className="aeo-link"
+              >
+                {h.guides.viewAll} <span aria-hidden>{arrow}</span>
+              </Link>
+            </li>
+          </ul>
         </div>
       </section>
 
       <section className="aeo-block alu-section" aria-labelledby="aeo-heading">
-        <div className="alu-section__inner alu-split alu-split--top">
-          <div>
-            <PageEyebrow>{h.aeo.eyebrow}</PageEyebrow>
-            <h2 id="aeo-heading" className="alu-display alu-section__title">
-              {h.aeo.title}
-            </h2>
-          </div>
-          <div>
-            <div className="aeo-answer aeo-answer--statement space-y-4 text-base leading-[1.8] text-foreground/85 sm:text-lead">
-              {h.aeo.paragraphs.map((p) => (
-                <p key={p}>{p}</p>
-              ))}
-            </div>
-            <ul className="mt-7 flex flex-wrap gap-2">
+        <div className="alu-section__inner">
+          <PageEyebrow>{h.aeo.eyebrow}</PageEyebrow>
+          <h2 id="aeo-heading" className="sr-only">
+            {h.aeo.title}
+          </h2>
+          <ChromeSweep className="aeo-sweep" text={h.aeo.statement} />
+
+          <div className="aeo-foot">
+            <ul className="aeo-links">
               {h.aeo.pillars.map((item) => (
                 <li key={item.label}>
                   <Link
-                    href={item.slug ? localePath(locale, `/services/${item.slug}`) : localePath(locale, item.path ?? "")}
+                    href={
+                      item.slug
+                        ? localePath(locale, `/services/${item.slug}`)
+                        : localePath(locale, item.path ?? "")
+                    }
                     data-interactive
-                    className="alu-chip alu-chip--link"
+                    className="aeo-link"
                   >
-                    {item.label}
+                    {item.label} <span aria-hidden>{arrow}</span>
                   </Link>
                 </li>
               ))}
             </ul>
+
+            <details className="aeo-more">
+              <summary data-interactive>
+                {h.aeo.more} <span aria-hidden>+</span>
+              </summary>
+              <div className="aeo-more__body">
+                {h.aeo.paragraphs.map((p) => (
+                  <p key={p}>{p}</p>
+                ))}
+              </div>
+            </details>
           </div>
         </div>
       </section>
 
       <section id="faq" className="faq-section alu-section" aria-labelledby="faq-heading">
         <div className="alu-section__inner alu-split alu-split--top">
-          <div data-reveal>
+          <div data-reveal className="faq-aside">
             <PageEyebrow>{h.faq.eyebrow}</PageEyebrow>
             <h2 id="faq-heading" className="alu-display alu-section__title">
               {h.faq.title}
             </h2>
             <p className="alu-lede">
               {h.faq.lede}{" "}
-              <Link href={localePath(locale, "/about")} className="font-semibold underline underline-offset-4">
+              <Link href={localePath(locale, "/about")} className="underline underline-offset-4">
                 {h.faq.aboutLink}
               </Link>
             </p>
+            <FaqCartridge
+              questions={h.faq.items.map((item) => item.question)}
+              listId="faq-list"
+              rtl={rtl}
+              group={h.faq.eyebrow}
+              of={locale === "ar" ? "من" : "sur"}
+            />
           </div>
-          <ul className="faq-list">
+          <ul className="faq-list" id="faq-list">
             {h.faq.items.map((item) => (
               <li key={item.question}>
                 <details className="faq-item faq-card faq-card--plain group">

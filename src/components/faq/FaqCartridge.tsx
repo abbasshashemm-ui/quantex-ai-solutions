@@ -17,7 +17,20 @@ const CYCLE = 4.5;
  * them. Clicking the cartridge opens the question it holds. Hardware WebGL
  * only: without it the column keeps its intro text and nothing else.
  */
-export function FaqCartridge({ questions, listId }: { questions: string[]; listId: string }) {
+export function FaqCartridge({
+  questions,
+  listId,
+  rtl = false,
+  group = "Questions",
+  of = "of",
+}: {
+  questions: string[];
+  listId: string;
+  rtl?: boolean;
+  /** Engraved under the title, then "1 of 8" with `of` in the page's language. */
+  group?: string;
+  of?: string;
+}) {
   const root = useRef<HTMLDivElement>(null);
   const scene = useRef<FaqScene | null>(null);
   const [on, setOn] = useState(false);
@@ -31,12 +44,12 @@ export function FaqCartridge({ questions, listId }: { questions: string[]; listI
       questions.map((title, i) => ({
         number: String(i + 1).padStart(2, "0"),
         title,
-        readingTime: `${i + 1} of ${questions.length}`,
-        group: "Questions",
+        readingTime: `${i + 1} ${of} ${questions.length}`,
+        group,
         groupIndex: 0,
         finish: 0,
       })),
-    [questions],
+    [questions, group, of],
   );
 
   const onScene = useCallback((s: FaqScene | null) => {
@@ -172,9 +185,9 @@ export function FaqCartridge({ questions, listId }: { questions: string[]; listI
   return (
     <div ref={root} className={`faq-cart${ready ? " is-ready" : ""}`} aria-hidden>
       <div className="faq-cart__stage" data-force-dark>
-        <FaqCanvas specs={specs} calm={calm} bloom={bloom} onScene={onScene} onFail={onFail} />
+        <FaqCanvas specs={specs} rtl={rtl} calm={calm} bloom={bloom} onScene={onScene} onFail={onFail} />
       </div>
-      <p className="faq-cart__readout">
+      <p className="faq-cart__readout" dir="ltr">
         Q {String(shown + 1).padStart(2, "0")} / {String(questions.length).padStart(2, "0")}
       </p>
     </div>

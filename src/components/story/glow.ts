@@ -10,7 +10,7 @@ import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js"
  * at `cap`: small, bright glints glow, broad surfaces do not. The image itself
  * is untouched.
  */
-export function createGlow(strength: number, radius: number, threshold: number, cap = 0.35) {
+export function createGlow(strength: number, radius: number, threshold: number, cap = 0.22) {
   const pass = new UnrealBloomPass(new Vector2(256, 256), strength, radius, threshold);
   const material = pass.materialHighPassFilter;
   const main = material.fragmentShader.indexOf("void main()");

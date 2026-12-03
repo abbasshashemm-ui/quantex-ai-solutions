@@ -36,6 +36,8 @@ export function ServiceLayer({ slug, name, rtl = false }: Props) {
   const scene = useRef<PyramidScene | null>(null);
   const [webgl, setWebgl] = useState(false);
   const [ready, setReady] = useState(false);
+  // As on the home page: the still mark only where the 3D can't run.
+  const [still, setStill] = useState(false);
   const [calm, setCalm] = useState(false);
   const [depthOfField, setDepthOfField] = useState(true);
 
@@ -46,6 +48,7 @@ export function ServiceLayer({ slug, name, rtl = false }: Props) {
     scene.current = null;
     setReady(false);
     setWebgl(false);
+    setStill(true);
   }, []);
 
   useEffect(() => {
@@ -54,6 +57,7 @@ export function ServiceLayer({ slug, name, rtl = false }: Props) {
       setCalm(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
       setDepthOfField(canAffordDepthOfField());
       if (canRunScene()) setWebgl(true);
+      else setStill(true);
     };
     if ("requestIdleCallback" in window) {
       const id = window.requestIdleCallback(start, { timeout: 1500 });
@@ -114,7 +118,7 @@ export function ServiceLayer({ slug, name, rtl = false }: Props) {
   const number = `${String(index + 1).padStart(2, "0")} / ${String(LAYER_COUNT).padStart(2, "0")}`;
 
   return (
-    <figure ref={root} className={`service-layer${ready ? " is-3d" : ""}`} data-force-dark>
+    <figure ref={root} className={`service-layer${ready ? " is-3d" : ""}${still ? " is-still" : ""}`} data-force-dark>
       <Image
         src="/hero/chrome-mark.webp"
         alt=""

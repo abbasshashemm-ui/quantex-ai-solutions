@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AiSolutionsPageContentAr } from "@/components/sections/AiSolutionsPageContentAr";
+import { AiSolutionsPage } from "@/components/sections/AiSolutionsPage";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { absoluteUrl, createPageMetadata } from "@/lib/seo/metadata";
 import { buildBreadcrumbSchema, buildFaqPageSchema } from "@/lib/seo/json-ld";
@@ -80,7 +80,7 @@ export default function AiSolutionsArPage() {
           ]),
         ]}
       />
-      <AiSolutionsPageContentAr />
+      <AiSolutionsPage lang="ar" />
     </>
   );
 }

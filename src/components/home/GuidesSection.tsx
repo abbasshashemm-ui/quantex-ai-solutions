@@ -65,25 +65,25 @@ export function GuidesSection() {
           />
         </div>
 
-        <p className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1">
-          <Link
-            href={INSIGHTS_PATH.en}
-            data-interactive
-            className="inline-flex min-h-11 items-center text-sm font-semibold text-foreground underline underline-offset-4"
-          >
-            All guides
-          </Link>
-          <Link
-            href={INSIGHTS_PATH.ar}
-            hrefLang="ar"
-            lang="ar"
-            dir="rtl"
-            data-interactive
-            className="inline-flex min-h-11 items-center text-sm font-semibold text-foreground underline underline-offset-4"
-          >
-            الأدلة بالعربية
-          </Link>
-        </p>
+        <ul className="aeo-links mt-8">
+          <li>
+            <Link href={INSIGHTS_PATH.en} data-interactive className="aeo-link">
+              All guides <span aria-hidden>→</span>
+            </Link>
+          </li>
+          <li>
+            <Link
+              href={INSIGHTS_PATH.ar}
+              hrefLang="ar"
+              lang="ar"
+              dir="rtl"
+              data-interactive
+              className="aeo-link aeo-link--ar"
+            >
+              الأدلة بالعربية <span aria-hidden>←</span>
+            </Link>
+          </li>
+        </ul>
       </div>
     </section>
   );

@@ -6,6 +6,7 @@ import { createFaqScene, type FaqScene } from "./faq-scene";
 
 type Props = {
   specs: TabletSpec[];
+  rtl: boolean;
   calm: boolean;
   bloom: boolean;
   onScene: (scene: FaqScene | null) => void;
@@ -13,7 +14,7 @@ type Props = {
 };
 
 /** Mounts the FAQ cartridge on a canvas. Loaded with next/dynamic, so three.js is not in the first bundle. */
-export default function FaqCanvas({ specs, calm, bloom, onScene, onFail }: Props) {
+export default function FaqCanvas({ specs, rtl, calm, bloom, onScene, onFail }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -21,7 +22,7 @@ export default function FaqCanvas({ specs, calm, bloom, onScene, onFail }: Props
     if (!canvas) return;
     let scene: FaqScene;
     try {
-      scene = createFaqScene(canvas, specs, { calm, bloom });
+      scene = createFaqScene(canvas, specs, { rtl, calm, bloom });
     } catch (error) {
       onFail(error);
       return;
@@ -40,7 +41,7 @@ export default function FaqCanvas({ specs, calm, bloom, onScene, onFail }: Props
       canvas.removeEventListener("webglcontextlost", onLost);
       scene.dispose();
     };
-  }, [specs, calm, bloom, onScene, onFail]);
+  }, [specs, rtl, calm, bloom, onScene, onFail]);
 
   return <canvas ref={ref} className="faq-cart__canvas" aria-hidden />;
 }

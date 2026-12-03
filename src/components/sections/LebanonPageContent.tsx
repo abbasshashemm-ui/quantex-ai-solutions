@@ -8,7 +8,7 @@ import { LEBANON_PATH, getLebanonContent } from "@/lib/site/lebanon";
 const BODY =
   "text-base leading-relaxed text-foreground/85 sm:text-lead sm:leading-[1.8]";
 const LINK =
-  "inline-flex min-h-11 items-center text-sm font-semibold text-foreground underline underline-offset-4";
+  "text-link";
 
 export function LebanonPageContent({ lang }: { lang: Lang }) {
   const c = getLebanonContent(lang);
@@ -95,9 +95,9 @@ export function LebanonPageContent({ lang }: { lang: Lang }) {
             {c.cities.title}
           </h2>
           <p className={`mt-6 max-w-3xl ${BODY}`}>{c.cities.body}</p>
-          <ul className="mt-5 flex flex-wrap gap-2">
+          <ul className="city-list mt-8">
             {c.cities.list.map((city) => (
-              <li key={city} className="rounded-control border border-line-strong px-4 py-2 text-sm font-semibold text-foreground">
+              <li key={city}>
                 {city}
               </li>
             ))}

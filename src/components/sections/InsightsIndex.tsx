@@ -1,8 +1,7 @@
 import { LocalLink as Link } from "@/components/ui/LocalLink";
-import { PageEyebrow } from "@/components/ui/PageEyebrow";
 import { GuideTower } from "@/components/guides/GuideTower";
 import { towerGuides } from "@/components/guides/tower-guides";
-import { getArticleListing, getGuideGroups, INSIGHTS_PATH, type Lang } from "@/lib/articles";
+import { getArticleListing, getGuideGroups, type Lang } from "@/lib/articles";
 
 const UI = {
   en: {
@@ -40,7 +39,6 @@ const UI = {
 export function InsightsIndex({ lang }: { lang: Lang }) {
   const t = UI[lang];
   const rtl = lang === "ar";
-  const other: Lang = rtl ? "en" : "ar";
   const groups = getGuideGroups(lang);
   const total = getArticleListing(lang).length;
   const tower = towerGuides(lang);
@@ -49,49 +47,16 @@ export function InsightsIndex({ lang }: { lang: Lang }) {
     <section
       lang={lang}
       dir={rtl ? "rtl" : "ltr"}
-      className={`about-page page-shell${rtl ? " rtl-page" : ""}`}
+      className={`about-page page-shell insights-index${rtl ? " rtl-page" : ""}`}
     >
-      <div className="page-grid-bg absolute inset-0" aria-hidden />
-      <div className="relative mx-auto max-w-5xl">
-        <div className="page-hero" data-force-dark data-dark-zone>
-          <div className="flex items-center justify-between gap-4">
-            <Link href="/" data-interactive className="page-back">
-              {t.back}
-            </Link>
-            <Link
-              href={INSIGHTS_PATH[other]}
-              hrefLang={other}
-              lang={other}
-              dir={rtl ? "ltr" : "rtl"}
-              data-interactive
-              className="inline-flex min-h-11 items-center text-sm font-semibold text-foreground underline underline-offset-4"
-            >
-              {t.other}
-            </Link>
-          </div>
-
-          <header className="mt-8 sm:mt-10">
-            <PageEyebrow>
-              {t.eyebrow} · {t.count(total)}
-            </PageEyebrow>
-            <h1 className="alu-display page-title mt-4">{t.title}</h1>
-            <p className="alu-lede max-w-2xl">{t.lead}</p>
-
-            <nav aria-label={t.jump} className="mt-8 flex flex-wrap gap-2">
-              {groups.map((group) => (
-                <a
-                  key={group.id}
-                  href={`#${group.id}`}
-                  data-interactive
-                  className="alu-chip alu-chip--link"
-                >
-                  {group.label}
-                </a>
-              ))}
-            </nav>
-          </header>
-        </div>
-      </div>
+      {/* The tower is the page's opening: the heading stays for screen
+          readers and search, the cartridges do the introducing. */}
+      <header className="sr-only">
+        <h1>{t.title}</h1>
+        <p>
+          {t.eyebrow} · {t.count(total)}. {t.lead}
+        </p>
+      </header>
 
       <GuideTower
         guides={tower}

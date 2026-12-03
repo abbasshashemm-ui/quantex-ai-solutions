@@ -116,7 +116,7 @@ export function ContactSection({
                 lang={switchLink.lang}
                 dir={switchLink.lang === "ar" ? "rtl" : "ltr"}
                 data-interactive
-                className="inline-flex min-h-11 items-center text-sm font-semibold text-foreground underline underline-offset-4"
+                className="text-link"
               >
                 {switchLink.label}
               </Link>
@@ -138,14 +138,14 @@ export function ContactSection({
               {copy.browsing}{" "}
               <Link
                 href={solutionsHref}
-                className="font-semibold text-foreground underline underline-offset-4"
+                className="underline decoration-1 underline-offset-4"
               >
                 {copy.seeBuild}
               </Link>
               {" · "}
               <Link
                 href={aboutHref}
-                className="font-semibold text-foreground underline underline-offset-4"
+                className="underline decoration-1 underline-offset-4"
               >
                 {copy.aboutStudio}
               </Link>
@@ -195,7 +195,7 @@ export function ContactSection({
             </ul>
 
             <div className="alu-glass page-panel">
-              <p className="text-sm font-semibold text-foreground">{copy.bookTitle}</p>
+              <p className="contact-book__title">{copy.bookTitle}</p>
               <p className="mt-1.5 text-sm leading-relaxed text-foreground/75">{copy.bookText}</p>
               <a
                 href={bookCallHref(bookMessage)}
@@ -211,7 +211,7 @@ export function ContactSection({
             </div>
           </aside>
 
-          <ContactForm copy={copy.form} rtl={rtl} />
+          <ContactForm copy={copy.form} />
         </div>
       </div>
     </article>

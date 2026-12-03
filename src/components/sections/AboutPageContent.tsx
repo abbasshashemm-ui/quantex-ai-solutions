@@ -9,7 +9,6 @@ import {
   ABOUT_STATS,
   ABOUT_STORY,
   ABOUT_VALUES,
-  FOUNDER,
 } from "@/lib/site/about";
 import { CONTACT } from "@/lib/site/contact";
 import { SERVICES } from "@/lib/services/data";
@@ -63,19 +62,6 @@ export function AboutPageContent() {
                 )}
               </p>
             ))}
-          </div>
-
-          <div className="about-page__founder alu-glass page-panel mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
-            <div className="page-icon h-16 w-16 font-display text-3xl font-extrabold italic">
-              AH
-            </div>
-            <div>
-              <p className="page-label">{FOUNDER.title}</p>
-              <p className="mt-1 text-lg font-semibold text-foreground">
-                {FOUNDER.name}
-              </p>
-              <p className="mt-1 text-sm text-foreground/75">{FOUNDER.role}</p>
-            </div>
           </div>
         </section>
 
@@ -191,7 +177,7 @@ export function AboutPageContent() {
               target="_blank"
               rel="noopener noreferrer"
               data-interactive
-              className="font-semibold text-foreground underline underline-offset-4"
+              className="underline decoration-1 underline-offset-4"
             >
               Message us on WhatsApp
             </a>

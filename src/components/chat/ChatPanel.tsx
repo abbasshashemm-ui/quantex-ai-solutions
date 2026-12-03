@@ -100,7 +100,7 @@ export function ChatPanel({ variant = "float", onClose }: ChatPanelProps) {
   return (
     <div
       id={isTerminal ? "quantex-hero-chat" : "quantex-chat-panel"}
-      className={`chat-panel ${isTerminal ? "chat-panel--terminal" : "glass-panel"}`}
+      className={`chat-panel ${isTerminal ? "chat-panel--terminal" : ""}`}
       role={isTerminal ? "region" : "dialog"}
       aria-label="Quantex AI assistant chat"
       data-lenis-prevent

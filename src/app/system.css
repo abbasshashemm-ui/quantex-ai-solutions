@@ -1,0 +1,570 @@
+/*
+ * The design system, applied to the shared pieces every page uses. Loaded
+ * last, so it settles anything older stylesheets still say: no boxes, no
+ * pills, no glass; hairlines, Instrument Serif headings, chrome statements,
+ * tracked-caps labels. Page-specific work lives with its page.
+ */
+
+:root {
+  --sys-rule: 1px solid var(--line-strong);
+  --sys-error: #c9a9a6;
+}
+
+/* ——— Boxes become hairline sections ——— */
+:root :is(.alu-glass, .page-panel, .faq-card, .check-band, .contact-form-card) {
+  border: 0;
+  border-top: var(--sys-rule);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  padding-inline: 0;
+}
+
+/* The closing call to action that ends inner pages: a chrome statement. */
+:root section.alu-glass.text-center {
+  border-top: var(--sys-rule);
+  padding-block: clamp(3.5rem, 9vw, 7rem);
+}
+:root section.alu-glass.text-center h2 {
+  font-family: var(--font-serif), serif;
+  font-weight: 400;
+  font-size: clamp(2.6rem, 6vw, 5rem);
+  line-height: 1;
+  background-image: var(--chrome-y2k);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ——— Headings: Instrument Serif, regular weight ——— */
+:root :is(.page-shell, main) :is(h2, h3):not(.alu-display, .page-title, .sr-only, .page-eyebrow-plain) {
+  font-family: var(--font-serif), serif;
+  font-weight: 400;
+  letter-spacing: -0.005em;
+}
+/* Generic h3s only: a component's own title (story__title, work-card__title…) keeps its size. */
+:root :is(.page-shell, main) h3:not(.sr-only, [class*="__title"]) {
+  font-size: clamp(1.3rem, 1.8vw, 1.55rem);
+  line-height: 1.15;
+}
+:root :is(.page-shell, main) :is(dt.font-semibold, dl dt.font-semibold) {
+  font-family: var(--font-serif), serif;
+  font-weight: 400;
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+.rtl-page :is(h2, h3):not(.alu-display, .page-title) {
+  font-family: var(--font-arabic), sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+}
+
+/* ——— Labels: the eyebrow ——— */
+:root :is(.page-label, .page-eyebrow-plain, .contact-form__label) {
+  font-family: var(--font-text), system-ui, sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.rtl-page :is(.page-label, .page-eyebrow-plain, .contact-form__label) {
+  font-family: var(--font-arabic), sans-serif;
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* ——— Chips become serif italic links on a hairline ——— */
+
+/* ——— Fields: an underline, nothing more ——— */
+:root :is(.ask-form__input, .contact-form input, .contact-form textarea, .contact-form select, .page-shell input[type="text"], .page-shell input[type="email"], .page-shell input[type="tel"], .page-shell textarea) {
+  border: 0 !important;
+  border-bottom: 1px solid rgb(255 255 255 / 0.35) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding-inline: 0 !important;
+  font-family: var(--font-text), system-ui, sans-serif;
+}
+:root :is(.ask-form__input, .contact-form input, .contact-form textarea, .page-shell input, .page-shell textarea):focus {
+  outline: none;
+  border-bottom-color: #fff !important;
+}
+
+/* ——— Icons: bare ——— */
+:root .page-icon:not(.page-tile .page-icon) {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+/* Numbered steps: the number alone, in tracked figures. */
+:root .page-icon.rounded-full {
+  font: 500 0.75rem/1 var(--font-text), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+
+/* ——— Errors: muted, never alarm red ——— */
+:root :is(.text-red-600, .text-red-700, .chat-panel__error) {
+  color: var(--sys-error) !important;
+}
+
+/* ——— No grid behind the pages ——— */
+.page-grid-bg {
+  display: none;
+}
+
+/* ——— Big figures that were Barlow Condensed: serif chrome ——— */
+:root :is(.stat-wall__value, .alu-stat__value, .qfig-num, .rtl-page .qfig-node__big) {
+  font-family: var(--font-serif), serif;
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: -0.02em;
+  background-image: var(--chrome-y2k);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+:root .guide-row__n {
+  font-family: var(--font-text), system-ui, sans-serif;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+:root .guide-row__title {
+  font-family: var(--font-serif), serif;
+  font-weight: 400;
+}
+
+/* ——— Header: solid charcoal on a hairline ——— */
+:root .site-header::after {
+  background: #161616;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+/* ——— Services menu: ruled rows, serif labels that go chrome on hover ——— */
+.services-nav-dropdown li + li .services-nav-dropdown__item,
+.services-nav-dropdown__item {
+  border-bottom: 1px solid var(--line);
+}
+.menu-row__label {
+  font: 400 1.2rem/1.15 var(--font-serif), serif;
+  color: var(--foreground);
+}
+.menu-row__tag {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+:is(.services-nav-dropdown__item, .menu-row):hover .menu-row__label {
+  background-image: var(--chrome-y2k);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.rtl-page .menu-row__label,
+[dir="rtl"] .menu-row__label {
+  font-family: var(--font-arabic), sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* ——— Footer: the word in serif chrome ——— */
+:root .footer-mark {
+  font-family: var(--font-serif), serif;
+  font-weight: 400;
+  font-size: 19.5vw;
+  line-height: 0.8;
+  letter-spacing: -0.02em;
+}
+
+/* ——— Chat: a charcoal panel on hairlines ——— */
+:root .chat-widget__launcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
+  border: 0;
+  border-bottom: 1px solid rgb(255 255 255 / 0.45);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: var(--foreground);
+}
+:root .chat-widget__mark {
+  height: 1.1rem;
+}
+:root .chat-widget__label {
+  font: italic 400 1.35rem/1 var(--font-serif), serif;
+  background-image: var(--chrome-y2k);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.chat-widget__arrow {
+  font-size: 1rem;
+}
+:root .chat-panel {
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: #161616;
+  box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.8);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root .chat-panel__header {
+  border-bottom: 1px solid var(--line);
+}
+:root .chat-panel__title {
+  font: 400 1.35rem/1 var(--font-serif), serif;
+}
+:root .chat-panel__mark {
+  width: auto;
+  background: none;
+  border-radius: 0;
+}
+:root :is(.chat-panel__whatsapp, .chat-panel__close, .chat-panel__error-action) {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+:root :is(.chat-panel__whatsapp, .chat-panel__error-action) {
+  min-height: 2.25rem;
+  padding: 0;
+  border-bottom: 1px solid var(--line-strong);
+  font: italic 400 1rem/1 var(--font-serif), serif;
+  color: var(--foreground);
+}
+:root :is(.chat-panel__whatsapp, .chat-panel__error-action):hover {
+  border-bottom-color: #fff;
+}
+:root .chat-message {
+  max-width: 100%;
+}
+:root :is(.chat-message--user, .chat-message--assistant) .chat-message__text,
+:root :is(.chat-message--user, .chat-message--assistant) {
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+:root .chat-message--user {
+  align-self: flex-end;
+  border-inline-end: 1px solid rgb(255 255 255 / 0.6);
+  padding-inline-end: 0.75rem;
+  color: var(--foreground);
+  text-align: end;
+}
+:root .chat-message--assistant {
+  color: var(--ink-soft);
+}
+:root .chat-panel__quick-replies {
+  display: grid;
+  gap: 0;
+  border-top: 1px solid var(--line);
+}
+:root .chat-panel__chip {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  text-align: start;
+  font: italic 400 1.1rem/1.2 var(--font-serif), serif;
+  color: var(--foreground);
+}
+:root .chat-panel__chip:hover {
+  background: none;
+  border-bottom-color: #fff;
+}
+:root .chat-panel__form {
+  border-top: 1px solid var(--line);
+  background: none;
+}
+:root .chat-panel__input {
+  padding-inline-start: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+:root .chat-panel__send {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--foreground);
+}
+:root .chat-panel__send:disabled {
+  opacity: 0.35;
+}
+
+/* ——— Little dots and bars that were status colours ——— */
+:root .live-dot {
+  background: #fff;
+  box-shadow: 0 0 8px #fff;
+}
+:root .chat-widget__label:lang(ar) {
+  font: 700 1.15rem/1 var(--font-arabic), sans-serif;
+}
+
+/* ——— Pricing: ruled columns, the featured tier priced in chrome ——— */
+.price-col {
+  border-top: 1px solid var(--line-strong);
+  padding-top: 1.25rem;
+}
+.price-col--featured {
+  border-top-color: rgb(255 255 255 / 0.7);
+}
+.price-col__price {
+  margin-top: 0.9rem;
+  font: 400 clamp(3rem, 5vw, 4.25rem)/0.95 var(--font-serif), serif;
+  color: var(--foreground);
+}
+.price-col--featured .price-col__price bdi,
+.price-col--featured .price-col__price {
+  background-image: var(--chrome-y2k);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.price-col__period {
+  margin-inline-start: 0.35rem;
+  font: italic 400 1.1rem/1 var(--font-serif), serif;
+  -webkit-text-fill-color: var(--muted);
+}
+.price-col__features {
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+.price-col__features li {
+  position: relative;
+  padding: 0.5rem 0 0.5rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+.price-col__features li::before {
+  content: "–";
+  position: absolute;
+  inset-inline-start: 0;
+  color: var(--muted);
+}
+.rtl-page .price-col__features li {
+  padding: 0.5rem 1.25rem 0.5rem 0;
+}
+.price-col__cta {
+  align-self: flex-start;
+  margin-top: auto;
+  padding-top: 1.75rem;
+}
+.rtl-page .price-col__price {
+  font-family: var(--font-serif), serif;
+}
+
+/* ——— HUD framing: corner brackets instead of boxes and browser bars ——— */
+:root :is(.work-frame, .service-layer) {
+  position: relative;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+:root .service-layer {
+  overflow: hidden;
+}
+:root .work-frame__bar {
+  display: none;
+}
+:root .work-frame__shot {
+  overflow: hidden;
+}
+:root :is(.work-frame, .service-layer, .qfig)::after {
+  --c: rgb(235 235 235 / 0.55);
+  --l: 14px;
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--c), var(--c)) 0 0 / var(--l) 1px,
+    linear-gradient(var(--c), var(--c)) 0 0 / 1px var(--l),
+    linear-gradient(var(--c), var(--c)) 100% 0 / var(--l) 1px,
+    linear-gradient(var(--c), var(--c)) 100% 0 / 1px var(--l),
+    linear-gradient(var(--c), var(--c)) 0 100% / var(--l) 1px,
+    linear-gradient(var(--c), var(--c)) 0 100% / 1px var(--l),
+    linear-gradient(var(--c), var(--c)) 100% 100% / var(--l) 1px,
+    linear-gradient(var(--c), var(--c)) 100% 100% / 1px var(--l);
+  background-repeat: no-repeat;
+}
+
+/* ——— Spec tags: a middot list, not pills ——— */
+.spec-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+  font: 500 0.6875rem/1.8 var(--font-text), system-ui, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.spec-tags li:not(:last-child)::after {
+  content: "·";
+  margin-inline: 0.6rem;
+  color: var(--muted);
+}
+.rtl-page .spec-tags {
+  font: 600 0.85rem/1.8 var(--font-arabic), sans-serif;
+  letter-spacing: 0;
+}
+:root :is(.service-page__aside, .page-shell aside) p.font-medium {
+  font: 400 1.5rem/1.2 var(--font-serif), serif;
+}
+.rtl-page :is(.service-page__aside, .page-shell aside) p.font-medium {
+  font: 700 1.2rem/1.5 var(--font-arabic), sans-serif;
+}
+
+/* ——— Stand-alone text links: serif italic on a hairline ——— */
+.text-link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.4rem;
+  font: italic 400 1.15rem/1.1 var(--font-serif), serif;
+  color: var(--foreground);
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 0.55rem) / 100% 1px no-repeat;
+  background-image: linear-gradient(rgb(255 255 255 / 0.35), rgb(255 255 255 / 0.35));
+  transition: background-image 0.2s;
+}
+.text-link:hover {
+  background-image: linear-gradient(#fff, #fff);
+}
+.rtl-page .text-link,
+.text-link:lang(ar) {
+  font: 600 1rem/1.4 var(--font-arabic), sans-serif;
+}
+
+/* ——— A list of places: serif, separated by middots ——— */
+.city-list {
+  display: flex;
+  flex-wrap: wrap;
+  max-width: 48rem;
+  margin-inline: 0;
+  padding: 0;
+  list-style: none;
+  font: 400 clamp(1.6rem, 3vw, 2.4rem)/1.3 var(--font-serif), serif;
+  color: var(--foreground);
+}
+.city-list li:not(:last-child)::after {
+  content: "·";
+  margin-inline: 0.45em;
+  color: var(--muted);
+}
+.rtl-page .city-list {
+  font: 700 clamp(1.3rem, 2.4vw, 1.9rem)/1.6 var(--font-arabic), sans-serif;
+}
+.contact-book__title {
+  font: 400 1.6rem/1.15 var(--font-serif), serif;
+  color: var(--foreground);
+}
+.rtl-page .contact-book__title {
+  font: 700 1.25rem/1.5 var(--font-arabic), sans-serif;
+}
+
+/* ——— Site-check results: neutral severity, serif check names ——— */
+.check-name {
+  font: 400 1.3rem/1.2 var(--font-serif), serif;
+  color: var(--foreground);
+}
+.check-status {
+  font: 500 0.6875rem/1.4 var(--font-text), system-ui, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.check-status--warn {
+  color: var(--ink-soft);
+}
+.check-status--fail {
+  color: #fff;
+}
+.check-status--fail::before {
+  content: "";
+  display: inline-block;
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-inline-end: 0.5rem;
+  background: #fff;
+  vertical-align: 0.1em;
+}
+.check-lead {
+  font: 500 0.6875rem/1 var(--font-text), system-ui, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ——— Article diagrams: hairlines inside HUD brackets ——— */
+:root .qfig {
+  position: relative;
+  padding: 1.5rem 1.25rem 1.25rem;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+:root .qfig-node,
+:root .qfig-flow__bubble {
+  border: 0;
+  border-top: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  padding-inline: 0;
+}
+:root .qfig-node--hero {
+  border-top-color: #fff;
+  background: none;
+}
+:root .qfig-node--hero :is(li, p, span, dt, dd, .qfig-arrow, .qfig-node__t, .qfig-node__d) {
+  color: var(--foreground);
+}
+:root :is(.qfig-node--ok, .qfig-node--warn) {
+  border-inline-start: 0;
+}
+:root .qfig-node--warn {
+  border-top-color: #fff;
+}
+:root .qfig-split__line span {
+  background: #161616;
+}
+:root .qfig-split__list--ok li::before {
+  color: var(--muted);
+}
+:root .qfig-split__list--warn li::before {
+  color: #fff;
+}
+:root .work-card__title {
+  font: 400 clamp(1.3rem, 1.8vw, 1.55rem)/1.15 var(--font-serif), serif;
+}

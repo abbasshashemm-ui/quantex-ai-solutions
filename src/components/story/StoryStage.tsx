@@ -49,6 +49,9 @@ export function StoryStage({ rtl, sculptureLabel, children }: Props) {
   const scene = useRef<PyramidScene | null>(null);
   const [mode, setMode] = useState<"poster" | "webgl">("poster");
   const [ready, setReady] = useState(false);
+  // The still mark shows only where the 3D can't run (or failed), so the hero
+  // never flashes a flat triangle before the real one.
+  const [still, setStill] = useState(false);
   const [calm, setCalm] = useState(false);
   const [depthOfField, setDepthOfField] = useState(true);
 
@@ -59,6 +62,7 @@ export function StoryStage({ rtl, sculptureLabel, children }: Props) {
     scene.current = null;
     setReady(false);
     setMode("poster");
+    setStill(true);
   }, []);
 
   // Decide after the first paint, so the page shows before three.js is fetched.
@@ -68,6 +72,7 @@ export function StoryStage({ rtl, sculptureLabel, children }: Props) {
       setCalm(reduce);
       setDepthOfField(canAffordDepthOfField());
       if (canRunScene()) setMode("webgl");
+      else setStill(true);
     };
     if ("requestIdleCallback" in window) {
       const id = window.requestIdleCallback(start, { timeout: 1200 });
@@ -200,7 +205,7 @@ export function StoryStage({ rtl, sculptureLabel, children }: Props) {
   return (
     <section
       ref={root}
-      className={`story${ready ? " is-3d" : ""}`}
+      className={`story${ready ? " is-3d" : ""}${still ? " is-still" : ""}`}
       data-story
       data-force-dark
     >
@@ -211,7 +216,6 @@ export function StoryStage({ rtl, sculptureLabel, children }: Props) {
             alt=""
             width={1000}
             height={1000}
-            priority
             sizes="(max-width: 700px) 72vw, 44vw"
             className="story__poster"
           />

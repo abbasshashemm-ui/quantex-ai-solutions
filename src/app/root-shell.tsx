@@ -15,6 +15,8 @@ import "./signature.css";
 import "./scan.css";
 import "./sweep.css";
 import "./faq.css";
+import "./spine.css";
+import "./system.css";
 
 export const rootViewport: Viewport = {
   width: "device-width",

@@ -26,18 +26,6 @@ export const outfit = localFont({
   src: [{ path: "../fonts/outfit-latin-600-normal.woff2", weight: "600", style: "normal" }],
 });
 
-// Only the weights the design uses: each one is a preloaded file.
-export const condensed = localFont({
-  variable: "--font-condensed",
-  display: "swap",
-  src: [
-    { path: "../fonts/barlow-condensed-latin-700-normal.woff2", weight: "700", style: "normal" },
-    { path: "../fonts/barlow-condensed-latin-700-italic.woff2", weight: "700", style: "italic" },
-    { path: "../fonts/barlow-condensed-latin-800-normal.woff2", weight: "800", style: "normal" },
-    { path: "../fonts/barlow-condensed-latin-800-italic.woff2", weight: "800", style: "italic" },
-  ],
-});
-
 /** Statements: the large editorial headlines, with an italic for emphasis. */
 export const serif = localFont({
   variable: "--font-serif",
@@ -82,4 +70,4 @@ export const arabic = localFont({
   ],
 });
 
-export const fontVariables = `${text.variable} ${outfit.variable} ${condensed.variable} ${serif.variable} ${mono.variable} ${arabic.variable}`;
+export const fontVariables = `${text.variable} ${outfit.variable} ${serif.variable} ${mono.variable} ${arabic.variable}`;

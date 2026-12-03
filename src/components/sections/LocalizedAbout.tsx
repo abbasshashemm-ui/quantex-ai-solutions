@@ -5,14 +5,12 @@ import { PageEyebrow } from "@/components/ui/PageEyebrow";
 import { getLocaleContent, localePath } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/types";
 import { SERVICES } from "@/lib/services/data";
-import { FOUNDER } from "@/lib/site/about";
 import { CONTACT } from "@/lib/site/contact";
 
 export function LocalizedAbout({ locale }: { locale: Locale }) {
   const c = getLocaleContent(locale);
   const a = c.about;
   const rtl = c.dir === "rtl";
-  const founderName = locale === "ar" ? "عباس هاشم" : FOUNDER.name;
 
   return (
     <article
@@ -33,7 +31,7 @@ export function LocalizedAbout({ locale }: { locale: Locale }) {
               lang="en"
               dir="ltr"
               data-interactive
-              className="inline-flex min-h-11 items-center text-sm font-semibold text-foreground underline underline-offset-4"
+              className="text-link"
             >
               {c.switcher.en}
             </Link>
@@ -69,16 +67,6 @@ export function LocalizedAbout({ locale }: { locale: Locale }) {
                 )}
               </p>
             ))}
-          </div>
-          <div className="alu-glass page-panel mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
-            <div className="page-icon h-16 w-16 font-display text-3xl font-extrabold italic" dir="ltr">
-              AH
-            </div>
-            <div>
-              <p className="page-label">{FOUNDER.title}</p>
-              <p className="mt-1 text-lg font-semibold text-foreground">{founderName}</p>
-              <p className="mt-1 text-sm text-foreground/75">{a.founderRole}</p>
-            </div>
           </div>
         </section>
 
@@ -142,7 +130,7 @@ export function LocalizedAbout({ locale }: { locale: Locale }) {
             </Link>
           </div>
           <p className="mt-5 text-sm text-foreground/70">
-            <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer" data-interactive className="font-semibold text-foreground underline underline-offset-4">
+            <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer" data-interactive className="underline decoration-1 underline-offset-4">
               {c.serviceUi.whatsapp}
             </a>
           </p>

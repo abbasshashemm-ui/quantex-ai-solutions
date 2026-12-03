@@ -35,9 +35,9 @@ export default function NotFound() {
           ))}
         </ul>
         <p className="mt-8 text-sm text-foreground/70">
-          Or see our <Link href="/pricing" className="font-semibold underline underline-offset-4">pricing</Link>,{" "}
-          <Link href="/insights" className="font-semibold underline underline-offset-4">guides</Link> and the{" "}
-          <Link href="/site-check" className="font-semibold underline underline-offset-4">free site check</Link>.
+          Or see our <Link href="/pricing" className="underline decoration-1 underline-offset-4">pricing</Link>,{" "}
+          <Link href="/insights" className="underline decoration-1 underline-offset-4">guides</Link> and the{" "}
+          <Link href="/site-check" className="underline decoration-1 underline-offset-4">free site check</Link>.
         </p>
       </div>
     </article>

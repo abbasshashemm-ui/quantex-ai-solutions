@@ -100,7 +100,7 @@ export function PricingPageContent({ lang = "en" }: { lang?: "en" | "ar" | "fr" 
               lang={t.other.lang}
               dir={t.other.lang === "ar" ? "rtl" : "ltr"}
               data-interactive
-              className="inline-flex min-h-11 items-center text-sm font-semibold text-foreground underline underline-offset-4"
+              className="text-link"
             >
               {t.other.label}
             </Link>

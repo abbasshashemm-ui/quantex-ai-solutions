@@ -45,8 +45,11 @@ export const FR: LocaleContent = {
     aeo: {
       eyebrow: "Le studio",
       title: "Que fait Quantex ?",
+      statement:
+        "Quantex est un studio à Beyrouth. Nous créons des sites qui transforment les visiteurs en clients, et des assistants IA qui répondent à vos clients sur votre site et sur WhatsApp.",
+      more: "Notre façon de travailler",
       paragraphs: [
-        "Quantex est un studio basé à Beyrouth. Nous créons des sites web qui transforment les visiteurs en clients, et des assistants IA qui répondent aux questions de vos clients sur votre site et sur WhatsApp, ainsi que les logiciels sur mesure, l'automatisation et le travail de référencement qui soutiennent votre activité.",
+        "Nous créons aussi les logiciels sur mesure, l'automatisation et le travail de référencement qui soutiennent votre activité.",
         "Les assistants sont formés sur vos propres informations, comme vos produits, vos prix et vos règles, et ils passent la conversation à une vraie personne dès que c'est nécessaire. Les sites sont rapides, clairs et faciles à trouver sur Google.",
         "Nous choisissons les bons outils pour chaque projet, vous êtes propriétaire de tout ce que nous créons, et vous travaillez directement avec la personne qui dirige le travail.",
       ],
@@ -532,7 +535,6 @@ export const FR: LocaleContent = {
       primary: "Lancer un projet",
       secondary: "Voir ce que nous créons",
     },
-    founderRole: "Développeur full-stack",
   },
 
   contact: {
