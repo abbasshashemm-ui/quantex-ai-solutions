@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ServiceNavIcon } from "@/components/layout/ServiceNavIcon";
-import { StudioPlate } from "@/components/studio/StudioPlate";
+import { StudioSignature } from "@/components/studio/StudioSignature";
 import { PageEyebrow } from "@/components/ui/PageEyebrow";
 import { getLocaleContent, localePath } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/types";
@@ -44,8 +44,9 @@ export function LocalizedAbout({ locale }: { locale: Locale }) {
             <h1 className="alu-display page-title page-title--sm mt-4 max-w-4xl">{a.hero.title}</h1>
             <p className="alu-lede max-w-2xl">{a.hero.lead}</p>
           </header>
-          <StudioPlate
-            label={locale === "ar" ? "لوحة بيانات استوديو كوانتكس" : "Plaque signalétique du studio Quantex"}
+          <StudioSignature
+            label={locale === "ar" ? "توقيع عباس هاشم، المؤسس" : "Signé par Abbas Hachem, fondateur"}
+            factsLabel={locale === "ar" ? "الاستوديو باختصار" : "Le studio en bref"}
           />
         </div>
 

@@ -11,7 +11,7 @@ import "./globals.css";
 import "./story.css";
 import "./tower.css";
 import "./hud.css";
-import "./plate.css";
+import "./signature.css";
 import "./scan.css";
 import "./sweep.css";
 import "./faq.css";

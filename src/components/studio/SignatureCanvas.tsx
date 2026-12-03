@@ -1,25 +1,25 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { createPlateScene, type PlateScene } from "./plate-scene";
+import { createSignatureScene, type SignatureScene } from "./signature-scene";
 
 type Props = {
   calm: boolean;
   bloom: boolean;
-  onScene: (scene: PlateScene | null) => void;
+  onScene: (scene: SignatureScene | null) => void;
   onFail: (reason?: unknown) => void;
 };
 
-/** Mounts the studio plate on a canvas. Loaded with next/dynamic, so three.js is not in the first bundle. */
-export default function PlateCanvas({ calm, bloom, onScene, onFail }: Props) {
+/** Mounts the chrome signature on a canvas. Loaded with next/dynamic, so three.js is not in the first bundle. */
+export default function SignatureCanvas({ calm, bloom, onScene, onFail }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
-    let scene: PlateScene;
+    let scene: SignatureScene;
     try {
-      scene = createPlateScene(canvas, { calm, bloom });
+      scene = createSignatureScene(canvas, { calm, bloom });
     } catch (error) {
       onFail(error);
       return;
@@ -40,5 +40,5 @@ export default function PlateCanvas({ calm, bloom, onScene, onFail }: Props) {
     };
   }, [calm, bloom, onScene, onFail]);
 
-  return <canvas ref={ref} className="plate__canvas" aria-hidden />;
+  return <canvas ref={ref} className="sig__canvas" aria-hidden />;
 }

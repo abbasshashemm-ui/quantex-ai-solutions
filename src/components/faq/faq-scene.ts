@@ -154,7 +154,8 @@ export function createFaqScene(
     const live = options.calm ? 0 : 1;
 
     // A three-quarter view from above.
-    const fit = Math.max(1, 0.9 / camera.aspect);
+    // Further back on narrow stages, so the turning cartridge stays inside.
+    const fit = Math.max(1, 0.9 / camera.aspect) * (width < 600 ? 1.3 : 1);
     camera.position.set(0, 2.5 * fit, 2.75 * fit);
     camera.lookAt(0, -0.05, 0);
     scene.environmentRotation.set(Math.PI / 2 + Math.sin(time * 0.17) * 0.1 * live, 0.6 + time * 0.1 * live, 0, "XYZ");

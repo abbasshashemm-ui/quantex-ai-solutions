@@ -1,13 +1,10 @@
 /**
- * The studio's rating plate on the About page: what Quantex is and what it is
- * rated for, stamped like the plate on a machine. Every line is a claim the
- * About page backs up (clients, reply time, languages, ownership), so keep
- * them in step with `about.ts`. Stamped in English on every locale, as a
- * maker's plate is.
+ * The studio in brief, under the founder's signature on the About page:
+ * every line is a claim the About page backs up (clients, reply time,
+ * languages, ownership), so keep them in step with `about.ts`. In English on
+ * every locale, like the signature.
  */
 export const PLATE = {
-  title: "QUANTEX STUDIO",
-  subtitle: "BUILT IN BEIRUT  ✦  EST. 2024",
   rows: [
     { label: "SERIAL", value: "QX-0001" },
     { label: "BASED", value: "BEIRUT, LEBANON" },
@@ -18,6 +15,5 @@ export const PLATE = {
     { label: "OUTPUT", value: "WEBSITES · AI TOOLS · SOFTWARE · AUTOMATION", wide: true },
     { label: "OWNERSHIP", value: "100% YOURS" },
   ],
-  signedLabel: "SIGNED",
   signature: "Abbas Hachem",
 } as const;

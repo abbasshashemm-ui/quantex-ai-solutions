@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ServiceNavIcon } from "@/components/layout/ServiceNavIcon";
-import { StudioPlate } from "@/components/studio/StudioPlate";
+import { StudioSignature } from "@/components/studio/StudioSignature";
 import { PageEyebrow } from "@/components/ui/PageEyebrow";
 import {
   ABOUT_CAPABILITIES,
@@ -33,7 +33,7 @@ export function AboutPageContent() {
             </h1>
             <p className="alu-lede max-w-2xl">{ABOUT_HERO.lead}</p>
           </header>
-          <StudioPlate label="The studio's rating plate" />
+          <StudioSignature label="Signed by Abbas Hachem, founder" factsLabel="The studio in brief" />
         </div>
 
         <section
