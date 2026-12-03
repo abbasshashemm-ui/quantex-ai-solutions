@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { getImageProps } from "next/image";
 
 type BrandLogoProps = {
@@ -22,12 +23,25 @@ export function BrandLogo({
   priority = false,
   variant = "full",
 }: BrandLogoProps) {
+  const chromeId = useId();
   // The wordmark is live text beside a drawn triangle, so it needs no image.
+  // The triangle carries the same Y2K chrome as the letters (--chrome-y2k).
   if (variant === "full") {
     return (
       <span className={`brand-wordmark ${className ?? ""}`}>
         <svg viewBox="0 0 20 18" aria-hidden className="brand-wordmark__mark">
-          <path d="M10 1 19 17H1Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+          <defs>
+            <linearGradient id={chromeId} x1="0" y1="1" x2="0" y2="17" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stopColor="#fff" />
+              <stop offset="0.3" stopColor="#e4e4e1" />
+              <stop offset="0.47" stopColor="#9c9c98" />
+              <stop offset="0.52" stopColor="#3c3c3a" />
+              <stop offset="0.62" stopColor="#7a7a77" />
+              <stop offset="0.84" stopColor="#dcdcd8" />
+              <stop offset="1" stopColor="#fff" />
+            </linearGradient>
+          </defs>
+          <path d="M10 1 19 17H1Z" fill="none" stroke={`url(#${chromeId})`} strokeWidth="2" strokeLinejoin="round" />
         </svg>
         Quantex
       </span>

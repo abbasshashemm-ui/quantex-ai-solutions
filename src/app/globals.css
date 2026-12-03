@@ -4746,9 +4746,37 @@ h3 em,
   font-weight: 400;
 }
 
-/* The triangle keeps a solid stroke; text fill does not reach SVG. */
+/*
+ * The wordmark is large and heavy enough for the chrome's horizon to cross
+ * the letters; at 14px it only read as grey.
+ */
 .brand-wordmark {
+  gap: 0.5em;
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
   color: #dcdcd8;
+}
+
+.brand-wordmark__mark {
+  width: 1.05em;
+  height: 0.95em;
+}
+
+@media (min-width: 1024px) {
+  .site-header .brand-wordmark {
+    font-size: 1.35rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .site-header .brand-wordmark {
+    font-size: 1.6rem;
+  }
+}
+
+.site-footer .brand-wordmark {
+  font-size: 1.9rem;
 }
 
 /*
