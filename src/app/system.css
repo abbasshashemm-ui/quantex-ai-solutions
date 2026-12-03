@@ -347,3 +347,59 @@
 :root .chat-widget__label:lang(ar) {
   font: 700 1.15rem/1 var(--font-arabic), sans-serif;
 }
+
+/* ——— Pricing: ruled columns, the featured tier priced in chrome ——— */
+.price-col {
+  border-top: 1px solid var(--line-strong);
+  padding-top: 1.25rem;
+}
+.price-col--featured {
+  border-top-color: rgb(255 255 255 / 0.7);
+}
+.price-col__price {
+  margin-top: 0.9rem;
+  font: 400 clamp(3rem, 5vw, 4.25rem)/0.95 var(--font-serif), serif;
+  color: var(--foreground);
+}
+.price-col--featured .price-col__price bdi,
+.price-col--featured .price-col__price {
+  background-image: var(--chrome-y2k);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.price-col__period {
+  margin-inline-start: 0.35rem;
+  font: italic 400 1.1rem/1 var(--font-serif), serif;
+  -webkit-text-fill-color: var(--muted);
+}
+.price-col__features {
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+.price-col__features li {
+  position: relative;
+  padding: 0.5rem 0 0.5rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+.price-col__features li::before {
+  content: "–";
+  position: absolute;
+  inset-inline-start: 0;
+  color: var(--muted);
+}
+.rtl-page .price-col__features li {
+  padding: 0.5rem 1.25rem 0.5rem 0;
+}
+.price-col__cta {
+  align-self: flex-start;
+  margin-top: auto;
+  padding-top: 1.75rem;
+}
+.rtl-page .price-col__price {
+  font-family: var(--font-serif), serif;
+}

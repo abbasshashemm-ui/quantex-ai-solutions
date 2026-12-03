@@ -1,6 +1,5 @@
 import { LocalLink as Link } from "@/components/ui/LocalLink";
 import { CONVERSION_EVENTS } from "@/lib/analytics/events";
-import { PlanMarker } from "@/components/visitor/PlanMarker";
 import type { PriceGroup } from "@/lib/pricing/data";
 
 // Keep "$700" reading left-to-right inside Arabic text.
@@ -41,39 +40,31 @@ export function PricingPlans({
       </Heading>
       <p className="mt-3 max-w-2xl text-base text-foreground/80">{group.intro}</p>
       <ul
-        className={`mt-6 grid gap-4 ${
+        className={`price-cols mt-8 grid gap-x-10 gap-y-12 ${
           group.plans.length === 3 ? "lg:grid-cols-3" : "md:grid-cols-2"
         }`}
       >
         {group.plans.map((plan) => (
           <li
             key={plan.id}
-            className={`alu-glass page-panel flex flex-col ${
-              plan.featured ? "ring-1 ring-foreground/40" : ""
-            }`}
+            className={`price-col flex flex-col${plan.featured ? " price-col--featured" : ""}`}
           >
-            <PlanMarker planId={plan.id} locale={lang} />
             <p className="page-label">
               {plan.name}
               {plan.featured ? (ar ? " · الأكثر اختياراً" : lang === "fr" ? " · Le plus choisi" : " · Most chosen") : ""}
             </p>
-            <p className="alu-display mt-3 text-figure leading-none">
+            <p className="price-col__price">
               <Money text={plan.price} />
-              {plan.period ? (
-                <span className="ml-1 text-base normal-case text-foreground/70">
-                  {plan.period}
-                </span>
-              ) : null}
+              {plan.period ? <span className="price-col__period">{plan.period}</span> : null}
             </p>
             {plan.setup ? (
               <p className="mt-1 text-sm text-foreground/70"><Money text={plan.setup} /></p>
             ) : null}
             <p className="mt-4 text-sm text-foreground/85">{plan.blurb}</p>
-            <ul className="mt-4 space-y-2 text-body-sm leading-relaxed text-foreground/88">
+            <ul className="price-col__features">
               {plan.features.map((f) => (
-                <li key={f} className="flex gap-2.5">
-                  <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 bg-signal" />
-                  <span><Money text={f} /></span>
+                <li key={f}>
+                  <Money text={f} />
                 </li>
               ))}
             </ul>
@@ -82,9 +73,10 @@ export function PricingPlans({
               data-interactive
               data-conversion={CONVERSION_EVENTS.PRICING_PLAN_CLICK}
               data-conversion-location={`pricing_${plan.id}`}
-              className={`mt-6 w-full text-center ${plan.featured ? "btn-primary" : "btn-secondary"}`}
+              className="aeo-link price-col__cta"
             >
-              {ar ? "ابدأ الآن" : lang === "fr" ? "Commencer" : "Get started"}
+              {ar ? "ابدأ الآن" : lang === "fr" ? "Commencer" : "Get started"}{" "}
+              <span aria-hidden>{ar ? "←" : "→"}</span>
             </Link>
           </li>
         ))}
