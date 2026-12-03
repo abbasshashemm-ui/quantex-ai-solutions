@@ -2,7 +2,7 @@
 
 The story, voice and visual rules behind the site. Anything we build (pages, sections, components, posts) should be checkable against this file. If something here is wrong, change this file first, then the work.
 
-> **Status.** The story and voice come from the founder interview and are **decided**. The accent colour is **pending** and will be chosen by comparing options live on the site. The web design is being **reimagined** from this document.
+> **Status.** The story, voice and accent colour are **decided**. The web design is being **reimagined** from this document; the prototype at `/lab/liquid` (liquid metal world) is the approved direction.
 
 ---
 
@@ -20,7 +20,7 @@ The story, voice and visual rules behind the site. Anything we build (pages, sec
 | Tagline | **"No hype. Just work that works."** |
 | Founder | **Signed, not starring.** The studio is the hero; Abbas appears on the about and contact pages and in a signed line near the close. |
 | Headings | **Mixed.** Calm upright headings by default; condensed italic caps only for brand moments. |
-| Accent colour | **Pending.** Chosen by seeing two or three options live on the site. |
+| Accent colour | **Cyan-lime film on chrome.** Cyan `#7ef0ff` and lime `#d6ff8a`, used as light on metal. No pink, no purple. Chosen live on the liquid metal prototype. |
 
 ---
 
@@ -147,9 +147,28 @@ These are drafts in the right voice; final copy is written per page against the 
 
 Graphite (`#0c0e12`, `#13161b`, `#1a1e25`) is the brand's ground, with light ink (`#eef0f4`) and muted text (`#a3abb7`). The aluminium light theme stays available through the toggle. Signal green (`#1f7a54`) is reserved for "live" and "healthy" states.
 
-### Accent — Pending
+### Accent: cyan-lime film — Decided
 
-To be chosen by comparing options live on the site. Candidates so far: copper, electric blue, signal green, or no accent.
+The accent is not a flat colour. It is the film of light that moves across chrome, like oil on mercury.
+
+| Role | Colour | Hex |
+| --- | --- | --- |
+| Lead | Cyan | `#7ef0ff` |
+| Second | Lime | `#d6ff8a` |
+| Highlight | White | `#ffffff` |
+| On the light theme, for text and icons | Deep cyan | `#0b6b80` |
+
+**Where it goes**
+- As a moving sheen over chrome: brand-moment headlines, the primary button, the mark and the liquid.
+- As glow and thin edges: the horizon light, the top edge of a card, focus rings.
+- Cyan alone may be used for small text and icons on the dark ground (14.5:1 contrast).
+
+**Rules**
+- **No pink, no purple.** That includes thin-film effects: keep a 3D film's thickness where it reads cyan to gold (430–570 nm in the prototype).
+- **Never a large flat fill.** The ground stays graphite; the accent is light on it, not paint.
+- **Lime never stands alone as a status colour.** Live and healthy states keep signal green (`#1f7a54`), so the two greens never mean the same thing.
+- **On the light theme**, cyan and lime fail contrast as text (about 1.2:1). Use deep cyan `#0b6b80` (5.4:1 on aluminium) for text and icons; the film may still run over chrome.
+- The site's current `--accent` token is graphite. The redesign replaces it with these values; until then, nothing outside `/lab` uses them.
 
 ### Type — Decided
 
