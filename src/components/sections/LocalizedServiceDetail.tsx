@@ -68,7 +68,7 @@ export function LocalizedServiceDetail({
               lang={other.lang}
               dir="ltr"
               data-interactive
-              className="inline-flex min-h-11 items-center text-sm font-semibold text-foreground underline underline-offset-4"
+              className="text-link"
             >
               {other.label}
             </Link>

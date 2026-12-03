@@ -61,7 +61,7 @@ export default function EacmlCopilotArPage() {
               <Link href="/ar#work" data-interactive className="page-back">
                 → أعمالنا
               </Link>
-              <Link href={EACML_PATH} hrefLang="en" lang="en" dir="ltr" data-interactive className="inline-flex min-h-11 items-center text-sm font-semibold text-foreground underline underline-offset-4">
+              <Link href={EACML_PATH} hrefLang="en" lang="en" dir="ltr" data-interactive className="text-link">
                 English
               </Link>
             </div>

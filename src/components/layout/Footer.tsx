@@ -40,7 +40,7 @@ export function Footer() {
             <p className="mt-3 max-w-sm text-xs leading-relaxed text-foreground/75 sm:text-sm">
               {t.footer.tagline}
             </p>
-            <p className="mt-2 text-xs font-semibold text-foreground/60">
+            <p className="page-eyebrow-plain mt-3">
               {t.footer.place} · <bdi dir="ltr">33.89° N 35.50° E</bdi>
             </p>
             <ul className="mt-4 flex flex-wrap items-center gap-2">

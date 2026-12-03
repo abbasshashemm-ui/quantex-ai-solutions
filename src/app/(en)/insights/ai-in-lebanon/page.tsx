@@ -99,7 +99,7 @@ export default function AiInLebanonArticle() {
                 lang="ar"
                 dir="rtl"
                 data-interactive
-                className="inline-flex min-h-11 items-center text-sm font-semibold text-foreground underline underline-offset-4"
+                className="text-link"
               >
                 العربية
               </Link>
@@ -216,11 +216,11 @@ export default function AiInLebanonArticle() {
             </div>
             <p className="mt-5 text-sm text-foreground/70">
               Or see our{" "}
-              <Link href={AI_SOLUTIONS_PATH} className="font-semibold underline underline-offset-4">
+              <Link href={AI_SOLUTIONS_PATH} className="underline decoration-1 underline-offset-4">
                 AI solutions
               </Link>{" "}
               and how we work with{" "}
-              <Link href={LEBANON_PATH.en} className="font-semibold underline underline-offset-4">
+              <Link href={LEBANON_PATH.en} className="underline decoration-1 underline-offset-4">
                 businesses in Lebanon
               </Link>
               .

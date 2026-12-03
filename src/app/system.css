@@ -455,7 +455,7 @@
   text-transform: uppercase;
   color: var(--ink-soft);
 }
-.spec-tags li + li::before {
+.spec-tags li:not(:last-child)::after {
   content: "·";
   margin-inline: 0.6rem;
   color: var(--muted);
@@ -469,4 +469,85 @@
 }
 .rtl-page :is(.service-page__aside, .page-shell aside) p.font-medium {
   font: 700 1.2rem/1.5 var(--font-arabic), sans-serif;
+}
+
+/* ——— Stand-alone text links: serif italic on a hairline ——— */
+.text-link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.4rem;
+  font: italic 400 1.15rem/1.1 var(--font-serif), serif;
+  color: var(--foreground);
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 0.55rem) / 100% 1px no-repeat;
+  background-image: linear-gradient(rgb(255 255 255 / 0.35), rgb(255 255 255 / 0.35));
+  transition: background-image 0.2s;
+}
+.text-link:hover {
+  background-image: linear-gradient(#fff, #fff);
+}
+.rtl-page .text-link,
+.text-link:lang(ar) {
+  font: 600 1rem/1.4 var(--font-arabic), sans-serif;
+}
+
+/* ——— A list of places: serif, separated by middots ——— */
+.city-list {
+  display: flex;
+  flex-wrap: wrap;
+  max-width: 48rem;
+  margin-inline: 0;
+  padding: 0;
+  list-style: none;
+  font: 400 clamp(1.6rem, 3vw, 2.4rem)/1.3 var(--font-serif), serif;
+  color: var(--foreground);
+}
+.city-list li:not(:last-child)::after {
+  content: "·";
+  margin-inline: 0.45em;
+  color: var(--muted);
+}
+.rtl-page .city-list {
+  font: 700 clamp(1.3rem, 2.4vw, 1.9rem)/1.6 var(--font-arabic), sans-serif;
+}
+.contact-book__title {
+  font: 400 1.6rem/1.15 var(--font-serif), serif;
+  color: var(--foreground);
+}
+.rtl-page .contact-book__title {
+  font: 700 1.25rem/1.5 var(--font-arabic), sans-serif;
+}
+
+/* ——— Site-check results: neutral severity, serif check names ——— */
+.check-name {
+  font: 400 1.3rem/1.2 var(--font-serif), serif;
+  color: var(--foreground);
+}
+.check-status {
+  font: 500 0.6875rem/1.4 var(--font-text), system-ui, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.check-status--warn {
+  color: var(--ink-soft);
+}
+.check-status--fail {
+  color: #fff;
+}
+.check-status--fail::before {
+  content: "";
+  display: inline-block;
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-inline-end: 0.5rem;
+  background: #fff;
+  vertical-align: 0.1em;
+}
+.check-lead {
+  font: 500 0.6875rem/1 var(--font-text), system-ui, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
 }

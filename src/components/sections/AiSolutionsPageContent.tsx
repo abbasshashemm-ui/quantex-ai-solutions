@@ -30,7 +30,7 @@ export function AiSolutionsPageContent() {
               lang="ar"
               dir="rtl"
               data-interactive
-              className="inline-flex min-h-11 items-center text-sm font-semibold text-foreground underline underline-offset-4"
+              className="text-link"
             >
               العربية
             </Link>
@@ -102,7 +102,7 @@ export function AiSolutionsPageContent() {
                   <Link
                     href={item.href}
                     data-interactive
-                    className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-foreground underline underline-offset-4"
+                    className="text-link mt-4"
                   >
                     Learn more
                     <span className="sr-only">: {item.title}</span>
@@ -185,7 +185,7 @@ export function AiSolutionsPageContent() {
             <Link
               href="/ai-solutions-lebanon"
               data-interactive
-              className="inline-flex min-h-11 items-center text-sm font-semibold text-foreground underline underline-offset-4"
+              className="text-link"
             >
               AI solutions in Lebanon
             </Link>
@@ -193,7 +193,7 @@ export function AiSolutionsPageContent() {
             <Link
               href="/insights/ai-in-lebanon"
               data-interactive
-              className="inline-flex min-h-11 items-center text-sm font-semibold text-foreground underline underline-offset-4"
+              className="text-link"
             >
               Read: AI in Lebanon, a practical guide for businesses →
             </Link>
@@ -201,7 +201,7 @@ export function AiSolutionsPageContent() {
             <Link
               href="/insights"
               data-interactive
-              className="inline-flex min-h-11 items-center text-sm font-semibold text-foreground underline underline-offset-4"
+              className="text-link"
             >
               All guides
             </Link>

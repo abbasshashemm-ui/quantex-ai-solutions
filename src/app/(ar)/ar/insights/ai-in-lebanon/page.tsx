@@ -91,7 +91,7 @@ export default function AiInLebanonArticleAr() {
                 lang="en"
                 dir="ltr"
                 data-interactive
-                className="inline-flex min-h-11 items-center text-sm font-semibold text-foreground underline underline-offset-4"
+                className="text-link"
               >
                 English
               </Link>
@@ -205,7 +205,7 @@ export default function AiInLebanonArticleAr() {
             </div>
             <p className="mt-5 text-sm text-foreground/70">
               أو تعرّف على{" "}
-              <Link href={LEBANON_PATH.ar} className="font-semibold underline underline-offset-4">
+              <Link href={LEBANON_PATH.ar} className="underline decoration-1 underline-offset-4">
                 حلول الذكاء الاصطناعي للشركات في لبنان
               </Link>
               .

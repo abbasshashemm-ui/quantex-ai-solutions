@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ScanCard } from "@/components/site-check/ScanCard";
 import { ASK_UI } from "@/lib/visitor/ui";
-import { useState, type FormEvent, useEffect, useRef } from "react";
+import { useState, type FormEvent, useEffect } from "react";
 import { CONVERSION_EVENTS, trackConversion } from "@/lib/analytics/events";
 import { bookCallHref, CONTACT } from "@/lib/site/contact";
 import type {
@@ -20,10 +20,11 @@ const GROUP_LABEL: Record<CheckGroup, string> = {
 };
 
 const STATUS_LABEL = { pass: "Good, can be better", warn: "Needs work", fail: "Fix now" } as const;
+// Severity by brightness, not colour: what needs fixing reads brightest.
 const STATUS_CLASS = {
-  pass: "text-signal",
-  warn: "text-[var(--status-warn)]",
-  fail: "text-red-600",
+  pass: "check-status",
+  warn: "check-status check-status--warn",
+  fail: "check-status check-status--fail",
 } as const;
 
 function verdict(score: number): string {
@@ -33,10 +34,11 @@ function verdict(score: number): string {
   return "Search engines and AI assistants can barely see this site. Good news: it is fixable.";
 }
 
+// A healthier score fills brighter.
 function scoreTone(score: number): string {
-  if (score >= 75) return "var(--signal)";
-  if (score >= 45) return "var(--status-warn)";
-  return "#dc2626";
+  if (score >= 75) return "#ebebeb";
+  if (score >= 45) return "#a9a9a5";
+  return "#6f6f6b";
 }
 
 function ScoreRing({ value }: { value: number }) {
@@ -49,14 +51,14 @@ function ScoreRing({ value }: { value: number }) {
       role="img"
       aria-label={`Visibility score ${value} out of 100`}
     >
-      <circle cx="60" cy="60" r={r} fill="none" stroke="currentColor" strokeOpacity="0.14" strokeWidth="10" />
+      <circle cx="60" cy="60" r={r} fill="none" stroke="currentColor" strokeOpacity="0.14" strokeWidth="3" />
       <circle
         cx="60"
         cy="60"
         r={r}
         fill="none"
         stroke={scoreTone(value)}
-        strokeWidth="10"
+        strokeWidth="3"
         strokeLinecap="butt"
         strokeDasharray={`${(value / 100) * c} ${c}`}
         transform="rotate(-90 60 60)"
@@ -75,12 +77,12 @@ function ScoreBlock({ label, value }: { label: string; value: number | null }) {
   return (
     <div className="alu-glass page-panel">
       <p className="page-label">{label}</p>
-      <p className="alu-display mt-2 text-figure leading-none">
+      <p className="price-col__price mt-2">
         {value === null ? "-" : value}
-        <span className="ml-1 text-base normal-case text-foreground/60">/100</span>
+        <span className="price-col__period">/100</span>
       </p>
       {value !== null ? (
-        <div className="mt-3 h-1.5 w-full bg-foreground/12" aria-hidden>
+        <div className="mt-3 h-px w-full bg-foreground/15" aria-hidden>
           <div className="h-full" style={{ width: `${value}%`, background: scoreTone(value) }} />
         </div>
       ) : null}
@@ -143,10 +145,9 @@ export function SiteCheckTool() {
   }
 
   // The home page band sends the address here as ?url=, and the check starts.
-  const started = useRef(false);
+  // The timer's cleanup is the guard: a mount that is undone (React's
+  // development double-run) cancels its start, so the check runs once.
   useEffect(() => {
-    if (started.current) return;
-    started.current = true;
     const sent = new URLSearchParams(window.location.search).get("url")?.trim();
     if (!sent) return;
     const target = sent.slice(0, 300);
@@ -193,7 +194,7 @@ export function SiteCheckTool() {
           Free, takes about 20 seconds. We read your home page the way Google and AI assistants do.
         </p>
         {error ? (
-          <p role="alert" className="mt-4 text-sm font-medium text-red-600">
+          <p role="alert" className="mt-4 text-sm text-red-600">
             {error}
           </p>
         ) : null}
@@ -201,7 +202,7 @@ export function SiteCheckTool() {
 
       <div aria-live="polite">
         {busy && !report ? (
-          <div className="mt-8 max-w-xl border border-line-strong">
+          <div className="mt-8 max-w-xl">
             <p className="sr-only">Reading your site…</p>
             <ScanCard labels={ASK_UI.en.checkSample} steps={ASK_UI.en.checkSteps} domain={url} />
           </div>
@@ -230,9 +231,9 @@ export function SiteCheckTool() {
                   <p className="mt-3 text-sm text-foreground/70">{speed.error ?? "Unavailable."}</p>
                 ) : (
                   <>
-                    <p className="alu-display mt-2 text-figure leading-none">
+                    <p className="price-col__price mt-2">
                       {speed.score}
-                      <span className="ml-1 text-base normal-case text-foreground/60">/100</span>
+                      <span className="price-col__period">/100</span>
                     </p>
                     <p className="mt-2 text-xs text-foreground/70">
                       Load {speed.lcp ?? "n/a"} · Blocking {speed.tbt ?? "n/a"} · Shift {speed.cls ?? "n/a"}
@@ -251,20 +252,20 @@ export function SiteCheckTool() {
                     .map((c) => (
                       <li key={c.id} className="rule-item pb-2">
                         <div className="flex flex-wrap items-baseline justify-between gap-2">
-                          <p className="text-base font-semibold text-foreground">{c.label}</p>
-                          <p className={`text-xs font-semibold ${STATUS_CLASS[c.status]}`}>
+                          <p className="check-name">{c.label}</p>
+                          <p className={STATUS_CLASS[c.status]}>
                             {STATUS_LABEL[c.status]}
                           </p>
                         </div>
                         <p className="mt-1 text-sm text-foreground/80">{c.detail}</p>
                         {c.fix ? (
                           <p className="mt-2 text-sm text-foreground/90">
-                            <strong className="font-semibold">How to fix: </strong>
+                            <span className="check-lead">How to fix · </span>
                             {c.fix}
                           </p>
                         ) : c.next ? (
                           <p className="mt-2 text-sm text-foreground/90">
-                            <strong className="font-semibold">Next level: </strong>
+                            <span className="check-lead">Next level · </span>
                             {c.next}
                           </p>
                         ) : null}

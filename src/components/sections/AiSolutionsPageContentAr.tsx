@@ -39,7 +39,7 @@ export function AiSolutionsPageContentAr() {
               lang="en"
               dir="ltr"
               data-interactive
-              className="inline-flex min-h-11 items-center text-sm font-semibold text-foreground underline underline-offset-4"
+              className="text-link"
             >
               English
             </Link>
@@ -102,7 +102,7 @@ export function AiSolutionsPageContentAr() {
                 <Link
                   href={item.href}
                   data-interactive
-                  className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-foreground underline underline-offset-4"
+                  className="text-link mt-4"
                 >
                   اعرف المزيد
                   <span className="sr-only">: {item.title}</span>
@@ -164,7 +164,7 @@ export function AiSolutionsPageContentAr() {
             <Link
               href="/ar/ai-solutions-lebanon"
               data-interactive
-              className="inline-flex min-h-11 items-center text-sm font-semibold text-foreground underline underline-offset-4"
+              className="text-link"
             >
               حلول الذكاء الاصطناعي في لبنان
             </Link>
@@ -172,7 +172,7 @@ export function AiSolutionsPageContentAr() {
             <Link
               href={AI_ARTICLE_AR_PATH}
               data-interactive
-              className="inline-flex min-h-11 items-center text-sm font-semibold text-foreground underline underline-offset-4"
+              className="text-link"
             >
               اقرأ: الذكاء الاصطناعي في لبنان، دليل عملي للشركات ←
             </Link>
@@ -180,7 +180,7 @@ export function AiSolutionsPageContentAr() {
             <Link
               href="/ar/insights"
               data-interactive
-              className="inline-flex min-h-11 items-center text-sm font-semibold text-foreground underline underline-offset-4"
+              className="text-link"
             >
               كل الأدلة
             </Link>

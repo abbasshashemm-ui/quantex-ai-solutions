@@ -21,7 +21,7 @@ export function FaqSection() {
             started. Want the longer version?{" "}
             <Link
               href="/about"
-              className="font-semibold underline underline-offset-4"
+              className="underline decoration-1 underline-offset-4"
             >
               Read about the studio
             </Link>

@@ -90,7 +90,7 @@ export function ArticleView({ lang, article }: Props) {
               lang={other}
               dir={rtl ? "ltr" : "rtl"}
               data-interactive
-              className="inline-flex min-h-11 items-center text-sm font-semibold text-foreground underline underline-offset-4"
+              className="text-link"
             >
               {t.switchLabel}
             </Link>
@@ -214,7 +214,7 @@ export function ArticleView({ lang, article }: Props) {
             {t.lebanonLead}{" "}
             <Link
               href={LEBANON_PATH[lang]}
-              className="font-semibold underline underline-offset-4"
+              className="underline decoration-1 underline-offset-4"
             >
               {t.lebanon}
             </Link>
@@ -251,7 +251,7 @@ export function ArticleView({ lang, article }: Props) {
             <Link
               href={INSIGHTS_PATH[lang]}
               data-interactive
-              className="inline-flex min-h-11 items-center text-sm font-semibold text-foreground underline underline-offset-4"
+              className="text-link"
             >
               {t.all}
             </Link>
