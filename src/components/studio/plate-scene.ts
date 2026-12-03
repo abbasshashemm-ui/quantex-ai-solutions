@@ -1,5 +1,9 @@
 import {
   ACESFilmicToneMapping,
+  AdditiveBlending,
+  Float32BufferAttribute,
+  Points,
+  PointsMaterial,
   BoxGeometry,
   BufferGeometry,
   CanvasTexture,
@@ -28,14 +32,15 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { createStudioEnvironment } from "@/components/hero/chrome-environment";
+import { createPlateEnvironment } from "@/components/studio/plate-environment";
 import { buildRingSpecs, getUnitLoopPoints } from "@/components/hero/ring-math";
 import { untoned } from "@/components/story/pyramid-scene";
 import { PLATE } from "@/lib/site/plate";
 
 /**
- * The studio's rating plate, in 3D: brushed chrome with the specs cut into
- * it, domed screws, and the logo's spiral raised in polished chrome. The
+ * The studio's rating plate, in 3D: mirror chrome with the specs cut into
+ * it, a rolled Y2K edge, the title in horizon-line chrome, domed screws that
+ * flash star glints, and the logo's spiral raised in polished chrome. The
  * plate tilts to the pointer, sways, and turns with the scroll; the studio's
  * light sweeps across it.
  */
@@ -66,8 +71,9 @@ type Options = { calm: boolean; bloom: boolean };
 const W = 3.2;
 const H = 2;
 const DEPTH = 0.08;
-const BEVEL = 0.025;
-const RADIUS = 0.12;
+/** A thick rolled edge and round corners: the plate looks pressed, not cut. */
+const BEVEL = 0.05;
+const RADIUS = 0.24;
 const FACE = DEPTH / 2 + BEVEL;
 /** The face texture, in pixels, and where things sit on it. */
 const TW = 2048;
@@ -105,23 +111,24 @@ function fontsOf() {
 }
 
 /**
- * Paints the face: `albedo` is the metal's colour (bright brushed steel, the
- * cuts dark), `rough` its roughness (polished steel, the cuts matte). The
- * albedo also serves as the bump map, so the cuts sit below the surface.
+ * Paints the face: `albedo` is the metal's colour (mirror chrome, the cuts
+ * dark), `rough` its roughness (a mirror, the cuts matte). The roughness also
+ * serves as the bump map, inverted, so the cuts sit below the surface.
  */
 function paintFace(ctx: CanvasRenderingContext2D, mode: "albedo" | "rough") {
   const albedo = mode === "albedo";
   const f = fontsOf();
   ctx.clearRect(0, 0, TW, TH);
-  ctx.fillStyle = albedo ? "#cfcfcc" : "#4a4a4a";
+  ctx.fillStyle = albedo ? "#f4f4f2" : "#0e0e0e";
   ctx.fillRect(0, 0, TW, TH);
-  // Brushed: fine horizontal streaks.
+  // A mirror, with only the faintest polishing marks.
   let seed = 7;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 2600; i++) {
-    const v = albedo ? 190 + rnd() * 30 : 45 + rnd() * 50;
-    ctx.fillStyle = `rgba(${v},${v},${v},${0.35 + rnd() * 0.4})`;
-    ctx.fillRect(rnd() * TW - 200, rnd() * TH, 200 + rnd() * 900, 1 + rnd() * 1.5);
+  // Albedo only: in the roughness (the bump map) they would ripple the mirror.
+  for (let i = 0; albedo && i < 500; i++) {
+    const v = 228 + rnd() * 20;
+    ctx.fillStyle = `rgba(${v},${v},${v},${0.3 + rnd() * 0.3})`;
+    ctx.fillRect(rnd() * TW - 200, rnd() * TH, 200 + rnd() * 700, 1);
   }
   const cut = albedo ? "#1f1f1f" : "#d8d8d8";
   const mute = albedo ? "#5c5c5a" : "#b0b0b0";
@@ -136,9 +143,27 @@ function paintFace(ctx: CanvasRenderingContext2D, mode: "albedo" | "rough") {
   ctx.arc(EMBLEM.x, EMBLEM.y, 150, 0, Math.PI * 2);
   ctx.stroke();
 
+  // The title in Y2K chrome: bright top, a hard dark horizon below the
+  // middle, bright base, with a cut outline. Smooth, so it mirrors.
   ctx.font = `600 132px ${f.sans}`;
   ctx.letterSpacing = "26px";
+  ctx.lineWidth = 7;
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = cut;
+  ctx.strokeText(PLATE.title, 480, 238);
+  if (albedo) {
+    const chrome = ctx.createLinearGradient(0, 238 - 100, 0, 238);
+    chrome.addColorStop(0, "#ffffff");
+    chrome.addColorStop(0.42, "#d8d8d4");
+    chrome.addColorStop(0.5, "#2e2e2c");
+    chrome.addColorStop(0.62, "#7d7d7a");
+    chrome.addColorStop(1, "#f6f6f4");
+    ctx.fillStyle = chrome;
+  } else {
+    ctx.fillStyle = "#0e0e0e";
+  }
   ctx.fillText(PLATE.title, 480, 238);
+  ctx.fillStyle = cut;
   ctx.font = `500 44px ${f.mono}`;
   ctx.letterSpacing = "10px";
   ctx.fillStyle = mute;
@@ -211,7 +236,7 @@ function plateGeometry() {
     bevelEnabled: true,
     bevelThickness: BEVEL,
     bevelSize: BEVEL,
-    bevelSegments: 6,
+    bevelSegments: 12,
     curveSegments: 10,
   });
   geometry.translate(0, 0, -DEPTH / 2);
@@ -249,6 +274,38 @@ function emblemGeometry() {
   parts.forEach((p) => p.dispose());
   geometry.computeVertexNormals();
   return geometry;
+}
+
+/** A four-point star with a soft core, drawn once. */
+function starSprite() {
+  const size = 128;
+  const c = size / 2;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext("2d")!;
+  const core = ctx.createRadialGradient(c, c, 0, c, c, c * 0.24);
+  core.addColorStop(0, "rgba(255,255,255,1)");
+  core.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = core;
+  ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = "#ffffff";
+  for (const [angle, length] of [
+    [0, 1],
+    [Math.PI / 2, 1],
+    [Math.PI / 4, 0.42],
+    [-Math.PI / 4, 0.42],
+  ] as const) {
+    ctx.save();
+    ctx.translate(c, c);
+    ctx.rotate(angle);
+    ctx.beginPath();
+    ctx.moveTo(-c * length, 0);
+    ctx.quadraticCurveTo(0, -3, c * length, 0);
+    ctx.quadraticCurveTo(0, 3, -c * length, 0);
+    ctx.fill();
+    ctx.restore();
+  }
+  return new CanvasTexture(canvas);
 }
 
 const SCREWS: [number, number][] = [
@@ -289,7 +346,7 @@ export function createPlateScene(canvas: HTMLCanvasElement, options: Options): P
   const scene = new Scene();
   const [r, g, b] = untoned("#161616");
   scene.background = new Color().setRGB(r, g, b, LinearSRGBColorSpace);
-  const environment = createStudioEnvironment(renderer, { neutral: true });
+  const environment = createPlateEnvironment(renderer);
   scene.environment = environment.texture;
   const camera = new PerspectiveCamera(24, 1, 0.1, 60);
 
@@ -301,11 +358,11 @@ export function createPlateScene(canvas: HTMLCanvasElement, options: Options): P
     roughness: 1,
     map: albedo,
     roughnessMap: rough,
-    bumpMap: albedo,
-    bumpScale: 1.2,
+    bumpMap: rough,
+    bumpScale: -1.4,
     envMapIntensity: 1.15,
   });
-  const edge = new MeshStandardMaterial({ color: "#ffffff", metalness: 1, roughness: 0.1, envMapIntensity: 1.2 });
+  const edge = new MeshStandardMaterial({ color: "#ffffff", metalness: 1, roughness: 0.04, envMapIntensity: 1.3 });
   const polished = new MeshStandardMaterial({ color: "#ffffff", metalness: 1, roughness: 0.06, envMapIntensity: 1.3 });
   const dark = new MeshStandardMaterial({ color: "#0b0b0b", metalness: 0.4, roughness: 0.55 });
 
@@ -322,9 +379,23 @@ export function createPlateScene(canvas: HTMLCanvasElement, options: Options): P
   plate.add(emblem);
   scene.add(plate);
 
+  // Four-point star glints on the screws and the title, flashing one at a time.
+  const star = starSprite();
+  const glintSpots = [...SCREWS.map(([x, y]) => new Vector3(x, y, FACE + 0.03)), toLocal(1930, 150, 0.02)];
+  const glintGeo = new BufferGeometry();
+  glintGeo.setAttribute("position", new Float32BufferAttribute(glintSpots.flatMap((v) => [v.x, v.y, v.z]), 3));
+  const glintColors = new Float32BufferAttribute(new Float32Array(glintSpots.length * 3), 3);
+  glintGeo.setAttribute("color", glintColors);
+  const glints = new Points(
+    glintGeo,
+    new PointsMaterial({ size: 0.55, map: star, vertexColors: true, transparent: true, depthWrite: false, blending: AdditiveBlending }),
+  );
+  glints.frustumCulled = false;
+  plate.add(glints);
+
   const composer = new EffectComposer(renderer, new WebGLRenderTarget(1, 1, { samples: 4, type: HalfFloatType }));
   composer.addPass(new RenderPass(scene, camera));
-  if (options.bloom) composer.addPass(new UnrealBloomPass(new Vector2(256, 256), 0.28, 0.5, 0.93));
+  if (options.bloom) composer.addPass(new UnrealBloomPass(new Vector2(256, 256), 0.42, 0.5, 0.9));
   composer.addPass(new OutputPass());
 
   let width = 1;
@@ -369,9 +440,17 @@ export function createPlateScene(canvas: HTMLCanvasElement, options: Options): P
     plate.rotation.set(tilt.x, tilt.y, Math.sin(time * 0.23) * 0.012 * live);
     plate.position.y = Math.sin(time * 0.7) * 0.03 * live;
     emblem.rotation.z = -time * 0.35 * live;
+    glintSpots.forEach((_, n) => {
+      // A short sharp flash, then dark: sin^10 is near zero most of the cycle.
+      const v = options.calm ? 0.2 : Math.max(0, Math.sin(time * 0.9 + n * 1.9)) ** 10;
+      glintColors.setXYZ(n, v, v, v);
+    });
+    glintColors.needsUpdate = true;
 
     // The light sweeps across the plate as it turns.
-    scene.environmentRotation.set(0.25 + Math.sin(time * 0.17) * 0.12 * live, 0.6 + tilt.y * 1.6 + time * 0.12 * live, 0, "XYZ");
+    // Face-on, the plate mirrors the horizon: a hard line across the middle
+    // that slides as the plate tilts.
+    scene.environmentRotation.set(0.1 + Math.sin(time * 0.17) * 0.06 * live, 0.6 + tilt.y * 1.6 + time * 0.12 * live, 0, "XYZ");
 
     composer.render();
 
@@ -392,7 +471,9 @@ export function createPlateScene(canvas: HTMLCanvasElement, options: Options): P
     render,
     resize,
     dispose: () => {
-      [plateGeo, emblemGeo, screwGeo, slotGeo].forEach((geometry) => geometry.dispose());
+      [plateGeo, emblemGeo, screwGeo, slotGeo, glintGeo].forEach((geometry) => geometry.dispose());
+      (glints.material as PointsMaterial).dispose();
+      star.dispose();
       [face, edge, polished, dark].forEach((material) => material.dispose());
       ([albedo, rough] as Texture[]).forEach((texture) => texture.dispose());
       environment.dispose();

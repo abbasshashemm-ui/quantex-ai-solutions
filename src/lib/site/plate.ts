@@ -7,7 +7,7 @@
  */
 export const PLATE = {
   title: "QUANTEX STUDIO",
-  subtitle: "BUILT IN BEIRUT  ·  EST. 2024",
+  subtitle: "BUILT IN BEIRUT  ✦  EST. 2024",
   rows: [
     { label: "SERIAL", value: "QX-0001" },
     { label: "BASED", value: "BEIRUT, LEBANON" },
