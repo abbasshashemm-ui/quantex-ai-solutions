@@ -278,3 +278,14 @@ section:has(> * > .tower) .guides-fallback,
 section:has(.tower) .guides-fallback {
   display: none;
 }
+
+/* The guides page opens on the tower: no page padding above it. */
+.insights-index.page-shell {
+  padding-top: 0;
+}
+.insights-index > .tower {
+  margin-top: 0;
+}
+.insights-index .tower__readout {
+  top: 7.5rem;
+}
