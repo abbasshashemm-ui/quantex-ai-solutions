@@ -1,0 +1,123 @@
+/*
+ * The tracking overlay (components/hud/lock-overlay.ts), shared by the home
+ * page story and the guides tower: corner brackets that chase a target, live
+ * coordinates on its corners, a dashed orbit, and a leader to a card.
+ */
+
+.hud {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.hud.is-on {
+  opacity: 1;
+}
+
+.hud-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.hud-orbit {
+  fill: none;
+  stroke: rgb(235 235 235 / 0.32);
+  stroke-width: 1;
+  stroke-dasharray: 3 7;
+}
+
+.hud-leader {
+  stroke: rgb(235 235 235 / 0.5);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+
+/* A faint dashed frame with hard corner brackets. */
+.hud-lock {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border: 1px dashed rgb(235 235 235 / 0.16);
+  will-change: transform, width, height;
+}
+
+.hud-lock i {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 0 solid #ebebeb;
+}
+
+.hud-lock i:nth-child(1) {
+  left: -1px;
+  top: -1px;
+  border-left-width: 1.5px;
+  border-top-width: 1.5px;
+}
+
+.hud-lock i:nth-child(2) {
+  right: -1px;
+  top: -1px;
+  border-right-width: 1.5px;
+  border-top-width: 1.5px;
+}
+
+.hud-lock i:nth-child(3) {
+  left: -1px;
+  bottom: -1px;
+  border-left-width: 1.5px;
+  border-bottom-width: 1.5px;
+}
+
+.hud-lock i:nth-child(4) {
+  right: -1px;
+  bottom: -1px;
+  border-right-width: 1.5px;
+  border-bottom-width: 1.5px;
+}
+
+/* A marker and live screen coordinates on each corner of the target. */
+.hud-coord {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+
+.hud-coord::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 7px;
+  height: 7px;
+  border: 1px solid #ebebeb;
+}
+
+.hud-coord > span {
+  position: absolute;
+  left: 9px;
+  top: -20px;
+  direction: ltr;
+  white-space: nowrap;
+  font: 500 0.6875rem/1 var(--font-plex-mono), ui-monospace, monospace;
+  letter-spacing: 0.04em;
+  color: #ebebeb;
+}
+
+.hud-coord.is-flip > span {
+  left: auto;
+  right: 9px;
+}
+
+@media (max-width: 700px) {
+  .hud-coord > span {
+    font-size: 0.625rem;
+  }
+}

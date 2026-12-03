@@ -82,7 +82,7 @@ export function ServicesNavDropdown({
                   className="flex min-h-11 items-start gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-foreground/6"
                   onClick={close}
                 >
-                  <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line bg-void text-metallic">
+                  <span className="layer-mark-slot mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center">
                     <ServiceNavIcon icon={item.icon} className="h-4 w-4" />
                   </span>
                   <span>
@@ -152,7 +152,7 @@ export function ServicesNavDropdown({
                   className="services-nav-dropdown__item group flex gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-foreground/6"
                   onClick={close}
                 >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-void text-metallic transition-colors group-hover:border-foreground/35 group-hover:text-foreground">
+                  <span className="layer-mark-slot flex h-10 w-10 shrink-0 items-center justify-center">
                     <ServiceNavIcon
                       icon={item.icon}
                       className="h-[1.125rem] w-[1.125rem]"
@@ -179,7 +179,7 @@ export function ServicesNavDropdown({
               className="services-nav-dropdown__item group flex gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-foreground/6"
               onClick={close}
             >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-void text-metallic">
+              <span className="layer-mark-slot flex h-10 w-10 shrink-0 items-center justify-center">
                 <svg
                   className="h-[1.125rem] w-[1.125rem]"
                   viewBox="0 0 24 24"

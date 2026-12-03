@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { GuidesList } from "./GuidesList";
+import { GuideTower } from "@/components/guides/GuideTower";
+import { towerGuides } from "@/components/guides/tower-guides";
 import { PageEyebrow } from "@/components/ui/PageEyebrow";
 import { articlePath, getArticleListing, INSIGHTS_PATH } from "@/lib/articles";
 import { AI_ARTICLE_PATH } from "@/lib/site/ai-in-lebanon";
@@ -36,6 +38,19 @@ export function GuidesSection() {
           </p>
         </div>
 
+        <GuideTower
+          guides={towerGuides("en", FEATURED)}
+          rtl={false}
+          pace={50}
+          labels={{
+            read: "Read",
+            skip: "Skip to the list",
+            skipTo: "#guides-list",
+            index: "The guides, one tablet each",
+          }}
+        />
+
+        <div id="guides-list" className="scroll-mt-24" />
         <GuidesList
           guides={guides.map(({ href, title, description, readingTime }) => ({
             href,

@@ -23,7 +23,7 @@ import {
 } from "three";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
-import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { createStudioEnvironment } from "@/components/hero/chrome-environment";
 import { getUnitLoopPoints } from "@/components/hero/ring-math";
@@ -56,12 +56,12 @@ const BLACK_CHROME = new Color("#4a4a4a");
 /** The tops: dark polished chrome, so the chrome engraving reads on them. */
 const GLASS = new Color("#5a5a5a");
 /** Slab thickness, gap between slabs, and extra gap between groups of guides. */
-const DEPTH = 0.16;
-const STEP = 0.5;
-const GROUP_GAP = 0.45;
+const DEPTH = 0.09;
+const STEP = 0.4;
+const GROUP_GAP = 0.38;
 /** Each tablet turns a little further than the one above, like the logo's spiral. */
 const TWIST = 0.42;
-const BEVEL = 0.03;
+const BEVEL = 0.02;
 const TOP = DEPTH / 2 + BEVEL;
 const CORNER_ANGLES = [Math.PI / 2, -Math.PI / 6, (-5 * Math.PI) / 6];
 
@@ -91,7 +91,7 @@ function engraving(spec: TabletSpec, rtl: boolean) {
   texture.colorSpace = SRGBColorSpace;
   texture.anisotropy = 4;
   const root = getComputedStyle(document.documentElement);
-  const sans = root.getPropertyValue("--font-outfit").trim() || "system-ui";
+  const sans = root.getPropertyValue("--font-text").trim() || "system-ui";
   const mono = root.getPropertyValue("--font-plex-mono").trim() || "monospace";
   const arabic = root.getPropertyValue("--font-arabic").trim() || "system-ui";
   const draw = () => {
@@ -169,8 +169,8 @@ export function createTowerScene(canvas: HTMLCanvasElement, specs: TabletSpec[],
 
   const composer = new EffectComposer(renderer, new WebGLRenderTarget(1, 1, { samples: 4, type: HalfFloatType }));
   composer.addPass(new RenderPass(scene, camera));
-  const bokeh = options.depthOfField ? new BokehPass(scene, camera, { focus: 5, aperture: 0.002, maxblur: 0.008 }) : null;
-  if (bokeh) composer.addPass(bokeh);
+  // A soft glow on the brightest highlights (low-power devices skip it).
+  if (options.depthOfField) composer.addPass(new UnrealBloomPass(new Vector2(256, 256), 0.3, 0.55, 0.92));
   composer.addPass(new OutputPass());
 
   let width = 1;
@@ -233,12 +233,6 @@ export function createTowerScene(canvas: HTMLCanvasElement, specs: TabletSpec[],
       tablet.ink.opacity = 0.35 + 0.65 * (1 - dim);
     });
 
-    if (bokeh) {
-      const u = bokeh.uniforms as Record<string, { value: number }>;
-      u.focus.value = camera.position.distanceTo(target);
-      u.aperture.value = 0.0022 / fit;
-      u.maxblur.value = 0.009;
-    }
     composer.render();
 
     // Where the locked tablet's corners are on screen, for the tracking overlay.

@@ -7,7 +7,7 @@
 
 .tower {
   position: relative;
-  height: calc(100vh + var(--count, 8) * 70vh);
+  height: calc(100vh + var(--count, 8) * var(--pace, 70vh));
   margin-top: 4rem;
   margin-inline: calc(50% - 50vw);
 }
@@ -40,124 +40,13 @@
   height: 100%;
 }
 
-.tower__hud,
-.tower__lock,
-.tower__coord,
 .tower__readout {
   opacity: 0;
   transition: opacity 0.5s ease;
 }
 
-.tower.is-ready .tower__hud,
-.tower.is-ready .tower__lock,
-.tower.is-ready .tower__coord,
 .tower.is-ready .tower__readout {
   opacity: 1;
-}
-
-.tower__hud {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-}
-
-.tower__orbit {
-  fill: none;
-  stroke: rgb(235 235 235 / 0.32);
-  stroke-width: 1;
-  stroke-dasharray: 3 7;
-}
-
-.tower__leader {
-  stroke: rgb(235 235 235 / 0.5);
-  stroke-width: 1;
-  stroke-dasharray: 2 4;
-}
-
-/* The lock: a faint dashed frame with hard corner brackets. */
-.tower__lock {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 3;
-  pointer-events: none;
-  border: 1px dashed rgb(235 235 235 / 0.16);
-  will-change: transform, width, height;
-}
-
-.tower__lock i {
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  border: 0 solid #ebebeb;
-}
-
-.tower__lock i:nth-child(1) {
-  left: -1px;
-  top: -1px;
-  border-left-width: 1.5px;
-  border-top-width: 1.5px;
-}
-
-.tower__lock i:nth-child(2) {
-  right: -1px;
-  top: -1px;
-  border-right-width: 1.5px;
-  border-top-width: 1.5px;
-}
-
-.tower__lock i:nth-child(3) {
-  left: -1px;
-  bottom: -1px;
-  border-left-width: 1.5px;
-  border-bottom-width: 1.5px;
-}
-
-.tower__lock i:nth-child(4) {
-  right: -1px;
-  bottom: -1px;
-  border-right-width: 1.5px;
-  border-bottom-width: 1.5px;
-}
-
-/* A marker and live screen coordinates on each corner of the locked tablet. */
-.tower__coord {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 4;
-  pointer-events: none;
-  will-change: transform;
-}
-
-.tower__coord::before {
-  content: "";
-  position: absolute;
-  left: -4px;
-  top: -4px;
-  width: 7px;
-  height: 7px;
-  border: 1px solid #ebebeb;
-}
-
-.tower__coord span {
-  position: absolute;
-  left: 9px;
-  top: -20px;
-  direction: ltr;
-  white-space: nowrap;
-  font: 500 0.6875rem/1 var(--font-plex-mono), ui-monospace, monospace;
-  letter-spacing: 0.04em;
-  color: #ebebeb;
-}
-
-.tower__coord.is-flip span {
-  left: auto;
-  right: 9px;
 }
 
 .tower__readout {
@@ -314,7 +203,7 @@
 
 @media (max-width: 700px) {
   .tower {
-    height: calc(100vh + var(--count, 8) * 60vh);
+    height: calc(100vh + var(--count, 8) * var(--pace, 70vh) * 0.85);
   }
 
   /* The card sits over the foot of the tower: fade the tower behind it. */
@@ -348,9 +237,6 @@
     display: none;
   }
 
-  .tower__coord span {
-    font-size: 0.625rem;
-  }
 }
 
 /* Arabic: Cairo carries the serif's and the mono's roles. */

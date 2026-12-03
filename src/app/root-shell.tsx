@@ -10,6 +10,7 @@ import { fontVariables } from "./fonts";
 import "./globals.css";
 import "./story.css";
 import "./tower.css";
+import "./hud.css";
 
 export const rootViewport: Viewport = {
   width: "device-width",

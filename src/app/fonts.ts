@@ -5,14 +5,25 @@ import localFont from "next/font/local";
  * depends on downloading them. See src/fonts/README.md.
  */
 
+/**
+ * Reading text and the interface. Instrument Sans is the serif's companion
+ * (same designer), so body copy and headlines share proportions.
+ */
+export const text = localFont({
+  variable: "--font-text",
+  display: "swap",
+  src: [
+    { path: "../fonts/instrument-sans-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/instrument-sans-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "../fonts/instrument-sans-latin-600-normal.woff2", weight: "600", style: "normal" },
+  ],
+});
+
+/** Only the QUANTEX logotype (header, footer): one weight. */
 export const outfit = localFont({
   variable: "--font-outfit",
   display: "swap",
-  src: [
-    { path: "../fonts/outfit-latin-400-normal.woff2", weight: "400", style: "normal" },
-    { path: "../fonts/outfit-latin-500-normal.woff2", weight: "500", style: "normal" },
-    { path: "../fonts/outfit-latin-600-normal.woff2", weight: "600", style: "normal" },
-  ],
+  src: [{ path: "../fonts/outfit-latin-600-normal.woff2", weight: "600", style: "normal" }],
 });
 
 // Only the weights the design uses: each one is a preloaded file.
@@ -71,4 +82,4 @@ export const arabic = localFont({
   ],
 });
 
-export const fontVariables = `${outfit.variable} ${condensed.variable} ${serif.variable} ${mono.variable} ${arabic.variable}`;
+export const fontVariables = `${text.variable} ${outfit.variable} ${condensed.variable} ${serif.variable} ${mono.variable} ${arabic.variable}`;

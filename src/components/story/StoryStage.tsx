@@ -6,6 +6,7 @@ import { Component, useCallback, useEffect, useRef, useState, type ReactNode } f
 import type { PyramidScene } from "./pyramid-scene";
 import { CHAPTERS, chapterOpacity, clamp, railStep } from "./story-script";
 import { canAffordDepthOfField, canRunScene } from "./gpu";
+import { createLockOverlay } from "@/components/hud/lock-overlay";
 
 const PyramidCanvas = dynamic(() => import("./PyramidCanvas"), { ssr: false });
 
@@ -95,6 +96,16 @@ export function StoryStage({ rtl, sculptureLabel, children }: Props) {
     let time = 0;
     let current = -1;
     let drewScene = false;
+    const stage = el.querySelector<HTMLElement>(".story__stage")!;
+    const overlay = createLockOverlay(stage);
+    // The pointer, eased, so the sculpture leans rather than jumps.
+    const aim = { x: 0, y: 0, gx: 0, gy: 0 };
+    const onPointer = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") return;
+      aim.gx = (event.clientX / window.innerWidth) * 2 - 1;
+      aim.gy = (event.clientY / window.innerHeight) * 2 - 1;
+    };
+    window.addEventListener("pointermove", onPointer, { passive: true });
     let lastSheen = "";
 
     const progress = () => {
@@ -130,7 +141,11 @@ export function StoryStage({ rtl, sculptureLabel, children }: Props) {
 
       const s = scene.current;
       if (s) {
+        aim.x += (aim.gx - aim.x) * (1 - Math.exp(-3 * dt));
+        aim.y += (aim.gy - aim.y) * (1 - Math.exp(-3 * dt));
+        s.setPointer(reduce ? 0 : aim.x, reduce ? 0 : aim.y);
         const out = s.render(p, time);
+        overlay.update(out.lock, dt, time, { reduce });
         out.labels.forEach((slot, k) => {
           const label = labels[k];
           if (!label) return;
@@ -174,6 +189,8 @@ export function StoryStage({ rtl, sculptureLabel, children }: Props) {
     wake();
     return () => {
       cancelAnimationFrame(raf);
+      overlay.destroy();
+      window.removeEventListener("pointermove", onPointer);
       io.disconnect();
       window.removeEventListener("scroll", wake);
       document.removeEventListener("visibilitychange", onVisibility);

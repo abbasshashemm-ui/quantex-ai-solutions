@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { canAffordDepthOfField, canRunScene } from "@/components/story/gpu";
+import { createLockOverlay } from "@/components/hud/lock-overlay";
 import type { TabletSpec, TowerScene } from "./tower-scene";
 
 const TowerCanvas = dynamic(() => import("./TowerCanvas"), { ssr: false });
@@ -22,6 +23,8 @@ type Props = {
   guides: TowerGuide[];
   rtl: boolean;
   labels: { read: string; skip: string; skipTo: string; index: string };
+  /** Scrolling per guide, in viewport heights. */
+  pace?: number;
 };
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
@@ -38,7 +41,7 @@ const settle = (x: number) => {
  * the one under the pointer) and names it. Only with hardware WebGL: without
  * it this renders nothing and the ordinary list below is the page.
  */
-export function GuideTower({ guides, rtl, labels }: Props) {
+export function GuideTower({ guides, rtl, labels, pace = 70 }: Props) {
   const router = useRouter();
   const root = useRef<HTMLElement>(null);
   const scene = useRef<TowerScene | null>(null);
@@ -84,10 +87,6 @@ export function GuideTower({ guides, rtl, labels }: Props) {
     const el = root.current;
     if (!el || !on) return;
     const stage = el.querySelector<HTMLElement>(".tower__stage")!;
-    const lockBox = el.querySelector<HTMLElement>("[data-lock]")!;
-    const coords = [...el.querySelectorAll<HTMLElement>("[data-coord]")];
-    const orbit = el.querySelector<SVGCircleElement>("[data-orbit]")!;
-    const leader = el.querySelector<SVGLineElement>("[data-leader]")!;
     const readout = el.querySelector<HTMLElement>("[data-readout]")!;
     const cards = [...el.querySelectorAll<HTMLElement>("[data-card]")];
     const marks = [...el.querySelectorAll<HTMLElement>("[data-mark]")];
@@ -102,8 +101,7 @@ export function GuideTower({ guides, rtl, labels }: Props) {
     let hovered = -1;
     let lock = -1;
     let drew = false;
-    // The overlay box as drawn: it chases the real box, which is what makes it track.
-    const box = { x0: 0, y0: 0, x1: 0, y1: 0 };
+    const overlay = createLockOverlay(stage);
 
     const progress = () => {
       const r = el.getBoundingClientRect();
@@ -123,65 +121,26 @@ export function GuideTower({ guides, rtl, labels }: Props) {
         lock = next;
         cards.forEach((card, i) => card.classList.toggle("is-on", i === lock));
         marks.forEach((mark, i) => mark.classList.toggle("is-on", i === lock));
-        // Acquire: the brackets open wide, then close on the new target.
-        const w = box.x1 - box.x0;
-        const h = box.y1 - box.y0;
-        if (drew) Object.assign(box, { x0: box.x0 - w * 0.4, y0: box.y0 - h * 0.4, x1: box.x1 + w * 0.4, y1: box.y1 + h * 0.4 });
       }
 
       const s = scene.current;
       if (s) {
         const out = s.render(focus, time, lock);
-        const xs = out.corners.map((c) => c[0]);
-        const ys = out.corners.map((c) => c[1]);
-        const pad = 14;
-        const goalBox = {
-          x0: Math.min(...xs) - pad,
-          y0: Math.min(...ys) - pad,
-          x1: Math.max(...xs) + pad,
-          y1: Math.max(...ys) + pad,
-        };
-        const k = !drew || reduce ? 1 : 1 - Math.exp(-11 * dt);
-        box.x0 += (goalBox.x0 - box.x0) * k;
-        box.y0 += (goalBox.y0 - box.y0) * k;
-        box.x1 += (goalBox.x1 - box.x1) * k;
-        box.y1 += (goalBox.y1 - box.y1) * k;
-        lockBox.style.transform = `translate(${box.x0.toFixed(1)}px, ${box.y0.toFixed(1)}px)`;
-        lockBox.style.width = `${(box.x1 - box.x0).toFixed(1)}px`;
-        lockBox.style.height = `${(box.y1 - box.y0).toFixed(1)}px`;
-
-        out.corners.forEach(([x, y], i) => {
-          const c = coords[i];
-          if (!c) return;
-          c.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
-          c.dataset.text = `x: ${Math.round(x)}  y: ${Math.round(y)}`;
-          c.firstElementChild!.textContent = c.dataset.text;
-          // Near the right edge the label goes on the other side of its marker.
-          c.classList.toggle("is-flip", x > stage.clientWidth - 140);
-        });
-
-        const [cx, cy] = out.center;
-        const radius = Math.max(box.x1 - box.x0, box.y1 - box.y0) * 0.72;
-        orbit.setAttribute("cx", cx.toFixed(1));
-        orbit.setAttribute("cy", cy.toFixed(1));
-        orbit.setAttribute("r", radius.toFixed(1));
-        orbit.style.strokeDashoffset = reduce ? "0" : (-time * 14).toFixed(1);
-
-        // A leader from the guide's card to the nearest corner of the box.
+        // A leader from the guide's card to the lock.
         const card = cards[lock];
+        let leaderFrom: [number, number] | null = null;
         if (card) {
           const cr = card.getBoundingClientRect();
           const sr = stage.getBoundingClientRect();
           const phone = sr.width <= 700;
-          const ax = phone ? cr.left - sr.left + 24 : rtl ? cr.left - sr.left : cr.right - sr.left;
-          const ay = phone ? cr.top - sr.top : cr.top - sr.top + 18;
-          const bx = phone ? (box.x0 + box.x1) / 2 : Math.abs(ax - box.x0) < Math.abs(ax - box.x1) ? box.x0 : box.x1;
-          const by = phone ? box.y1 : box.y0;
-          leader.setAttribute("x1", ax.toFixed(1));
-          leader.setAttribute("y1", ay.toFixed(1));
-          leader.setAttribute("x2", bx.toFixed(1));
-          leader.setAttribute("y2", by.toFixed(1));
+          leaderFrom = phone
+            ? [cr.left - sr.left + 24, cr.top - sr.top]
+            : [rtl ? cr.left - sr.left : cr.right - sr.left, cr.top - sr.top + 18];
         }
+        overlay.update({ id: lock, corners: out.corners, bounds: out.corners, center: out.center }, dt, time, {
+          reduce,
+          leaderFrom,
+        });
         readout.textContent = out.readout;
         if (!drew) {
           drew = true;
@@ -227,6 +186,7 @@ export function GuideTower({ guides, rtl, labels }: Props) {
     wake();
     return () => {
       cancelAnimationFrame(raf);
+      overlay.destroy();
       io.disconnect();
       stage.removeEventListener("pointermove", onMove);
       stage.removeEventListener("pointerleave", onLeave);
@@ -249,27 +209,12 @@ export function GuideTower({ guides, rtl, labels }: Props) {
     <section
       ref={root}
       className={`tower${ready ? " is-ready" : ""}`}
-      style={{ "--count": guides.length } as React.CSSProperties}
+      style={{ "--count": guides.length, "--pace": `${pace}vh` } as React.CSSProperties}
       aria-label={labels.index}
     >
       <div className="tower__stage" data-force-dark>
         <TowerCanvas specs={specs} rtl={rtl} calm={calm} depthOfField={depthOfField} onScene={onScene} onFail={onFail} />
 
-        <svg className="tower__hud" aria-hidden>
-          <circle data-orbit className="tower__orbit" />
-          <line data-leader className="tower__leader" />
-        </svg>
-        <div className="tower__lock" data-lock aria-hidden>
-          <i />
-          <i />
-          <i />
-          <i />
-        </div>
-        {[0, 1, 2].map((i) => (
-          <span key={i} className="tower__coord" data-coord aria-hidden>
-            <span />
-          </span>
-        ))}
         <p className="tower__readout" data-readout aria-hidden />
 
         <ol className="tower__cards">

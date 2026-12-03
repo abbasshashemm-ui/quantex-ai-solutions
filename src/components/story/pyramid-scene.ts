@@ -15,13 +15,14 @@ import {
   Points,
   PointsMaterial,
   Scene,
+  Vector2,
   Vector3,
   WebGLRenderTarget,
   WebGLRenderer,
 } from "three";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
-import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { createStudioEnvironment } from "@/components/hero/chrome-environment";
 import { buildRingGeometry } from "@/components/hero/chrome-geometry";
@@ -51,14 +52,27 @@ const REFLECTION_OFFSET = 0.9;
 
 export type LabelSlot = { x: number; y: number; opacity: number; blur: number; active: boolean };
 
+/** What the tracking overlay locks on to, in CSS pixels on the canvas. */
+export type LockTarget = {
+  /** Which layer (0-5), or -1 for the whole mark. */
+  id: number;
+  corners: [number, number][];
+  /** Every point the brackets must enclose (the corners, and the apex when risen). */
+  bounds: [number, number][];
+  center: [number, number];
+};
+
 export type SceneFrame = {
   labels: LabelSlot[];
   readout: string;
+  lock: LockTarget;
 };
 
 export type PyramidScene = {
   /** Draw the story at progress p. `time` drives the gentle idle sway. */
   render: (p: number, time: number) => SceneFrame;
+  /** The pointer, -1 to 1 on each axis: the sculpture leans towards it. */
+  setPointer: (x: number, y: number) => void;
   resize: () => void;
   dispose: () => void;
 };
@@ -246,8 +260,10 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
     new WebGLRenderTarget(1, 1, { samples: 4, type: HalfFloatType }),
   );
   composer.addPass(new RenderPass(scene, camera));
-  const bokeh = options.depthOfField ? new BokehPass(scene, camera, { focus: 5, aperture: 0.004, maxblur: 0.01 }) : null;
-  if (bokeh) composer.addPass(bokeh);
+  // A soft glow on the brightest highlights only. It replaces depth of field,
+  // whose blur smeared halos round the chrome and doubled the thin tubes.
+  // Skipped on low-power devices (the depthOfField flag).
+  if (options.depthOfField) composer.addPass(new UnrealBloomPass(new Vector2(256, 256), 0.32, 0.55, 0.92));
   composer.addPass(new OutputPass());
 
   let width = 1;
@@ -271,13 +287,22 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
   const target = new Vector3();
   const point = new Vector3();
   const right = new Vector3();
+  const pointer = { x: 0, y: 0 };
+  const toScreen = (v: Vector3): [number, number] => {
+    v.project(camera);
+    return [(v.x * 0.5 + 0.5) * width, (-v.y * 0.5 + 0.5) * height];
+  };
 
   const render = (p: number, time: number): SceneFrame => {
     const pose = poseAt(p);
     const { open, split, mix, focus } = pose;
 
+    // Alive: each ring turns and floats a hair, out of step with its
+    // neighbours, so the spiral breathes.
+    const life = options.calm ? 0 : 1;
     rings.forEach((mesh, i) => {
-      mesh.position.y = ringY(i, open, split);
+      mesh.position.y = ringY(i, open, split) + Math.sin(time * 0.9 + i * 0.5) * 0.012 * open * life;
+      mesh.rotation.z = Math.sin(time * 0.55 + i * 0.37) * 0.02 * life;
     });
     pyramid.rotation.y = options.calm ? 0 : Math.sin(time * 0.35) * 0.05;
 
@@ -316,8 +341,9 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
     // In its own frame (service pages) the camera comes a little closer.
     const frame = options.framing === "centred" ? 0.82 : 1;
     const distance = lerp(pose.distance, layerDistance, mix) * fit * LENS * frame;
-    const el = MathUtils.degToRad(pose.elevation);
-    const az = MathUtils.degToRad(pose.azimuth);
+    // The sculpture leans a few degrees towards the pointer.
+    const el = MathUtils.degToRad(Math.min(89.5, pose.elevation - pointer.y * 3 * life));
+    const az = MathUtils.degToRad(pose.azimuth + pointer.x * 4 * life);
     camera.position
       .set(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az))
       .multiplyScalar(distance)
@@ -333,16 +359,6 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
     });
 
     const focusDistance = camera.position.distanceTo(target);
-    // Depth of field only while the camera is on one layer; the overview
-    // shots and the mark itself stay pin-sharp.
-    if (bokeh) {
-      bokeh.enabled = mix > 0.02;
-      const u = bokeh.uniforms as Record<string, { value: number }>;
-      u.focus.value = focusDistance;
-      u.aperture.value = (0.0075 * mix) / (fit * LENS);
-      u.maxblur.value = 0.012 * mix;
-    }
-
     composer.render();
 
     // Where each layer's label goes on screen, and how sharp it is.
@@ -364,7 +380,7 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
         x: options.rtl ? Math.max(x, 240) : Math.min(x, width - 240),
         y,
         opacity,
-        blur: mix > 0.5 ? Math.min(6, Math.round(d * 2.2)) : 0,
+        blur: 0,
         active: mix > 0.5 && d < 0.5,
       });
     }
@@ -374,11 +390,47 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
       .toFixed(0)
       .padStart(2, "0")}°  FOCUS ${focusDistance.toFixed(2)} M  ${open < 0.02 ? "VIEW: TOP" : "VIEW: SIDE"}`;
 
-    return { labels, readout };
+    // The lock: the layer in focus, or the whole mark before the layers part.
+    const lockId = mix > 0.5 ? Math.round(focus) : -1;
+    const ring = lockId < 0 ? 0 : lockId * 3;
+    pyramid.updateMatrixWorld();
+    const corners = STAR_CORNERS.filter((c) => c.ring === ring).map((c) =>
+      toScreen(pyramid.localToWorld(point.set(c.x, ringY(c.ring, open, split), c.z))),
+    );
+    const bounds = [...corners];
+    if (lockId >= 0) {
+      // Every ring of the layer, not just its outer one.
+      for (let r = ring + 1; r < Math.min(RING_SPECS.length, ring + 3); r++) {
+        const spec = RING_SPECS[r];
+        for (const a of [Math.PI / 2, -Math.PI / 6, (-5 * Math.PI) / 6]) {
+          const angle = a + spec.rotation;
+          bounds.push(
+            toScreen(
+              pyramid.localToWorld(
+                point.set(Math.cos(angle) * spec.scale * 0.955, ringY(r, open, split), -Math.sin(angle) * spec.scale * 0.955),
+              ),
+            ),
+          );
+        }
+      }
+    }
+    if (lockId < 0 && open > 0.02) {
+      bounds.push(toScreen(pyramid.localToWorld(point.set(0, ringY(RING_SPECS.length - 1, open, split) + 0.1, 0))));
+    }
+    const center: [number, number] = [
+      bounds.reduce((sum, b) => sum + b[0], 0) / bounds.length,
+      bounds.reduce((sum, b) => sum + b[1], 0) / bounds.length,
+    ];
+
+    return { labels, readout, lock: { id: lockId, corners, bounds, center } };
   };
 
   return {
     render,
+    setPointer: (x: number, y: number) => {
+      pointer.x = x;
+      pointer.y = y;
+    },
     resize,
     dispose: () => {
       geometries.forEach((geometry) => geometry.dispose());
