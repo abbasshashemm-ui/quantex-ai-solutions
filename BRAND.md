@@ -46,9 +46,17 @@ Quantex was started to build it properly.
 
 The founder's private inspiration also includes quantum computing, but **"quantum" is not used in public copy.** Quantex does not build quantum software, and implying it would be the kind of hype the brand rejects.
 
-### The mark
+### The mark: looks like magic, turns out to be engineering
 
-A spiral of nested triangles, where **each triangle's corners sit at a fixed point along the edges of the one before it.** No step is a leap; each rests exactly on the last. In the hero it is polished chrome, a material that shows every flaw unless it is made precisely. It is the visual form of the name: precise technology.
+At first look, the mark is an **infinite triangle**: a spiral that seems to turn inward forever. As you scroll, it unfolds into a tunnel of separate rings, and you see the trick: **each triangle's corners sit at a fixed point along the edges of the one before it.** Nothing about it is infinite or magic; it is precise geometry, seen from the right angle.
+
+That is the brand in one image:
+
+> **It looks like magic. Turn it, and it's engineering.**
+
+Most of the industry sells AI as magic, and the hype survives because nobody shows the mechanism. Quantex shows it. The EACML Copilot works the same way: a rules engine makes every decision, and the AI only explains. The mark is also the name made visible: precise technology.
+
+In the hero the mark is polished chrome that settles to satin aluminium as it unfolds, from mirror shine to honest metal. **The scroll reveal is the opening scene of the home page**, and the copy should follow it: first the illusion, then the mechanism.
 
 ---
 
@@ -120,6 +128,7 @@ Rules:
 | --- | --- |
 | Tagline | No hype. Just work that works. |
 | Story line | AI got big. Most businesses got a chatbot. We build AI that does the work. |
+| The mark / hero | It looks like magic. Turn it, and it's engineering. |
 | Against vibe coding | Anyone can generate a website now. That's why they all look the same. |
 | How we use AI | We use AI like engineers, not like a slot machine. |
 | Site Check provocation | Built yours with AI? See what it's missing in 20 seconds. |
