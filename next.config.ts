@@ -9,6 +9,7 @@ const immutableAssetHeaders = [
 
 const nextConfig: NextConfig = {
   compress: true,
+  poweredByHeader: false,
   experimental: {
     // Each language has its own root layout, so the site-wide 404 page is
     // app/global-not-found.tsx. See that file.
@@ -44,6 +45,10 @@ const nextConfig: NextConfig = {
     ];
 
     const securityHeaders = [
+      {
+        key: "Strict-Transport-Security",
+        value: "max-age=63072000; includeSubDomains",
+      },
       { key: "X-Content-Type-Options", value: "nosniff" },
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       { key: "X-Frame-Options", value: "SAMEORIGIN" },
