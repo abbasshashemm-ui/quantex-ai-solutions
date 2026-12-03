@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ServiceNavIcon } from "@/components/layout/ServiceNavIcon";
+import { StudioPlate } from "@/components/studio/StudioPlate";
 import { PageEyebrow } from "@/components/ui/PageEyebrow";
 import { getLocaleContent, localePath } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/types";
@@ -43,6 +44,9 @@ export function LocalizedAbout({ locale }: { locale: Locale }) {
             <h1 className="alu-display page-title page-title--sm mt-4 max-w-4xl">{a.hero.title}</h1>
             <p className="alu-lede max-w-2xl">{a.hero.lead}</p>
           </header>
+          <StudioPlate
+            label={locale === "ar" ? "لوحة بيانات استوديو كوانتكس" : "Plaque signalétique du studio Quantex"}
+          />
         </div>
 
         <section className="mt-16 sm:mt-24" aria-labelledby="about-story-heading">

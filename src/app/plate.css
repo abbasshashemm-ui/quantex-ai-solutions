@@ -1,0 +1,102 @@
+/*
+ * The studio's rating plate on the About page (StudioPlate). Without the 3D
+ * it is a plain spec list; with it, the list stays for screen readers only.
+ */
+.plate {
+  position: relative;
+  margin-top: clamp(2rem, 5vw, 3.5rem);
+}
+
+.plate__stage {
+  display: none;
+  position: relative;
+  height: clamp(17rem, 58vw, 40rem);
+}
+
+.plate.is-3d .plate__stage {
+  display: block;
+}
+
+/* The overlay is white; over the bright plate it inverts to dark, so it reads on both. */
+.plate .hud {
+  mix-blend-mode: difference;
+}
+
+.plate__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.plate.is-ready .plate__canvas {
+  opacity: 1;
+}
+
+.plate.is-ready .plate__specs {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The fallback: the plate's lines as a ruled spec list. */
+.plate__specs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 0 2rem;
+  max-width: 52rem;
+  margin: 0;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+.plate__specs > div {
+  padding: 0.85rem 0;
+  border-top: 1px solid rgb(235 235 235 / 0.16);
+}
+
+.plate__specs .plate__head {
+  grid-column: 1 / -1;
+}
+
+.plate__specs dt {
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  color: var(--muted-foreground, #9a9a9a);
+}
+
+.plate__specs dd {
+  margin: 0.3rem 0 0;
+  font-size: 0.875rem;
+  letter-spacing: 0.04em;
+  color: #ebebeb;
+}
+
+.plate__specs .plate__head strong {
+  display: block;
+  font-family: var(--font-text), system-ui, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.25em;
+}
+
+.plate__specs .plate__head span {
+  font-size: 0.75rem;
+  color: #9a9a9a;
+}
+
+.plate__specs .plate__signature {
+  font-family: var(--font-serif), Georgia, serif;
+  font-style: italic;
+  font-size: 1.5rem;
+  letter-spacing: 0;
+}
+
+/* On the plate the figures would sit on the stamped lines: brackets and markers only. */
+.plate .hud-coord > span {
+  display: none;
+}

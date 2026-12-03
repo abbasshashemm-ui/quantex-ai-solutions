@@ -290,23 +290,6 @@ section[id] {
   text-wrap: balance;
 }
 
-.about-page__sculpture {
-  display: none;
-}
-
-@media (min-width: 1024px) {
-  .about-page__intro {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
-    gap: 3rem;
-    align-items: center;
-  }
-
-  .about-page__sculpture {
-    display: block;
-  }
-}
-
 .page-title--sm {
   font-size: clamp(2.5rem, 5vw, 4rem);
 }

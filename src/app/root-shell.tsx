@@ -11,6 +11,7 @@ import "./globals.css";
 import "./story.css";
 import "./tower.css";
 import "./hud.css";
+import "./plate.css";
 
 export const rootViewport: Viewport = {
   width: "device-width",
