@@ -5,7 +5,7 @@ import { AppProviders } from "@/components/providers/AppProviders";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { buildGlobalSchemas } from "@/lib/seo/json-ld";
-import { THEME_COLOR, THEME_INIT_SCRIPT } from "@/lib/theme/theme";
+import { DEFAULT_THEME, THEME_COLOR, THEME_INIT_SCRIPT } from "@/lib/theme/theme";
 import { fontVariables } from "./fonts";
 import "./globals.css";
 
@@ -13,10 +13,7 @@ export const rootViewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: THEME_COLOR.light },
-    { media: "(prefers-color-scheme: dark)", color: THEME_COLOR.dark },
-  ],
+  themeColor: THEME_COLOR[DEFAULT_THEME],
 };
 
 /**
@@ -34,6 +31,8 @@ export function RootShell({
   return (
     <html
       lang={lang}
+      // Dark even before the head script runs, and for visitors without JS.
+      data-theme={DEFAULT_THEME}
       suppressHydrationWarning
       className={`${fontVariables} h-full antialiased`}
     >

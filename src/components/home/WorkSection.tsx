@@ -10,7 +10,7 @@ function Flagship() {
   if (!project) return null;
 
   return (
-    <article className="work-flagship alu-glass" data-reveal>
+    <article className="work-flagship alu-glass" data-reveal data-spotlight>
       <div>
         <p className="page-label">In progress · {project.tags.join(" · ")}</p>
         <h3 className="alu-display work-flagship__title">{project.title}</h3>

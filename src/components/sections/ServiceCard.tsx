@@ -81,6 +81,7 @@ export function ServiceCard({
       data-conversion={CONVERSION_EVENTS.SERVICE_CLICK}
       data-conversion-location="services_grid"
       className={lead ? "offer offer--lead alu-glass" : "offer"}
+      data-spotlight={lead ? "" : undefined}
     >
       <span className="offer__text">
         {lead ? null : <ServiceGlyph slug={service.slug} className="offer__glyph" />}

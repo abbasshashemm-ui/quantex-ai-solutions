@@ -29,7 +29,7 @@ function Frame({
 }) {
   if (!project.imageSrc) return null;
   return (
-    <div className="work-frame">
+    <div className="work-frame" data-spotlight>
       <div className="work-frame__bar" aria-hidden>
         <span className="work-frame__dots">
           <i />

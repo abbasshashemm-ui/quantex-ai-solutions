@@ -8,11 +8,14 @@ export const THEME_COLOR: Record<Theme, string> = {
   dark: "#0c0e12",
 };
 
+/** Quantex is a dark brand: every visitor starts in the dark theme. */
+export const DEFAULT_THEME: Theme = "dark";
+
 /**
  * Runs in the document head before first paint so the page never flashes the
- * wrong theme. A saved choice wins; otherwise the device setting decides, and
- * with neither the site is light.
+ * wrong theme. A visitor's saved choice wins; otherwise the site is dark,
+ * whatever the device setting.
  */
 export const THEME_INIT_SCRIPT = `(function(){try{var t=null;try{t=localStorage.getItem(${JSON.stringify(
   THEME_STORAGE_KEY,
-)})}catch(e){}if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.setAttribute("data-theme",t)}catch(e){}})();`;
+)})}catch(e){}if(t!=="light"&&t!=="dark"){t=${JSON.stringify(DEFAULT_THEME)}}document.documentElement.setAttribute("data-theme",t)}catch(e){}})();`;

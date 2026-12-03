@@ -1,7 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useSyncExternalStore } from "react";
-import { THEME_COLOR, THEME_STORAGE_KEY, type Theme } from "@/lib/theme/theme";
+import {
+  DEFAULT_THEME,
+  THEME_COLOR,
+  THEME_STORAGE_KEY,
+  type Theme,
+} from "@/lib/theme/theme";
 
 function readTheme(): Theme {
   return document.documentElement.getAttribute("data-theme") === "dark"
@@ -27,40 +32,22 @@ function applyTheme(theme: Theme) {
     });
 }
 
-function hasSavedChoice() {
-  try {
-    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-    return saved === "light" || saved === "dark";
-  } catch {
-    return false;
-  }
-}
-
 /**
- * Light / dark switch. It starts on the device setting; once the visitor
- * flips it, their choice is remembered and the device setting no longer
- * overrides it.
+ * Light / dark switch. The site starts dark; once the visitor flips it, their
+ * choice is remembered.
  */
 export function ThemeToggle() {
   const theme = useSyncExternalStore<Theme>(
     subscribe,
     readTheme,
-    () => "light",
+    () => DEFAULT_THEME,
   );
   const dark = theme === "dark";
 
-  // Keep following the device while the visitor has not chosen.
+  // The browser-bar colour comes from the server as the dark one; match it to
+  // the theme the head script chose (a saved light choice).
   useEffect(() => {
-    const query = window.matchMedia("(prefers-color-scheme: dark)");
-    const onChange = () => {
-      if (!hasSavedChoice()) applyTheme(query.matches ? "dark" : "light");
-    };
-    // The browser-bar colour tags come from the server; match them to the
-    // theme the head script chose.
     applyTheme(readTheme());
-    onChange();
-    query.addEventListener("change", onChange);
-    return () => query.removeEventListener("change", onChange);
   }, []);
 
   const toggle = useCallback(() => {

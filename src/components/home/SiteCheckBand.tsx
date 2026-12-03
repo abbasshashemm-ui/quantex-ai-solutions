@@ -22,7 +22,7 @@ export function SiteCheckBand({
   return (
     <section className="alu-section" aria-labelledby="site-check-band-heading">
       <div className="alu-section__inner">
-        <div className="check-band" data-force-dark data-reveal>
+        <div className="check-band" data-force-dark data-reveal data-spotlight>
           <div className="check-band__copy">
             <p className="page-label">{copy.label}</p>
             <h2 id="site-check-band-heading" className="alu-display check-band__title">
