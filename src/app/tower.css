@@ -1,0 +1,383 @@
+/*
+ * The guides tower (GuideTower.tsx): a pinned stage where the camera descends
+ * a spiral of engraved chrome tablets, and a tracking overlay locks on to the
+ * guide in focus. It only exists with hardware WebGL; otherwise the page is
+ * the ordinary list below it.
+ */
+
+.tower {
+  position: relative;
+  height: calc(100vh + var(--count, 8) * 70vh);
+  margin-top: 4rem;
+  margin-inline: calc(50% - 50vw);
+}
+
+.tower__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: #161616;
+  color: #ebebeb;
+}
+
+/* Charcoal falling to black at the edges. */
+.tower__stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(120% 95% at 62% 45%, transparent 38%, rgb(0 0 0 / 0.55) 100%);
+}
+
+.tower__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tower__hud,
+.tower__lock,
+.tower__coord,
+.tower__readout {
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.tower.is-ready .tower__hud,
+.tower.is-ready .tower__lock,
+.tower.is-ready .tower__coord,
+.tower.is-ready .tower__readout {
+  opacity: 1;
+}
+
+.tower__hud {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.tower__orbit {
+  fill: none;
+  stroke: rgb(235 235 235 / 0.32);
+  stroke-width: 1;
+  stroke-dasharray: 3 7;
+}
+
+.tower__leader {
+  stroke: rgb(235 235 235 / 0.5);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+
+/* The lock: a faint dashed frame with hard corner brackets. */
+.tower__lock {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  pointer-events: none;
+  border: 1px dashed rgb(235 235 235 / 0.16);
+  will-change: transform, width, height;
+}
+
+.tower__lock i {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 0 solid #ebebeb;
+}
+
+.tower__lock i:nth-child(1) {
+  left: -1px;
+  top: -1px;
+  border-left-width: 1.5px;
+  border-top-width: 1.5px;
+}
+
+.tower__lock i:nth-child(2) {
+  right: -1px;
+  top: -1px;
+  border-right-width: 1.5px;
+  border-top-width: 1.5px;
+}
+
+.tower__lock i:nth-child(3) {
+  left: -1px;
+  bottom: -1px;
+  border-left-width: 1.5px;
+  border-bottom-width: 1.5px;
+}
+
+.tower__lock i:nth-child(4) {
+  right: -1px;
+  bottom: -1px;
+  border-right-width: 1.5px;
+  border-bottom-width: 1.5px;
+}
+
+/* A marker and live screen coordinates on each corner of the locked tablet. */
+.tower__coord {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 4;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.tower__coord::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 7px;
+  height: 7px;
+  border: 1px solid #ebebeb;
+}
+
+.tower__coord span {
+  position: absolute;
+  left: 9px;
+  top: -20px;
+  direction: ltr;
+  white-space: nowrap;
+  font: 500 0.6875rem/1 var(--font-plex-mono), ui-monospace, monospace;
+  letter-spacing: 0.04em;
+  color: #ebebeb;
+}
+
+.tower__coord.is-flip span {
+  left: auto;
+  right: 9px;
+}
+
+.tower__readout {
+  position: absolute;
+  inset-inline-start: clamp(1.25rem, 6vw, 5.5rem);
+  top: 5.5rem;
+  z-index: 6;
+  margin: 0;
+  direction: ltr;
+  white-space: pre;
+  font: 400 0.6875rem/1.5 var(--font-plex-mono), ui-monospace, monospace;
+  letter-spacing: 0.06em;
+  color: #8e8e8e;
+}
+
+/* The card for the locked guide, beside the tower. */
+.tower__cards {
+  position: absolute;
+  inset-inline-start: clamp(1.25rem, 6vw, 5.5rem);
+  top: 36%;
+  z-index: 5;
+  width: min(27rem, 34vw);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tower__card {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s ease,
+    visibility 0s linear 0.35s;
+}
+
+.tower__card.is-on {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.35s ease 0.1s,
+    transform 0.35s ease 0.1s;
+}
+
+.tower__kicker,
+.tower__meta {
+  margin: 0;
+  font: 500 0.6875rem/1.5 var(--font-plex-mono), ui-monospace, monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tower__kicker span {
+  margin-inline: 0.5rem;
+}
+
+.tower__title {
+  display: block;
+  margin-top: 0.9rem;
+  font: 400 clamp(2rem, 3.1vw, 2.9rem) / 1.02 var(--font-serif), Georgia, serif;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  color: #ebebeb;
+  text-decoration: none;
+}
+
+.tower__title:hover {
+  background-image: var(--chrome-y2k);
+  background-size: 100% 220%;
+  background-position: 50% 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.tower__meta {
+  margin-top: 1.1rem;
+  color: #8e8e8e;
+}
+
+.tower__meta a {
+  color: #ebebeb;
+  text-decoration: none;
+  border-bottom: 1px solid rgb(235 235 235 / 0.3);
+}
+
+.tower__meta a:hover {
+  border-color: #ebebeb;
+}
+
+/* The numbered index: jump to any guide. */
+.tower__index {
+  position: absolute;
+  inset-inline-end: clamp(1rem, 3vw, 2.5rem);
+  top: 50%;
+  z-index: 6;
+  display: grid;
+  gap: 0.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transform: translateY(-50%);
+}
+
+.tower__index button {
+  min-height: 1.9rem;
+  padding: 0 0.25rem;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-align: end;
+  font: 500 0.6875rem/1 var(--font-plex-mono), ui-monospace, monospace;
+  letter-spacing: 0.06em;
+  color: #6f6f6f;
+  transition: color 0.2s ease;
+}
+
+.tower__index button:hover,
+.tower__index button.is-on {
+  color: #ebebeb;
+}
+
+.tower__index button.is-on::before {
+  content: "\2726  ";
+}
+
+/* Bottom start corner: the chat button holds the other one. */
+.tower__skip {
+  position: absolute;
+  inset-inline-start: clamp(1.25rem, 6vw, 5.5rem);
+  bottom: 1.75rem;
+  z-index: 6;
+  font: 500 0.6875rem/1.5 var(--font-plex-mono), ui-monospace, monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8e8e8e;
+  text-decoration: none;
+}
+
+.tower__skip:hover {
+  color: #ebebeb;
+}
+
+.tower a:focus-visible,
+.tower button:focus-visible {
+  outline: 1px solid #ebebeb;
+  outline-offset: 3px;
+}
+
+@media (max-width: 700px) {
+  .tower {
+    height: calc(100vh + var(--count, 8) * 60vh);
+  }
+
+  /* The card sits over the foot of the tower: fade the tower behind it. */
+  .tower__stage::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 48%;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(to top, #161616 40%, transparent);
+  }
+
+  .tower__cards {
+    top: auto;
+    bottom: 4.75rem;
+    width: calc(100vw - 2.5rem);
+  }
+
+  .tower__card {
+    top: auto;
+    bottom: 0;
+  }
+
+  .tower__title {
+    font-size: 1.75rem;
+  }
+
+  .tower__index,
+  .tower__readout {
+    display: none;
+  }
+
+  .tower__coord span {
+    font-size: 0.625rem;
+  }
+}
+
+/* Arabic: Cairo carries the serif's and the mono's roles. */
+[dir="rtl"] .tower__title {
+  font-family: var(--font-arabic), system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.6rem, 2.4vw, 2.2rem);
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+
+[dir="rtl"] .tower__kicker,
+[dir="rtl"] .tower__meta,
+[dir="rtl"] .tower__skip {
+  font-family: var(--font-arabic), var(--font-plex-mono), system-ui, sans-serif;
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+[dir="rtl"] .tower__stage::before {
+  background: radial-gradient(120% 95% at 38% 45%, transparent 38%, rgb(0 0 0 / 0.55) 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tower__card,
+  .tower__card.is-on {
+    transition: none;
+  }
+}

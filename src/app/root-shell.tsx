@@ -9,6 +9,7 @@ import { THEME_COLOR, THEME_INIT_SCRIPT } from "@/lib/theme/theme";
 import { fontVariables } from "./fonts";
 import "./globals.css";
 import "./story.css";
+import "./tower.css";
 
 export const rootViewport: Viewport = {
   width: "device-width",

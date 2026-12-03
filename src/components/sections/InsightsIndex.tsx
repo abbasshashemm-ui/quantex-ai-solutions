@@ -1,5 +1,6 @@
 import { LocalLink as Link } from "@/components/ui/LocalLink";
 import { PageEyebrow } from "@/components/ui/PageEyebrow";
+import { GuideTower, type TowerGuide } from "@/components/guides/GuideTower";
 import { getArticleListing, getGuideGroups, INSIGHTS_PATH, type Lang } from "@/lib/articles";
 
 const UI = {
@@ -14,6 +15,9 @@ const UI = {
     cta: "Need help with any of this?",
     ctaLead: "Tell us what you are trying to do. We reply within 24 hours.",
     start: "Start a project",
+    read: "Read",
+    skip: "Skip to the list",
+    index: "The guides, one tablet each",
   },
   ar: {
     back: "→ الرئيسية",
@@ -26,8 +30,19 @@ const UI = {
     cta: "هل تحتاج مساعدة في أي من هذا؟",
     ctaLead: "أخبرنا ما الذي تحاول إنجازه. نردّ خلال 24 ساعة.",
     start: "ابدأ مشروعك",
+    read: "اقرأ",
+    skip: "انتقل إلى القائمة",
+    index: "الأدلة، لوح لكل دليل",
   },
 } as const;
+
+/** The short group names engraved on the tower's tablets. */
+const ENGRAVED: Record<string, { en: string; ar: string }> = {
+  business: { en: "AI for business", ar: "الذكاء للأعمال" },
+  industries: { en: "Industries", ar: "القطاعات" },
+  search: { en: "Search", ar: "البحث" },
+  more: { en: "More", ar: "المزيد" },
+};
 
 export function InsightsIndex({ lang }: { lang: Lang }) {
   const t = UI[lang];
@@ -35,6 +50,15 @@ export function InsightsIndex({ lang }: { lang: Lang }) {
   const other: Lang = rtl ? "en" : "ar";
   const groups = getGuideGroups(lang);
   const total = getArticleListing(lang).length;
+  const tower: TowerGuide[] = groups.flatMap((group, groupIndex) =>
+    group.items.map((item) => ({
+      href: item.href,
+      title: item.title,
+      readingTime: item.readingTime,
+      group: ENGRAVED[group.id]?.[lang] ?? group.label,
+      groupIndex,
+    })),
+  );
 
   return (
     <section
@@ -82,7 +106,15 @@ export function InsightsIndex({ lang }: { lang: Lang }) {
             </nav>
           </header>
         </div>
+      </div>
 
+      <GuideTower
+        guides={tower}
+        rtl={rtl}
+        labels={{ read: t.read, skip: t.skip, skipTo: "#guides-list", index: t.index }}
+      />
+
+      <div className="relative mx-auto max-w-5xl" id="guides-list">
         {groups.map((group) => (
           <section
             key={group.id}

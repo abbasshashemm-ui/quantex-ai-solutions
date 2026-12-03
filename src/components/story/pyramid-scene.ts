@@ -81,7 +81,7 @@ type Options = {
  * darken the background. Find the linear colour that comes out of the tone
  * mapper as the page's charcoal, so the canvas and the page meet invisibly.
  */
-function untoned(css: string): [number, number, number] {
+export function untoned(css: string): [number, number, number] {
   const target = new Color(css);
   const aces = (c: number[]) => {
     const v = c.map((x) => x / 0.6);

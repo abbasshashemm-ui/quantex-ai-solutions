@@ -27,11 +27,14 @@ const DOME_VERTEX = /* glsl */ `
  */
 const DOME_FRAGMENT = /* glsl */ `
   varying vec3 vDirection;
+  uniform float neutral;
   void main() {
     float y = normalize(vDirection).y;
-    vec3 floorColor = vec3(0.05, 0.056, 0.07);
-    vec3 horizonColor = vec3(0.78, 0.82, 0.9);
-    vec3 skyColor = vec3(1.7, 1.75, 1.85);
+    // Cool steel by default; neutral grey for large flat faces, where any
+    // tint shows as colour.
+    vec3 floorColor = mix(vec3(0.05, 0.056, 0.07), vec3(0.056), neutral);
+    vec3 horizonColor = mix(vec3(0.78, 0.82, 0.9), vec3(0.83), neutral);
+    vec3 skyColor = mix(vec3(1.7, 1.75, 1.85), vec3(1.76), neutral);
     vec3 color = mix(floorColor, horizonColor, smoothstep(-0.35, 0.05, y));
     color = mix(color, skyColor, smoothstep(0.0, 0.85, y));
     gl_FragColor = vec4(color, 1.0);
@@ -82,7 +85,10 @@ function addPanel(scene: Scene, panel: Panel) {
  * Builds a prefiltered studio environment map in code, so there is no HDR
  * image to download. The caller owns the result and must call `dispose`.
  */
-export function createStudioEnvironment(renderer: WebGLRenderer): {
+export function createStudioEnvironment(
+  renderer: WebGLRenderer,
+  { neutral = false }: { neutral?: boolean } = {},
+): {
   texture: Texture;
   dispose: () => void;
 } {
@@ -95,6 +101,7 @@ export function createStudioEnvironment(renderer: WebGLRenderer): {
       depthWrite: false,
       vertexShader: DOME_VERTEX,
       fragmentShader: DOME_FRAGMENT,
+      uniforms: { neutral: { value: neutral ? 1 : 0 } },
     }),
   );
   scene.add(dome);
