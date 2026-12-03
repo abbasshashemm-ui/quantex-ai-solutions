@@ -44,7 +44,8 @@
   font-weight: 400;
   letter-spacing: -0.005em;
 }
-:root :is(.page-shell, main) h3:not(.sr-only) {
+/* Generic h3s only: a component's own title (story__title, work-card__title…) keeps its size. */
+:root :is(.page-shell, main) h3:not(.sr-only, [class*="__title"]) {
   font-size: clamp(1.3rem, 1.8vw, 1.55rem);
   line-height: 1.15;
 }
@@ -590,4 +591,7 @@
 }
 :root .qfig-split__list--warn li::before {
   color: #fff;
+}
+:root .work-card__title {
+  font: 400 clamp(1.3rem, 1.8vw, 1.55rem)/1.15 var(--font-serif), serif;
 }

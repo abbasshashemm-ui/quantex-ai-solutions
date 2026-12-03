@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AiSolutionsPageContent } from "@/components/sections/AiSolutionsPageContent";
+import { AiSolutionsPage } from "@/components/sections/AiSolutionsPage";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { createPageMetadata, absoluteUrl } from "@/lib/seo/metadata";
 import {
@@ -41,7 +41,7 @@ export const metadata: Metadata = createPageMetadata({
   ],
 });
 
-export default function AiSolutionsPage() {
+export default function AiSolutionsRoute() {
   return (
     <>
       <JsonLd
@@ -82,7 +82,7 @@ export default function AiSolutionsPage() {
           ]),
         ]}
       />
-      <AiSolutionsPageContent />
+      <AiSolutionsPage lang="en" />
     </>
   );
 }
