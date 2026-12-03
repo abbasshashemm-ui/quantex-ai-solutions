@@ -1,0 +1,36 @@
+/* The FAQ's cartridge (FaqCartridge), sticky beside the questions. */
+@media (min-width: 900px) {
+  .faq-aside {
+    position: sticky;
+    top: 6rem;
+  }
+}
+.faq-cart {
+  position: relative;
+  margin-top: 2rem;
+}
+.faq-cart__stage {
+  position: relative;
+  height: clamp(16rem, 34vw, 26rem);
+}
+.faq-cart__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  /* Feathered into the page, so the canvas never reads as a box. */
+  -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent);
+  mask-image: radial-gradient(closest-side, #000 72%, transparent);
+}
+.faq-cart.is-ready .faq-cart__canvas {
+  opacity: 1;
+}
+.faq-cart__readout {
+  margin: 0.5rem 0 0;
+  font: 500 0.6875rem/1 var(--font-text), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}

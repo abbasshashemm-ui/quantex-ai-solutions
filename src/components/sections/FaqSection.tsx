@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FaqCartridge } from "@/components/faq/FaqCartridge";
 import { PageEyebrow } from "@/components/ui/PageEyebrow";
 import { SITE_FAQ } from "@/lib/seo/faq";
 
@@ -10,7 +11,7 @@ export function FaqSection() {
       aria-labelledby="faq-heading"
     >
       <div className="alu-section__inner alu-split alu-split--top">
-        <div data-reveal>
+        <div data-reveal className="faq-aside">
           <PageEyebrow>Questions</PageEyebrow>
           <h2 id="faq-heading" className="alu-display alu-section__title">
             What do people ask us?
@@ -26,9 +27,10 @@ export function FaqSection() {
             </Link>
             .
           </p>
+          <FaqCartridge questions={SITE_FAQ.map((item) => item.question)} listId="faq-list" />
         </div>
 
-        <ul className="faq-list">
+        <ul className="faq-list" id="faq-list">
           {SITE_FAQ.map((item) => (
             <li key={item.question}>
               <details className="faq-item faq-card faq-card--plain group">

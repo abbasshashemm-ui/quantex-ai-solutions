@@ -68,37 +68,37 @@ export type TowerScene = {
 
 type Options = { rtl: boolean; calm: boolean; depthOfField: boolean };
 
-const FOV = 24;
+export const FOV = 24;
 const BLACK_CHROME = new Color("#4a4a4a");
 /** Edge and top metal for each finish. */
-const FINISHES = [
+export const FINISHES = [
   { edge: "#ffffff", edgeRough: 0.09, top: "#5a5a5a", topRough: 0.14 }, // polished chrome
   { edge: "#d2d2cf", edgeRough: 0.34, top: "#454543", topRough: 0.42 }, // brushed steel
   { edge: "#7a7a7a", edgeRough: 0.1, top: "#2a2a2a", topRough: 0.16 }, // black chrome
 ];
 /** Slab thickness, gap between slabs, and extra gap between groups of guides. */
-const DEPTH = 0.09;
+export const DEPTH = 0.09;
 const STEP = 0.4;
 const GROUP_GAP = 0.38;
 /** Each cartridge turns a little further than the one above, like the logo's spiral. */
 const TWIST = 0.42;
-const BEVEL = 0.02;
-const TOP = DEPTH / 2 + BEVEL;
-const CORNER_ANGLES = [Math.PI / 2, -Math.PI / 6, (-5 * Math.PI) / 6];
+export const BEVEL = 0.02;
+export const TOP = DEPTH / 2 + BEVEL;
+export const CORNER_ANGLES = [Math.PI / 2, -Math.PI / 6, (-5 * Math.PI) / 6];
 /** The window: a rounded triangle cut through the cartridge, in the triangle's own units. */
-const WINDOW_Y = 0.24;
+export const WINDOW_Y = 0.24;
 const WINDOW_R = 0.34;
 /** The label strip, centred low on the top face. */
-const LABEL = { y: -0.27, w: 1.04, h: 0.28 };
+export const LABEL = { y: -0.27, w: 1.04, h: 0.28 };
 /** How far the locked cartridge slides out of the stack. */
-const EJECT = 0.42;
+export const EJECT = 0.42;
 
 const loop = () => getUnitLoopPoints();
 /** Triangle-space (x, y) on the top face to the cartridge's local 3D frame. */
-const onTop = (x: number, y: number, lift = 0) => new Vector3(x, TOP + lift, -y);
+export const onTop = (x: number, y: number, lift = 0) => new Vector3(x, TOP + lift, -y);
 
 /** The body: the rounded triangle with its window cut through. */
-function bodyGeometry() {
+export function bodyGeometry() {
   const shape = new Shape(loop().map(([x, y]) => new Vector2(x, y)));
   shape.holes.push(new Path(loop().map(([x, y]) => new Vector2(x * WINDOW_R, y * WINDOW_R + WINDOW_Y))));
   const geometry = new ExtrudeGeometry(shape, {
@@ -116,7 +116,7 @@ function bodyGeometry() {
 }
 
 /** The dark floor seen through the window. */
-function floorGeometry() {
+export function floorGeometry() {
   const geometry = new ShapeGeometry(new Shape(loop().map(([x, y]) => new Vector2(x * WINDOW_R, y * WINDOW_R + WINDOW_Y))));
   geometry.rotateX(-Math.PI / 2);
   geometry.translate(0, -TOP + 0.006, 0);
@@ -124,7 +124,7 @@ function floorGeometry() {
 }
 
 /** The rotor in the window: the logo's spiral in miniature, on a hub. Spins about its centre. */
-function rotorGeometry() {
+export function rotorGeometry() {
   const radius = WINDOW_R * 0.46;
   const band = 0.024;
   const specs = buildRingSpecs();
@@ -156,7 +156,7 @@ function rotorGeometry() {
 }
 
 /** Chrome hardware: domed screws in the corners and a ridged grip along one edge. */
-function hardwareGeometry() {
+export function hardwareGeometry() {
   const parts: BufferGeometry[] = [];
   for (const a of CORNER_ANGLES) {
     const head = new SphereGeometry(0.042, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2);
@@ -183,7 +183,7 @@ function hardwareGeometry() {
 }
 
 /** Dark details: the screw slots and the notch in the front edge. */
-function detailGeometry() {
+export function detailGeometry() {
   const parts: BufferGeometry[] = [];
   CORNER_ANGLES.forEach((a, i) => {
     const slot = new BoxGeometry(0.062, 0.008, 0.01);
@@ -257,7 +257,7 @@ function canvasTexture(width: number, height: number, draw: (ctx: CanvasRenderin
 }
 
 /** The paper label: number, title, group and reading time. */
-function labelTexture(spec: TabletSpec, rtl: boolean) {
+export function labelTexture(spec: TabletSpec, rtl: boolean) {
   const W = 1024;
   const H = Math.round((W * LABEL.h) / LABEL.w);
   return canvasTexture(W, H, (ctx) => {
@@ -307,7 +307,7 @@ function labelTexture(spec: TabletSpec, rtl: boolean) {
 }
 
 /** The serial stamped into the metal between the window and the label. */
-function serialTexture(spec: TabletSpec, rtl: boolean) {
+export function serialTexture(spec: TabletSpec, rtl: boolean) {
   return canvasTexture(1024, 128, (ctx) => {
     const f = fonts();
     ctx.textAlign = "center";

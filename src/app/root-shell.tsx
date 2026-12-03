@@ -14,6 +14,7 @@ import "./hud.css";
 import "./plate.css";
 import "./scan.css";
 import "./sweep.css";
+import "./faq.css";
 
 export const rootViewport: Viewport = {
   width: "device-width",
