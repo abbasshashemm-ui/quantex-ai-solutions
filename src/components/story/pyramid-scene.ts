@@ -69,6 +69,11 @@ type Options = {
   /** Real depth of field. Off on low-power phones, which keep the rest. */
   depthOfField: boolean;
   calm: boolean;
+  /**
+   * "story": full screen, the sculpture moved aside for the copy.
+   * "centred": the sculpture in the middle of its own frame (service pages).
+   */
+  framing?: "story" | "centred";
 };
 
 /**
@@ -256,7 +261,8 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
     composer.setSize(width, height);
     camera.aspect = width / height;
     // Put the sculpture where the copy is not: beside it on wide screens, above it on phones.
-    if (small()) camera.setViewOffset(width, height, 0, height * 0.22, width, height);
+    if (options.framing === "centred") camera.clearViewOffset();
+    else if (small()) camera.setViewOffset(width, height, 0, height * 0.22, width, height);
     else camera.setViewOffset(width, height, width * (options.rtl ? 0.16 : -0.16), 0, width, height);
     camera.updateProjectionMatrix();
   };
@@ -307,7 +313,9 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
     // Each layer is framed to its size; tall phone screens need the camera further back.
     const layerDistance = 2.2 + 2.9 * lerp(layerRadius(k0), layerRadius(k1), f);
     const fit = Math.max(1, 0.92 / camera.aspect);
-    const distance = lerp(pose.distance, layerDistance, mix) * fit * LENS;
+    // In its own frame (service pages) the camera comes a little closer.
+    const frame = options.framing === "centred" ? 0.82 : 1;
+    const distance = lerp(pose.distance, layerDistance, mix) * fit * LENS * frame;
     const el = MathUtils.degToRad(pose.elevation);
     const az = MathUtils.degToRad(pose.azimuth);
     camera.position

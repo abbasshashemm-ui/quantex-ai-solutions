@@ -5,37 +5,9 @@ import Image from "next/image";
 import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { PyramidScene } from "./pyramid-scene";
 import { CHAPTERS, chapterOpacity, clamp, railStep } from "./story-script";
+import { canAffordDepthOfField, canRunScene } from "./gpu";
 
 const PyramidCanvas = dynamic(() => import("./PyramidCanvas"), { ssr: false });
-
-/** Renderer names that mean the GPU is not doing the work. */
-const SOFTWARE_RENDERER = /swiftshader|llvmpipe|softpipe|software|basic render/i;
-
-/**
- * True only for real, hardware-accelerated WebGL. Software rendering can run
- * the scene, but so slowly that scrolling stutters, so those browsers keep the
- * still image. `?gl=1` forces the scene, for testing.
- */
-function canRunScene(): boolean {
-  if (new URLSearchParams(window.location.search).get("gl") === "1") return true;
-  try {
-    const canvas = document.createElement("canvas");
-    const gl = (canvas.getContext("webgl2") ?? canvas.getContext("webgl")) as WebGLRenderingContext | null;
-    if (!gl) return false;
-    const info = gl.getExtension("WEBGL_debug_renderer_info");
-    const name = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
-    gl.getExtension("WEBGL_lose_context")?.loseContext();
-    return !SOFTWARE_RENDERER.test(name);
-  } catch {
-    return false;
-  }
-}
-
-/** Real depth of field costs a second render; phones with few cores skip it. */
-function canAffordDepthOfField(): boolean {
-  const nav = navigator as Navigator & { deviceMemory?: number };
-  return (nav.hardwareConcurrency ?? 8) > 4 && (nav.deviceMemory ?? 8) > 4;
-}
 
 /** A failed scene should fall back to the still image, never break the page. */
 class SceneBoundary extends Component<{ onError: (e: unknown) => void; children: ReactNode }, { failed: boolean }> {
@@ -123,6 +95,7 @@ export function StoryStage({ rtl, sculptureLabel, children }: Props) {
     let time = 0;
     let current = -1;
     let drewScene = false;
+    let lastSheen = "";
 
     const progress = () => {
       const r = el.getBoundingClientRect();
@@ -144,6 +117,13 @@ export function StoryStage({ rtl, sculptureLabel, children }: Props) {
         node.style.opacity = o.toFixed(3);
         node.style.transform = `translateY(${((1 - o) * 18).toFixed(1)}px)`;
         node.style.visibility = o < 0.01 ? "hidden" : "visible";
+      }
+      // The story's type sits still on a pinned stage, so its chrome follows
+      // the story instead of the page (see the moving chrome in globals.css).
+      const sheen = (50 + Math.sin(p * Math.PI * 10) * 30).toFixed(1);
+      if (sheen !== lastSheen) {
+        lastSheen = sheen;
+        el.style.setProperty("--sheen", `${sheen}%`);
       }
       const step = railStep(p);
       rail.forEach((mark, k) => mark.classList.toggle("is-on", k === step));

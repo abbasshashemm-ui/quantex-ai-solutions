@@ -1,4 +1,3 @@
-import { useId } from "react";
 import { getImageProps } from "next/image";
 
 type BrandLogoProps = {
@@ -18,20 +17,23 @@ const MARK = {
   className: "h-9 w-auto",
 } as const;
 
+const CHROME_ID = "quantex-wordmark-chrome";
+
 export function BrandLogo({
   className,
   priority = false,
   variant = "full",
 }: BrandLogoProps) {
-  const chromeId = useId();
   // The wordmark is live text beside a drawn triangle, so it needs no image.
   // The triangle carries the same Y2K chrome as the letters (--chrome-y2k).
+  // A fixed id: the header and footer copies are identical, and useId gave
+  // the server and the browser different ids (a hydration mismatch).
   if (variant === "full") {
     return (
       <span className={`brand-wordmark ${className ?? ""}`}>
         <svg viewBox="0 0 20 18" aria-hidden className="brand-wordmark__mark">
           <defs>
-            <linearGradient id={chromeId} x1="0" y1="1" x2="0" y2="17" gradientUnits="userSpaceOnUse">
+            <linearGradient id={CHROME_ID} x1="0" y1="1" x2="0" y2="17" gradientUnits="userSpaceOnUse">
               <stop offset="0" stopColor="#fff" />
               <stop offset="0.3" stopColor="#e4e4e1" />
               <stop offset="0.47" stopColor="#9c9c98" />
@@ -41,7 +43,7 @@ export function BrandLogo({
               <stop offset="1" stopColor="#fff" />
             </linearGradient>
           </defs>
-          <path d="M10 1 19 17H1Z" fill="none" stroke={`url(#${chromeId})`} strokeWidth="2" strokeLinejoin="round" />
+          <path d="M10 1 19 17H1Z" fill="none" stroke={`url(#${CHROME_ID})`} strokeWidth="2" strokeLinejoin="round" />
         </svg>
         Quantex
       </span>

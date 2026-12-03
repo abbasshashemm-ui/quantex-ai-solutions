@@ -15,6 +15,7 @@ import { PricingPlans } from "@/components/sections/PricingPlans";
 import { CUSTOM_SCOPES, PRICE_GROUPS } from "@/lib/pricing/data";
 import { CONVERSION_EVENTS } from "@/lib/analytics/events";
 import { bookCallHref, CONTACT } from "@/lib/site/contact";
+import { ServiceLayer } from "@/components/story/ServiceLayer";
 
 type ServiceDetailSectionProps = {
   service: Service;
@@ -103,7 +104,9 @@ export function ServiceDetailSection({ service }: ServiceDetailSectionProps) {
               </div>
             </div>
 
-            <aside className="service-page__aside alu-glass page-panel">
+            <div className="grid gap-6">
+              <ServiceLayer slug={service.slug} name={navMeta?.label ?? service.title} />
+              <aside className="service-page__aside alu-glass page-panel">
               {navMeta ? (
                 <div className="flex items-start gap-4">
                   <div className="page-icon h-12 w-12">
@@ -136,7 +139,8 @@ export function ServiceDetailSection({ service }: ServiceDetailSectionProps) {
                   </div>
                 ))}
               </dl>
-            </aside>
+              </aside>
+            </div>
           </header>
         </div>
 

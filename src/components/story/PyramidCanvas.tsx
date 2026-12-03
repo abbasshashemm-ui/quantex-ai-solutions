@@ -7,6 +7,7 @@ type Props = {
   rtl: boolean;
   calm: boolean;
   depthOfField: boolean;
+  framing?: "story" | "centred";
   /** Receives the scene once it exists, and null when it is gone. */
   onScene: (scene: PyramidScene | null) => void;
   onFail: (reason?: unknown) => void;
@@ -17,7 +18,7 @@ type Props = {
  * scene; the page's scroll loop decides when to draw it. Loaded with
  * next/dynamic, so three.js never ships in the first bundle.
  */
-export default function PyramidCanvas({ rtl, calm, depthOfField, onScene, onFail }: Props) {
+export default function PyramidCanvas({ rtl, calm, depthOfField, framing = "story", onScene, onFail }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -25,7 +26,7 @@ export default function PyramidCanvas({ rtl, calm, depthOfField, onScene, onFail
     if (!canvas) return;
     let scene: PyramidScene;
     try {
-      scene = createPyramidScene(canvas, { rtl, calm, depthOfField });
+      scene = createPyramidScene(canvas, { rtl, calm, depthOfField, framing });
     } catch (error) {
       onFail(error);
       return;
@@ -44,7 +45,7 @@ export default function PyramidCanvas({ rtl, calm, depthOfField, onScene, onFail
       canvas.removeEventListener("webglcontextlost", onLost);
       scene.dispose();
     };
-  }, [rtl, calm, depthOfField, onScene, onFail]);
+  }, [rtl, calm, depthOfField, framing, onScene, onFail]);
 
   return <canvas ref={ref} className="story__canvas" aria-hidden />;
 }

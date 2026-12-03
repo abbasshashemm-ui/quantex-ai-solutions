@@ -196,6 +196,10 @@ export function Footer() {
           </p>
         </div>
       </div>
+      {/* The page ends on the name, edge to edge, in chrome. */}
+      <p className="footer-mark" aria-hidden>
+        Quantex
+      </p>
     </footer>
   );
 }

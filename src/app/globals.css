@@ -4751,6 +4751,7 @@ h3 em,
  * the letters; at 14px it only read as grey.
  */
 .brand-wordmark {
+  direction: ltr; /* the mark reads triangle first in every language */
   gap: 0.5em;
   font-size: 1.2rem;
   font-weight: 600;
@@ -4962,4 +4963,197 @@ h3 em,
   min-height: 2.75rem !important;
   padding-inline: 0.1rem !important;
   font-size: 1.3rem;
+}
+
+/*
+ * ——— Chrome that moves ———
+ * The chrome on type is a gradient taller than the letters. As a word passes
+ * through the screen the gradient slides, so the dark horizon crosses it like
+ * light on real chrome. Pure CSS (scroll-driven animations): browsers without
+ * them, and anyone who asks for less motion, keep the still gradient.
+ */
+.chrome-text,
+h1 em,
+h2 em,
+h3 em,
+.section-heading em,
+.page-title em,
+.alu-display.text-figure,
+.ask-step__price,
+.mock-score__ring strong,
+.brand-wordmark,
+.btn-primary,
+.btn-secondary,
+.nav-link,
+.nav-lang,
+.footer-mark {
+  background-size: 100% 220%;
+  background-position: 50% 50%;
+}
+
+@keyframes chrome-sheen {
+  from {
+    background-position: 50% 80%;
+  }
+  to {
+    background-position: 50% 20%;
+  }
+}
+
+/* For type that never moves on screen (the header): it follows the page. */
+@keyframes chrome-sheen-page {
+  0%,
+  50%,
+  100% {
+    background-position: 50% 80%;
+  }
+  25%,
+  75% {
+    background-position: 50% 20%;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .chrome-text,
+    h1 em,
+    h2 em,
+    h3 em,
+    .alu-display.text-figure,
+    .ask-step__price,
+    .mock-score__ring strong,
+    .btn-primary,
+    .btn-secondary,
+    .footer-mark,
+    .site-footer .brand-wordmark {
+      animation: chrome-sheen linear both;
+      animation-timeline: view();
+    }
+
+    .site-header .brand-wordmark,
+    .site-header .btn-primary,
+    .nav-link,
+    .nav-lang {
+      animation: chrome-sheen-page linear both;
+      animation-timeline: scroll(root);
+    }
+
+    /*
+     * Headings rise out of a mask as they come on screen. The range ends 15vh
+     * after the heading is fully in view; the footer below every heading is
+     * taller than that, so none can be left half shown at the end of a page.
+     */
+    /* Not inside a block that already fades in (RevealOnScroll). */
+    :where(.page-title, .section-heading, h2.alu-display):not([data-reveal], [data-reveal] *) {
+      animation: heading-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry calc(100% + 15vh);
+    }
+  }
+}
+
+@keyframes heading-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.4em);
+    clip-path: inset(-0.3em -0.3em 100% -0.3em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(-0.3em);
+  }
+}
+
+/* ——— The service's layer of the pyramid ——— */
+.service-layer {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #161616;
+  border: 1px solid rgba(235, 235, 235, 0.14);
+}
+
+.service-layer__poster {
+  position: absolute;
+  left: 22%;
+  top: 50%;
+  width: 56%;
+  height: auto;
+  transform: translateY(-46%);
+  transition: opacity 0.6s ease;
+}
+
+.service-layer.is-3d .service-layer__poster {
+  opacity: 0;
+}
+
+.service-layer__caption,
+.service-layer__readout {
+  position: absolute;
+  z-index: 2;
+  margin: 0;
+  inset-inline-start: 1rem;
+  font: 500 0.6875rem/1.4 var(--font-plex-mono), ui-monospace, monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.service-layer__caption {
+  bottom: 0.9rem;
+  color: #ebebeb;
+}
+
+.service-layer__star {
+  margin-inline: 0.5rem;
+}
+
+.service-layer__readout {
+  top: 0.9rem;
+  direction: ltr;
+  white-space: pre;
+  color: #8e8e8e;
+}
+
+.rtl-page .service-layer__caption {
+  font-family: var(--font-arabic), system-ui, sans-serif;
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+}
+
+/* ——— The page ends on the name ——— */
+.footer-mark {
+  margin: 0;
+  padding: 0 clamp(0.75rem, 2vw, 1.5rem) clamp(0.5rem, 1.5vw, 1.25rem);
+  direction: ltr;
+  overflow: hidden;
+  font-family: var(--font-outfit), system-ui, sans-serif;
+  font-size: 18.6vw;
+  font-weight: 600;
+  line-height: 0.78;
+  letter-spacing: -0.02em;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+  user-select: none;
+  background-image: var(--chrome-y2k);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/*
+ * ——— Grain ———
+ * A still 4 KB tile over everything, so large charcoal areas stop looking
+ * flat and digital. Still on purpose: moving grain repaints every frame.
+ */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  background: url("/grain.png") repeat;
+  opacity: 0.03;
 }

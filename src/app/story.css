@@ -380,3 +380,12 @@
 .js [dir="rtl"] .story__stage::before {
   background: radial-gradient(120% 95% at 38% 42%, transparent 35%, rgb(0 0 0 / 0.55) 100%);
 }
+
+/* Chrome on the pinned stage moves with the story (StoryStage sets --sheen). */
+.story .story__title em,
+.story .btn-primary,
+.story .btn-secondary {
+  animation: none;
+  background-size: 100% 220%;
+  background-position: 50% var(--sheen, 50%);
+}

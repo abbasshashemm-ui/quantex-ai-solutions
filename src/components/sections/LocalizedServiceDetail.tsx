@@ -16,6 +16,7 @@ import type { Service } from "@/lib/services/data";
 import { SERVICES } from "@/lib/services/data";
 import { getRelatedNavServices } from "@/lib/services/nav";
 import { bookCallHref, CONTACT } from "@/lib/site/contact";
+import { ServiceLayer } from "@/components/story/ServiceLayer";
 
 function CheckIcon() {
   return (
@@ -94,7 +95,9 @@ export function LocalizedServiceDetail({
               </div>
             </div>
 
-            <aside className="service-page__aside alu-glass page-panel">
+            <div className="grid gap-6">
+              <ServiceLayer slug={service.slug} name={t.label} rtl={locale === "ar"} />
+              <aside className="service-page__aside alu-glass page-panel">
               <div className="flex items-start gap-4">
                 <div className="page-icon h-12 w-12">
                   <ServiceNavIcon icon={service.nav.icon} className="h-6 w-6" />
@@ -119,7 +122,8 @@ export function LocalizedServiceDetail({
                   </div>
                 ))}
               </dl>
-            </aside>
+              </aside>
+            </div>
           </header>
         </div>
 
