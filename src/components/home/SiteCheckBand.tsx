@@ -1,3 +1,4 @@
+import { ScanCard } from "@/components/site-check/ScanCard";
 import { ASK_UI } from "@/lib/visitor/ui";
 import type { ProfileLocale } from "@/lib/visitor/profiles";
 
@@ -62,26 +63,14 @@ export function SiteCheckBand({
             </form>
           </div>
 
-          <figure className="check-band__sample" aria-hidden>
-            <span className="mock-score__ring">
-              <strong>86</strong>
-            </span>
-            <ul>
-              <li>
-                <span>{ui.checkSample[0]}</span>
-                <i style={{ "--w": "88%" } as React.CSSProperties} />
-              </li>
-              <li>
-                <span>{ui.checkSample[1]}</span>
-                <i style={{ "--w": "64%" } as React.CSSProperties} />
-              </li>
-              <li>
-                <span>{ui.checkSample[2]}</span>
-                <i style={{ "--w": "92%" } as React.CSSProperties} />
-              </li>
-            </ul>
-            <figcaption>{ui.checkSample[3]}</figcaption>
-          </figure>
+          <div className="check-band__sample">
+            <ScanCard
+              labels={ui.checkSample}
+              steps={ui.checkSteps}
+              inputId="check-band-url"
+              dir={locale === "ar" ? "rtl" : "ltr"}
+            />
+          </div>
         </div>
       </div>
     </section>

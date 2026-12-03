@@ -1,0 +1,159 @@
+/* The site check's scanning report card (ScanCard). */
+.scan {
+  position: relative;
+  overflow: hidden;
+  padding: 1.5rem 1.5rem 1.25rem;
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgb(255 255 255 / 0.05), transparent 60%),
+    #121212;
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Corner brackets, as in the tracking overlay. They tighten on "done". */
+.scan__corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 0 solid rgb(255 255 255 / 0.7);
+  transition: inset 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.scan__corner--tl { inset: 6px auto auto 6px; border-width: 1px 0 0 1px; }
+.scan__corner--tr { inset: 6px 6px auto auto; border-width: 1px 1px 0 0; }
+.scan__corner--bl { inset: auto auto 6px 6px; border-width: 0 0 1px 1px; }
+.scan__corner--br { inset: auto 6px 6px auto; border-width: 0 1px 1px 0; }
+.scan[data-phase="hold"] .scan__corner--tl { inset: 0 auto auto 0; }
+.scan[data-phase="hold"] .scan__corner--tr { inset: 0 0 auto auto; }
+.scan[data-phase="hold"] .scan__corner--bl { inset: auto auto 0 0; }
+.scan[data-phase="hold"] .scan__corner--br { inset: auto 0 0 auto; }
+
+/* The scan line: a bright hairline with a fading trail, sweeping down. */
+.scan__sweep {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 38%;
+  background: linear-gradient(to bottom, transparent, rgb(255 255 255 / 0.06) 85%, rgb(255 255 255 / 0.55) 99%, transparent);
+  pointer-events: none;
+  animation: scan-sweep 1.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+.scan[data-phase="hold"] .scan__sweep {
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+@keyframes scan-sweep {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(270%); }
+}
+
+.scan__readout {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 1.25rem;
+  font: 500 0.6875rem/1.4 var(--font-text), system-ui, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.scan__dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 8px #fff;
+  animation: scan-blink 0.9s steps(2, jump-none) infinite;
+}
+.scan[data-phase="hold"] .scan__dot { animation: none; }
+@keyframes scan-blink { 50% { opacity: 0.15; } }
+.scan__host {
+  overflow: hidden;
+  color: var(--foreground);
+  text-overflow: ellipsis;
+  text-transform: none;
+  letter-spacing: 0.04em;
+}
+.scan__sep { flex: none; }
+.scan__step { flex: none; }
+
+.scan__body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.scan__dial {
+  position: relative;
+  width: 7.5rem;
+  height: 7.5rem;
+}
+.scan__dial svg { width: 100%; height: 100%; overflow: visible; }
+.scan__track { fill: none; stroke: rgb(255 255 255 / 0.1); stroke-width: 6; }
+.scan__tick { stroke: rgb(255 255 255 / 0.25); stroke-width: 0.6; }
+.scan__arc {
+  fill: none;
+  stroke-width: 6;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 4px rgb(255 255 255 / 0.35));
+}
+.scan__score {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: italic 400 2.6rem/1 var(--font-serif), serif;
+  background: linear-gradient(180deg, #fff 0%, #d2d2ce 45%, #3a3a38 52%, #8d8d8a 66%, #f2f2f0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.scan__bars {
+  display: grid;
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.scan__label {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.4rem;
+  font: 500 0.6875rem/1 var(--font-text), system-ui, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.scan__label b { font-weight: 500; color: var(--foreground); }
+.scan__bar {
+  display: block;
+  height: 3px;
+  background: rgb(255 255 255 / 0.1);
+}
+.scan__bar i {
+  display: block;
+  height: 100%;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: linear-gradient(90deg, #8d8d8a, #fff);
+  box-shadow: 0 0 6px rgb(255 255 255 / 0.4);
+}
+.scan[dir="rtl"] .scan__bar i { transform-origin: right; }
+
+.scan__caption {
+  margin: 1rem 0 0;
+  font: 500 0.6875rem/1 var(--font-text), system-ui, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.scan__caption:empty { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .scan__sweep, .scan__dot { animation: none; }
+  .scan__sweep { opacity: 0; }
+}

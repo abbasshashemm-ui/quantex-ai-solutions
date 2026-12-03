@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { ScanCard } from "@/components/site-check/ScanCard";
+import { ASK_UI } from "@/lib/visitor/ui";
 import { useState, type FormEvent, useEffect, useRef } from "react";
 import { CONVERSION_EVENTS, trackConversion } from "@/lib/analytics/events";
 import { bookCallHref, CONTACT } from "@/lib/site/contact";
@@ -199,7 +201,10 @@ export function SiteCheckTool() {
 
       <div aria-live="polite">
         {busy && !report ? (
-          <p className="mt-8 text-base text-foreground/80">Reading your site…</p>
+          <div className="mt-8 max-w-xl border border-line-strong">
+            <p className="sr-only">Reading your site…</p>
+            <ScanCard labels={ASK_UI.en.checkSample} steps={ASK_UI.en.checkSteps} domain={url} />
+          </div>
         ) : null}
 
         {report ? (

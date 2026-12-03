@@ -18,6 +18,8 @@ export type AskUi = {
   prices: string;
   checkInput: string;
   checkSample: [string, string, string, string];
+  /** The scan card's steps while it reads a site, then its "done" line. */
+  checkSteps: [string, string, string, string, string];
   /** Under the contact form's button. */
   replyPromise: string;
   arrow: string;
@@ -41,6 +43,7 @@ export const ASK_UI: Record<ProfileLocale, AskUi> = {
     prices: "See all prices",
     checkInput: "Your website address",
     checkSample: ["Google", "AI search", "Mobile speed", "Sample report"],
+    checkSteps: ["Reading the page", "Checking Google", "Asking AI search", "Timing mobile", "Report ready"],
     replyPromise: "A real reply within 24 hours, from the person who would build it",
     arrow: "→",
   },
@@ -61,6 +64,7 @@ export const ASK_UI: Record<ProfileLocale, AskUi> = {
     prices: "كل الأسعار",
     checkInput: "عنوان موقعك",
     checkSample: ["غوغل", "بحث الذكاء الاصطناعي", "سرعة الهاتف", "تقرير نموذجي"],
+    checkSteps: ["قراءة الصفحة", "فحص غوغل", "سؤال بحث الذكاء الاصطناعي", "قياس سرعة الهاتف", "التقرير جاهز"],
     replyPromise: "رد حقيقي خلال 24 ساعة، من الشخص الذي سيبني مشروعك",
     arrow: "←",
   },
@@ -81,6 +85,7 @@ export const ASK_UI: Record<ProfileLocale, AskUi> = {
     prices: "Voir tous les tarifs",
     checkInput: "L'adresse de votre site",
     checkSample: ["Google", "Recherche IA", "Vitesse mobile", "Rapport d'exemple"],
+    checkSteps: ["Lecture de la page", "Vérification Google", "Question à la recherche IA", "Mesure mobile", "Rapport prêt"],
     replyPromise: "Une vraie réponse sous 24 heures, de la personne qui réalisera votre projet",
     arrow: "→",
   },
