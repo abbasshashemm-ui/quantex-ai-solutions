@@ -39,8 +39,9 @@ const DOME_FRAGMENT = /* glsl */ `
     color += band * horizon;
     // A faint iridescent wash around the horizon, so even the dark parts of
     // the metal carry colour.
+    // Cyan to lime only: no pink or purple in the world's light.
     float a = atan(d.z, d.x);
-    vec3 wash = 0.5 + 0.5 * cos(a * 2.0 + vec3(0.0, 2.1, 4.2));
+    vec3 wash = mix(vec3(0.49, 0.94, 1.0), vec3(0.84, 1.0, 0.54), 0.5 + 0.5 * sin(a * 2.0));
     color += wash * horizon * 0.3;
     gl_FragColor = vec4(color, 1.0);
   }
@@ -54,14 +55,14 @@ type Panel = {
   intensity: number;
 };
 
-// The Y2K palette as light: pink, cyan, lilac, lime, plus white key lights.
+// The palette as light: cyan and lime, plus white key lights.
 const PANELS: Panel[] = [
   // Long white strip low over the far horizon: the bright line across the sea.
   { size: [60, 1.4], position: [0, 3, -26], color: "#ffffff", intensity: 9 },
   // Coloured soft boxes around the horizon, picked up by every ripple.
   { size: [14, 5], position: [-20, 6, -16], color: "#7ef0ff", intensity: 7 },
-  { size: [14, 5], position: [20, 5, -14], color: "#ff8ad8", intensity: 7 },
-  { size: [10, 4], position: [-24, 4, 8], color: "#b8a4ff", intensity: 6 },
+  { size: [14, 5], position: [20, 5, -14], color: "#ffffff", intensity: 5 },
+  { size: [10, 4], position: [-24, 4, 8], color: "#7ef0ff", intensity: 5 },
   { size: [10, 4], position: [24, 4, 10], color: "#d6ff8a", intensity: 4 },
   // Key lights for the mark: a tall white strip and a hot glint above.
   { size: [2.2, 22], position: [14, 6, 12], color: "#ffffff", intensity: 18 },

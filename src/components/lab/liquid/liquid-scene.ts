@@ -177,7 +177,8 @@ function createMercuryMaterial(uniforms: Record<string, { value: unknown }>) {
         "#include <lights_physical_fragment>",
         /* glsl */ `#include <lights_physical_fragment>
           // A film of colour that drifts across the swell, like oil on mercury.
-          material.iridescenceThickness = 260.0 + 340.0 * (0.5 + 0.5 * sin(
+          // The range is kept where thin film reads cyan to gold, never purple.
+          material.iridescenceThickness = 430.0 + 140.0 * (0.5 + 0.5 * sin(
             vLqPos.x * 0.21 + vLqPos.y * 0.13 + lqH * 9.0 + uTime * 0.12));
         `,
       )
@@ -233,7 +234,7 @@ function createMarkMaterial(uniforms: Record<string, { value: unknown }>) {
         "#include <lights_physical_fragment>",
         /* glsl */ `#include <lights_physical_fragment>
           // Bands of film thickness flowing over the metal: the Y2K rainbow.
-          material.iridescenceThickness = 180.0 + 520.0 * (0.5 + 0.5 * sin(
+          material.iridescenceThickness = 430.0 + 140.0 * (0.5 + 0.5 * sin(
             vMarkPos.x * 2.6 + vMarkPos.y * 3.4 + vMarkPos.z * 6.0 + uTime * 0.7));
         `,
       );

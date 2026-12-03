@@ -41,8 +41,8 @@
   inset: 0;
   background:
     radial-gradient(ellipse 36% 22% at 32% 44%, rgb(126 240 255 / 0.16), transparent 70%),
-    radial-gradient(ellipse 36% 22% at 70% 42%, rgb(255 138 216 / 0.14), transparent 70%),
-    radial-gradient(ellipse 60% 16% at 50% 45%, rgb(184 164 255 / 0.12), transparent 75%),
+    radial-gradient(ellipse 36% 22% at 70% 42%, rgb(214 255 138 / 0.08), transparent 70%),
+    radial-gradient(ellipse 60% 16% at 50% 45%, rgb(220 232 245 / 0.08), transparent 75%),
     var(--lq-ground);
   animation: lq-aurora 18s ease-in-out infinite alternate;
 }
@@ -172,10 +172,10 @@
   font-size: clamp(52px, 7vw, 112px);
 }
 
-/* Chrome with a Y2K film: a mirror horizon under a drifting iridescent sheen. */
+/* Chrome with a film of cyan and lime drifting across a mirror horizon. */
 .lq-chrome {
   background-image:
-    linear-gradient(100deg, transparent 20%, rgb(255 138 216 / 0.55) 32%, rgb(126 240 255 / 0.6) 42%, rgb(214 255 138 / 0.45) 50%, rgb(184 164 255 / 0.55) 58%, transparent 72%),
+    linear-gradient(100deg, transparent 22%, rgb(126 240 255 / 0.6) 38%, rgb(214 255 138 / 0.45) 50%, rgb(126 240 255 / 0.5) 60%, transparent 72%),
     linear-gradient(180deg, #ffffff 0%, #e9eef5 38%, #8b95a5 50%, #3a414c 54%, #c5ccd7 72%, #ffffff 100%);
   background-size: 260% 100%, 100% 100%;
   background-position: 160% 0, 0 0;
@@ -254,7 +254,7 @@
   position: absolute;
   inset: 0 18px auto;
   height: 1px;
-  background: linear-gradient(90deg, transparent, #ff8ad8, #7ef0ff, #d6ff8a, transparent);
+  background: linear-gradient(90deg, transparent, #7ef0ff, #d6ff8a, transparent);
   opacity: 0.8;
 }
 .lq-card__wrong {
@@ -264,7 +264,7 @@
   text-transform: uppercase;
   color: var(--lq-muted);
   text-decoration: line-through;
-  text-decoration-color: rgb(255 138 216 / 0.7);
+  text-decoration-color: rgb(126 240 255 / 0.7);
 }
 .lq-card__answer {
   margin: 0;
@@ -344,7 +344,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(100deg, transparent 30%, rgb(255 138 216 / 0.5) 45%, rgb(126 240 255 / 0.55) 55%, transparent 70%);
+  background: linear-gradient(100deg, transparent 30%, rgb(126 240 255 / 0.55) 45%, rgb(214 255 138 / 0.5) 55%, transparent 70%);
   mix-blend-mode: color;
   transform: translateX(-100%);
   transition: transform 0.8s ease;
