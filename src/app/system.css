@@ -344,3 +344,6 @@
   background: #fff;
   box-shadow: 0 0 8px #fff;
 }
+:root .chat-widget__label:lang(ar) {
+  font: 700 1.15rem/1 var(--font-arabic), sans-serif;
+}

@@ -95,3 +95,29 @@
 @media (prefers-reduced-motion: reduce) {
   .aeo-link { animation: none; }
 }
+
+/* Arabic: Cairo, upright, a little more line height for the marks. */
+.rtl-page .aeo-sweep {
+  max-width: 20ch;
+  font: 700 clamp(2rem, 4.6vw, 4.2rem)/1.35 var(--font-arabic), sans-serif;
+  letter-spacing: 0;
+}
+.rtl-page .aeo-link {
+  font-family: var(--font-arabic), sans-serif;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+.rtl-page .aeo-more summary {
+  font: 600 0.9rem/1 var(--font-arabic), sans-serif;
+  letter-spacing: 0;
+}
+.rtl-page .aeo-link:hover span {
+  transform: translateX(-0.35rem);
+}
+.aeo-link--ar {
+  font-family: var(--font-arabic), sans-serif;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 1.05rem;
+}

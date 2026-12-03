@@ -52,6 +52,10 @@ export type LocalizedHome = {
   aeo: {
     eyebrow: string;
     title: string;
+    /** The one line that lights up in chrome. */
+    statement: string;
+    /** The disclosure that holds the detail. */
+    more: string;
     paragraphs: [string, string, string];
     pillars: { label: string; slug: string | null; path: string | null }[]; // 4: Websites, AI assistants, SEO (service slugs), About (path)
   };

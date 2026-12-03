@@ -60,7 +60,7 @@ const SWAP = 0.85;
 export function createFaqScene(
   canvas: HTMLCanvasElement,
   specs: TabletSpec[],
-  options: { calm: boolean; bloom: boolean },
+  options: { rtl: boolean; calm: boolean; bloom: boolean },
 ): FaqScene {
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   renderer.toneMapping = ACESFilmicToneMapping;
@@ -88,8 +88,8 @@ export function createFaqScene(
   const top = new MeshStandardMaterial({ color: finish.top, metalness: 1, roughness: finish.topRough, envMapIntensity: 1 });
 
   const carts = specs.map((spec) => {
-    const labelMap = labelTexture(spec, false);
-    const serialMap = serialTexture(spec, false);
+    const labelMap = labelTexture(spec, options.rtl);
+    const serialMap = serialTexture(spec, options.rtl);
     const paper = new MeshStandardMaterial({ map: labelMap, metalness: 0, roughness: 0.82, alphaTest: 0.5 });
     const stamp = new MeshBasicMaterial({ map: serialMap, transparent: true, depthWrite: false, toneMapped: false });
     const group = new Group();

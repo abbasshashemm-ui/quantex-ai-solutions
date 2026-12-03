@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BrandLogo } from "@/components/layout/BrandLogo";
+import { useChrome } from "@/lib/i18n/use-chrome";
 import {
   CONVERSION_EVENTS,
   trackConversion,
@@ -14,8 +15,15 @@ const ChatPanel = dynamic(
   { ssr: false },
 );
 
+const LAUNCHER = {
+  en: { ask: "Ask", close: "Close" },
+  ar: { ask: "اسأل", close: "إغلاق" },
+  fr: { ask: "Demander", close: "Fermer" },
+} as const;
+
 export function ChatWidget() {
   const pathname = usePathname();
+  const { lang, rtl } = useChrome();
   const [open, setOpen] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const hideOnHome = pathname === "/";
@@ -90,6 +98,7 @@ export function ChatWidget() {
   }
 
   if (hideOnHome) return null;
+  const word = LAUNCHER[lang];
 
   return (
     <div
@@ -109,8 +118,8 @@ export function ChatWidget() {
           variant="mark"
           className="chat-widget__mark h-7 w-auto"
         />
-        <span className="chat-widget__label">{open ? "Close" : "Ask"}</span>
-        <span className="chat-widget__arrow" aria-hidden>{open ? "×" : "↗"}</span>
+        <span className="chat-widget__label" lang={lang}>{open ? word.close : word.ask}</span>
+        <span className="chat-widget__arrow" aria-hidden>{open ? "×" : rtl ? "↖" : "↗"}</span>
       </button>
     </div>
   );
