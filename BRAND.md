@@ -2,70 +2,145 @@
 
 The story, voice and visual rules behind the site. Anything we build (pages, sections, components, posts) should be checkable against this file. If something here is wrong, change this file first, then the work.
 
-> **Status: in progress.** Sections marked **Decided** were chosen by the founder. Sections marked **Pending** wait on the story interview or a later decision; do not build against them yet.
+> **Status.** The story and voice come from the founder interview and are **decided**. The accent colour is **pending** and will be chosen by comparing options live on the site. The web design is being **reimagined** from this document.
 
 ---
 
-## 1. Decisions so far
+## 1. Decisions
 
 | Question | Decision |
 | --- | --- |
-| Scope | **Keep** the name Quantex, the wordmark and the chrome triangle-spiral mark. Build the identity around them. |
-| Web design | **Reimagined from scratch.** The site gets a new design built from this identity; the current layout is not a constraint. |
+| Scope | **Keep** the name Quantex, the wordmark and the chrome triangle-spiral mark. |
+| Web design | **Reimagined from scratch**, built from this document. The current layout is not a constraint. |
 | Theme | **Dark.** Every visitor starts in the dark theme; light stays available through the toggle. |
 | Personality | **Bold challenger.** Arrogant, but realistic: every claim has proof behind it. |
 | Edge | **Provocative.** It calls out the visitor's current setup and dares them to check it. |
-| What we stand against | **Slow template agencies** and **AI hype and lying bots.** |
-| Tagline direction | **"No hype. Just work that works."** (to be refined after the interview) |
+| What we stand against | **Vibe-coded, template-looking websites and apps**, and **AI used as a toy**: a chat bubble instead of a tool. |
+| AI assistants | **Kept, reframed as tools.** Sold by what they do (book, quote, qualify, check), not as "chatbots". |
+| Tagline | **"No hype. Just work that works."** |
 | Founder | **Signed, not starring.** The studio is the hero; Abbas appears on the about and contact pages and in a signed line near the close. |
 | Headings | **Mixed.** Calm upright headings by default; condensed italic caps only for brand moments. |
-| Accent colour | **Not decided.** To be chosen by seeing two or three options live on the site. |
+| Accent colour | **Pending.** Chosen by seeing two or three options live on the site. |
 
 ---
 
-## 2. The story — Pending
+## 2. The story — Decided
 
-To be written from the founder interview. What we already know (from the about page):
+### Why Quantex exists
 
-- Abbas Hachem spent years building software for startups and businesses and kept seeing the same pattern: lots of talk about growth, but slow websites, chatbots giving wrong answers, and systems that were hard to change once the builders had left.
-- Quantex was started to break that pattern: plain language, risky parts tested early, work handed over that the client can actually run.
-- Proof: 10+ paying clients across Lebanon and the region; English, Arabic and French; a reply within 24 hours; you own everything.
+AI got big, and businesses used it for the wrong thing. They got a chat bubble in the corner of their website, not a tool that does work. At the same time, anyone could generate a website or an app, so they all started to look the same, load slowly on phones, and fall apart once the person who prompted them moved on. The businesses that needed something real, custom software with AI built into how they actually work, couldn't find anyone to build it properly.
 
-Interview topics: the trigger moment, a real template-agency story, a real lying-bot story, the proudest result (with a number), what Quantex refuses to do, what building in Beirut teaches, and where the name comes from.
+Quantex was started to build it properly.
+
+### The story in one paragraph
+
+> AI got big, and most businesses got a chatbot. Websites started to look the same, because anyone can generate one now. Quantex builds the other kind: websites designed for one business, fast on the phone your customer actually has, and engineered so anyone can maintain them; and AI that does real work, from booking a table on WhatsApp to checking 92 building rules across a 50-sheet drawing package. We build in Beirut, for customers who write in three languages and live on WhatsApp, so everything we make is light, multilingual and yours to keep. We don't do templates, and we don't promise what we can't measure. No hype. Just work that works.
+
+### The story in one line
+
+> **AI got big. Most businesses got a chatbot. We build AI that does the work.**
+
+### The name
+
+**Quant + tex: precise technology.** A quant measures exactly; tex is technology. The name says what the brand promises: technology built and measured precisely.
+
+The founder's private inspiration also includes quantum computing, but **"quantum" is not used in public copy.** Quantex does not build quantum software, and implying it would be the kind of hype the brand rejects.
+
+### The mark
+
+A spiral of nested triangles, where **each triangle's corners sit at a fixed point along the edges of the one before it.** No step is a leap; each rests exactly on the last. In the hero it is polished chrome, a material that shows every flaw unless it is made precisely. It is the visual form of the name: precise technology.
 
 ---
 
-## 3. The mark — Decided (kept)
+## 3. What we fight, and what we offer instead
 
-The mark is a spiral of nested triangles. **Each triangle's corners sit at a fixed point along the edges of the one before it**, which is what makes it turn inward. No step is a leap; each one rests exactly on the last. In the hero it is polished chrome, a material that shows every flaw unless it is made precisely.
+The enemy's three failures map onto three promises we can prove. This is the backbone of the home page.
 
-The sculpture appears in the hero and again at the close of the home page. Elsewhere it stays small or absent.
+| What's wrong with vibe-coded work | Quantex's answer | Proof we can show |
+| --- | --- | --- |
+| **All the same** | Designed for one business, not generated | The work gallery: no two projects look alike |
+| **Slow on phones** | Fast on the phone your customer actually has | Load scores on real client sites; the free Site Check |
+| **Can't be maintained** | Engineered, documented, and yours | Handover: you own the code, domain and accounts |
+
+And for AI:
+
+| AI as a toy | AI as a tool |
+| --- | --- |
+| A chat bubble that answers questions | An assistant that books, quotes, qualifies and hands over to a person |
+| Makes things up | Answers only from the business's own information, and says when it doesn't know |
+| The AI decides | **Engineering decides; the AI explains.** (EACML Copilot: a rules engine makes every pass or fail; the AI never decides.) |
+
+### Beirut as a qualification
+
+> **Built in Beirut, where it has to work in three languages, on WhatsApp, on a slow phone. If it works here, it works anywhere.**
+
+Beirut is not a location badge. It is why the work is disciplined: multilingual customers (often mixing Arabic, French and English), WhatsApp-first conversations, and slow phones on slow connections.
+
+### What Quantex refuses
+
+- **Generic template sites.** Not even "just copy this other website".
+- **Promises we can't measure.** Every claim carries a number, a live example or a way to check it, or it gets cut.
 
 ---
 
-## 4. Personality and voice — Decided direction, wording pending
+## 4. Proof
+
+Use these, with their honesty labels exactly as written.
+
+| Proof | Status | How to say it |
+| --- | --- | --- |
+| EACML Copilot: planning-review checks that take months by hand | **Estimate** for the Copilot's speed | "A review that takes months by hand, **built to check in minutes**." Never "checks in minutes" until measured on real packages. |
+| EACML Copilot: 92 rules, 30–50 sheets, PDF/DXF/DWG, 1mm, on-premises, audit log | Fact (in development) | State plainly; mark the project "in development". |
+| 10+ paying clients across Lebanon and the region | Fact | "10+ paying clients." |
+| English, Arabic and French | Fact | "Three languages, each written properly." |
+| A reply from a real person within 24 hours | Fact | "Replies within 24 hours." |
+| You own the code, domain and accounts | Fact | "Fire us any time. You keep everything." |
+| Client sites: Bahira Expeditions, Almanya Lubricants, Chandelier Solderie, TRAGO house, Shop Pro | Fact | Show the work; label sample data as sample data. |
+
+---
+
+## 5. Personality and voice — Decided
 
 **A bold challenger with receipts.** Confident to the point of arrogance, but never hype: if we can't prove it, we don't say it.
 
-Rules that keep the arrogance working:
+Rules:
 
-1. **Aim it at the industry and the visitor's current setup, never at the visitor.** "Your website is losing you customers" works. "You don't understand websites" doesn't.
-2. **Every jab carries proof or a way to check.** A provocation points to a number, a live example, or the free Site Check.
-3. **No hype words, ever.** The challenger's weapon is plain facts. Banned: revolutionary, cutting-edge, next-generation, leverage, synergy, unlock, seamless, empower, game-changer, supercharge, "in today's digital world", and "AI-powered" as a selling point on its own.
-4. **Short sentences. Numbers beat adjectives.**
-5. **Arabic and French are written, not translated.** The edge has to land in each language on its own terms.
+1. **Aim it at the work, never at the visitor.** "Your website is slow on phones. Check it in 20 seconds." works. "You don't understand websites" doesn't.
+2. **Every jab carries proof or a way to check:** a number, a live example, or the free Site Check.
+3. **Measurable or cut.** "Websites that convert" and "ways to grow" are unmeasured promises; replace them with what we can show. Estimates are labelled: "built to", "designed to".
+4. **We use AI like engineers.** Never "AI-built is bad". The line is: AI in the hands of someone who knows what they're doing.
+5. **Short sentences. Numbers beat adjectives.**
+6. **Arabic and French are written, not translated.** The edge has to land in each language on its own terms.
 
-Sounds like:
+**Banned words:** revolutionary, cutting-edge, next-generation, leverage, synergy, unlock, seamless, empower, game-changer, supercharge, quantum, "in today's digital world", and "AI-powered" as a selling point on its own.
 
-| Against | Line |
+### Lines in the voice
+
+| Use | Line |
 | --- | --- |
-| Template agencies | "Most agency websites are slow, look the same, and take months. Check yours in 20 seconds." |
-| Lying bots | "Our assistants say 'I don't know'. Theirs make things up." |
-| Hype | "No hype. Just work that works." |
+| Tagline | No hype. Just work that works. |
+| Story line | AI got big. Most businesses got a chatbot. We build AI that does the work. |
+| Against vibe coding | Anyone can generate a website now. That's why they all look the same. |
+| How we use AI | We use AI like engineers, not like a slot machine. |
+| Site Check provocation | Built yours with AI? See what it's missing in 20 seconds. |
+| Assistants as tools | It doesn't chat. It books the table. |
+| EACML | A review that takes months by hand. Built to check in minutes. The AI never decides. |
+| Beirut | If it works here, it works anywhere. |
+| Ownership | Fire us any time. You keep everything. |
+
+These are drafts in the right voice; final copy is written per page against the rules above.
 
 ---
 
-## 5. Visual identity
+## 6. Visual identity
+
+### Ground: dark — Decided
+
+Graphite (`#0c0e12`, `#13161b`, `#1a1e25`) is the brand's ground, with light ink (`#eef0f4`) and muted text (`#a3abb7`). The aluminium light theme stays available through the toggle. Signal green (`#1f7a54`) is reserved for "live" and "healthy" states.
+
+### Accent — Pending
+
+To be chosen by comparing options live on the site. Candidates so far: copper, electric blue, signal green, or no accent.
 
 ### Type — Decided
 
@@ -77,11 +152,7 @@ Sounds like:
 
 Figures (stats, step numbers, indices) use Outfit with tabular numbers.
 
-### Colour — Base decided, accent pending
-
-Dark first: graphite (`#0c0e12`, `#13161b`, `#1a1e25`) is the brand's ground, with light ink (`#eef0f4`). The aluminium light theme stays available through the toggle. The accent will be chosen by comparing options live on the site. Candidates so far: copper, electric blue, signal green, or monochrome only. The current signal green (`#1f7a54`) stays reserved for "live" and "healthy" states either way.
-
-### Motion — Draft, to be tuned to the challenger personality
+### Motion — Draft
 
 - Ease out, never bounce. Nothing cartoon-like.
 - Elements rise into place on scroll; siblings that arrive together are staggered.
@@ -89,7 +160,8 @@ Dark first: graphite (`#0c0e12`, `#13161b`, `#1a1e25`) is the brand's ground, wi
 - Work frames lift on hover; figures count up once on arrival.
 - Dark bands carry a slow drift of light.
 - Reduced motion is respected everywhere; hover effects only for fine pointers.
+- **Performance is a brand promise:** motion must never make the site slow on a mid-range phone. If an effect costs load time on mobile, it goes.
 
 ### Imagery — Draft
 
-Real client work in browser frames, real numbers, sample data labelled as such. The chrome mark is the only abstract image. No stock photos, glowing brains, robots or AI-generated "futuristic" scenes.
+Real client work in browser frames, real numbers, sample data labelled as such. The chrome mark is the only abstract image. No stock photos, glowing brains, robots, or AI-generated "futuristic" scenes; those are exactly the look we stand against.
