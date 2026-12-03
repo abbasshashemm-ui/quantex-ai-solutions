@@ -4669,11 +4669,12 @@ body::before {
 .mock-trend__bars,
 .qfig-arrow,
 .work-flagship__stats dt {
-  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-text), system-ui, sans-serif;
   font-weight: 500;
   font-style: normal;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.14em;
 }
 
 h1 em,
@@ -4822,7 +4823,9 @@ h3 em,
 
 .btn-primary::after,
 .btn-secondary::after {
-  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.14em;
+  font-family: var(--font-text), system-ui, sans-serif;
   font-size: 0.9em;
   font-style: normal;
   font-weight: 400;
@@ -5074,12 +5077,13 @@ h3 em,
 
 .service-layer__caption,
 .service-layer__readout {
+  font-variant-numeric: tabular-nums;
   position: absolute;
   z-index: 2;
   margin: 0;
   inset-inline-start: 1rem;
-  font: 500 0.6875rem/1.4 var(--font-plex-mono), ui-monospace, monospace;
-  letter-spacing: 0.06em;
+  font: 500 0.6875rem/1.4 var(--font-text), system-ui, sans-serif;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
@@ -5216,12 +5220,13 @@ body::after {
   font-weight: 700;
 }
 
-/* Small section labels: the mono, as in the story's kickers. */
+/* Small section labels: Instrument Sans, tracked caps, as in the story's kickers. */
 .page-eyebrow {
-  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-text), system-ui, sans-serif;
   font-size: 0.6875rem;
   font-weight: 500;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 

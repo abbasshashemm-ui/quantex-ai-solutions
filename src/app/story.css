@@ -54,11 +54,12 @@
 }
 
 .story__kicker {
+  font-variant-numeric: tabular-nums;
   display: flex;
   gap: 0.9rem;
   margin: 0;
-  font: 500 0.6875rem/1.5 var(--font-plex-mono), ui-monospace, monospace;
-  letter-spacing: 0.06em;
+  font: 500 0.6875rem/1.5 var(--font-text), system-ui, sans-serif;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--story-ink);
 }
@@ -246,6 +247,7 @@
 }
 
 .story__label-in {
+  font-variant-numeric: tabular-nums;
   position: absolute;
   top: 0;
   inset-inline-start: 0;
@@ -254,8 +256,8 @@
   gap: 0.6rem;
   transform: translateY(-50%);
   white-space: nowrap;
-  font: 500 0.6875rem/1 var(--font-plex-mono), ui-monospace, monospace;
-  letter-spacing: 0.06em;
+  font: 500 0.6875rem/1 var(--font-text), system-ui, sans-serif;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--story-ink);
 }
@@ -305,6 +307,7 @@
 }
 
 .js .story.is-3d .story__readout {
+  font-variant-numeric: tabular-nums;
   display: block;
   position: absolute;
   inset-inline-start: clamp(1.25rem, 6vw, 5.5rem);
@@ -313,8 +316,8 @@
   margin: 0;
   direction: ltr;
   white-space: pre;
-  font: 400 0.6875rem/1.5 var(--font-plex-mono), ui-monospace, monospace;
-  letter-spacing: 0.06em;
+  font: 400 0.6875rem/1.5 var(--font-text), system-ui, sans-serif;
+  letter-spacing: 0.14em;
   color: var(--story-mute);
 }
 
@@ -378,7 +381,7 @@
 [dir="rtl"] .story__kicker,
 [dir="rtl"] .story__more,
 [dir="rtl"] .story__label-in {
-  font-family: var(--font-arabic), var(--font-plex-mono), system-ui, sans-serif;
+  font-family: var(--font-arabic), var(--font-text), system-ui, sans-serif;
   font-size: 0.8125rem;
   letter-spacing: 0;
   text-transform: none;

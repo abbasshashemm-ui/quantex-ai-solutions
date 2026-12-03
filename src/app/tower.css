@@ -50,6 +50,7 @@
 }
 
 .tower__readout {
+  font-variant-numeric: tabular-nums;
   position: absolute;
   inset-inline-start: clamp(1.25rem, 6vw, 5.5rem);
   top: 5.5rem;
@@ -57,8 +58,8 @@
   margin: 0;
   direction: ltr;
   white-space: pre;
-  font: 400 0.6875rem/1.5 var(--font-plex-mono), ui-monospace, monospace;
-  letter-spacing: 0.06em;
+  font: 400 0.6875rem/1.5 var(--font-text), system-ui, sans-serif;
+  letter-spacing: 0.14em;
   color: #8e8e8e;
 }
 
@@ -98,9 +99,10 @@
 
 .tower__kicker,
 .tower__meta {
+  font-variant-numeric: tabular-nums;
   margin: 0;
-  font: 500 0.6875rem/1.5 var(--font-plex-mono), ui-monospace, monospace;
-  letter-spacing: 0.06em;
+  font: 500 0.6875rem/1.5 var(--font-text), system-ui, sans-serif;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
@@ -157,14 +159,15 @@
 }
 
 .tower__index button {
+  font-variant-numeric: tabular-nums;
   min-height: 1.9rem;
   padding: 0 0.25rem;
   background: none;
   border: 0;
   cursor: pointer;
   text-align: end;
-  font: 500 0.6875rem/1 var(--font-plex-mono), ui-monospace, monospace;
-  letter-spacing: 0.06em;
+  font: 500 0.6875rem/1 var(--font-text), system-ui, sans-serif;
+  letter-spacing: 0.14em;
   color: #6f6f6f;
   transition: color 0.2s ease;
 }
@@ -180,12 +183,13 @@
 
 /* Bottom start corner: the chat button holds the other one. */
 .tower__skip {
+  font-variant-numeric: tabular-nums;
   position: absolute;
   inset-inline-start: clamp(1.25rem, 6vw, 5.5rem);
   bottom: 1.75rem;
   z-index: 6;
-  font: 500 0.6875rem/1.5 var(--font-plex-mono), ui-monospace, monospace;
-  letter-spacing: 0.06em;
+  font: 500 0.6875rem/1.5 var(--font-text), system-ui, sans-serif;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: #8e8e8e;
   text-decoration: none;
@@ -251,7 +255,7 @@
 [dir="rtl"] .tower__kicker,
 [dir="rtl"] .tower__meta,
 [dir="rtl"] .tower__skip {
-  font-family: var(--font-arabic), var(--font-plex-mono), system-ui, sans-serif;
+  font-family: var(--font-arabic), var(--font-text), system-ui, sans-serif;
   font-size: 0.8125rem;
   letter-spacing: 0;
   text-transform: none;
@@ -266,4 +270,11 @@
   .tower__card.is-on {
     transition: none;
   }
+}
+
+/* The tower is the guides list: the plain list under it is only for visitors
+   who don't get the tower (it renders nothing without hardware WebGL). */
+section:has(> * > .tower) .guides-fallback,
+section:has(.tower) .guides-fallback {
+  display: none;
 }

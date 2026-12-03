@@ -46,12 +46,14 @@
 
 /* The fallback: the plate's lines as a ruled spec list. */
 .plate__specs {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.14em;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
   gap: 0 2rem;
   max-width: 52rem;
   margin: 0;
-  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-family: var(--font-text), system-ui, sans-serif;
 }
 
 .plate__specs > div {

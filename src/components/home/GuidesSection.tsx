@@ -51,14 +51,19 @@ export function GuidesSection() {
         />
 
         <div id="guides-list" className="scroll-mt-24" />
-        <GuidesList
-          guides={guides.map(({ href, title, description, readingTime }) => ({
-            href,
-            title,
-            description,
-            readingTime,
-          }))}
-        />
+        {/* Only for visitors without the tower (no hardware WebGL, or it
+            failed): while the tower is on the page, its cartridges are the
+            list, and tower.css hides this one. */}
+        <div className="guides-fallback">
+          <GuidesList
+            guides={guides.map(({ href, title, description, readingTime }) => ({
+              href,
+              title,
+              description,
+              readingTime,
+            }))}
+          />
+        </div>
 
         <p className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1">
           <Link

@@ -101,13 +101,14 @@
 }
 
 .hud-coord > span {
+  font-variant-numeric: tabular-nums;
   position: absolute;
   left: 9px;
   top: -20px;
   direction: ltr;
   white-space: nowrap;
-  font: 500 0.6875rem/1 var(--font-plex-mono), ui-monospace, monospace;
-  letter-spacing: 0.04em;
+  font: 500 0.6875rem/1 var(--font-text), system-ui, sans-serif;
+  letter-spacing: 0.14em;
   color: #ebebeb;
 }
 
