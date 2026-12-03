@@ -535,7 +535,6 @@ export const FR: LocaleContent = {
       primary: "Lancer un projet",
       secondary: "Voir ce que nous créons",
     },
-    founderRole: "Développeur full-stack",
   },
 
   contact: {

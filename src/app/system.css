@@ -11,7 +11,7 @@
 }
 
 /* ——— Boxes become hairline sections ——— */
-:root :is(.alu-glass, .glass-panel, .page-panel, .faq-card, .check-band, .contact-form-card) {
+:root :is(.alu-glass, .page-panel, .faq-card, .check-band, .contact-form-card) {
   border: 0;
   border-top: var(--sys-rule);
   border-radius: 0;
@@ -78,33 +78,6 @@
 }
 
 /* ——— Chips become serif italic links on a hairline ——— */
-:root .alu-chip {
-  min-height: 2.75rem;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-  font: italic 400 1.2rem/1 var(--font-serif), serif;
-  color: var(--foreground);
-  border-bottom: 1px solid rgb(255 255 255 / 0.3);
-}
-:root .alu-chip--link:hover {
-  background: none;
-  border-bottom-color: #fff;
-}
-:root .alu-chip::after {
-  content: " →";
-  font-style: normal;
-}
-.rtl-page .alu-chip {
-  font-family: var(--font-arabic), sans-serif;
-  font-style: normal;
-  font-size: 1rem;
-}
-.rtl-page .alu-chip::after {
-  content: " ←";
-}
 
 /* ——— Fields: an underline, nothing more ——— */
 :root :is(.ask-form__input, .contact-form input, .contact-form textarea, .contact-form select, .page-shell input[type="text"], .page-shell input[type="email"], .page-shell input[type="tel"], .page-shell textarea) {

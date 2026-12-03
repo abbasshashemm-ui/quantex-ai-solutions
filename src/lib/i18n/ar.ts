@@ -492,7 +492,6 @@ export const AR: LocaleContent = {
       primary: "ابدأ مشروعاً",
       secondary: "شاهد ما نبنيه",
     },
-    founderRole: "مطوّر متكامل (Full-stack)",
   },
 
   contact: {

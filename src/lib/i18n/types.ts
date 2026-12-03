@@ -88,7 +88,6 @@ export type LocalizedAbout = {
   values: { index: string; title: string; body: string }[]; // 4
   capabilities: { eyebrow: string; title: string; lead: string };
   cta: { eyebrow: string; title: string; lead: string; primary: string; secondary: string };
-  founderRole: string; // e.g. "Full-stack developer"
 };
 
 export type LocalizedContact = {

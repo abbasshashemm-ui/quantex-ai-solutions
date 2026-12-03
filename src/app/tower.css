@@ -280,7 +280,8 @@ section:has(.tower) .guides-fallback {
 }
 
 /* The guides page opens on the tower: no page padding above it. */
-.insights-index.page-shell {
+/* Only once the tower is there: without WebGL the guides keep the page's normal top space. */
+.insights-index.page-shell:has(> .tower) {
   padding-top: 0;
 }
 .insights-index > .tower {

@@ -164,14 +164,25 @@ Rules:
 
 Charcoal `#161616` falling to black at the edges. Surfaces `#1b1b1b` and `#222222`, rules at 12% and 24% white. Ink `#ebebeb`, secondary text `#9a9a9a` and `#8e8e8e`. No pills and no button boxes: a call to action is Instrument Serif italic in Y2K chrome (bright top, a hard dark horizon just below the middle, bright base) on a 1px hairline, with an arrow. The same chrome is used on type only: emphasised words, prices and figures, the wordmark, and the current page in the navigation. The sculpture's corners flash four-point star glints, one at a time. ✦ separates the parts of a kicker. The chrome on type slides as the word passes through the screen, so the horizon crosses it like light on real chrome (CSS scroll-driven animation; still where unsupported or with reduced motion). Headings rise out of a mask as they arrive. Each service page opens on its own layer of the pyramid in a framed viewport. The footer ends on QUANTEX in chrome, edge to edge. A still 3% grain sits over everything. The home page shows off and keeps its text short: detail is there when asked for (a click on a cartridge, a question, "How we work"). The site check's report card scans continuously (corner brackets, a sweep line, steps ticking by while the chrome dial and bars hunt, then settle on a score), shows the address as it is typed, and scans the real address on the tool page while the check runs. "What does Quantex do?" is one statement that lights up word by word in chrome as it scrolls by, with a slow wave of light through it. The FAQ has a guide cartridge beside the questions, loaded with the open question: opening another ejects it and slides the new one in. The About page opens on the founder's signature, Abbas Hachem, as a chrome wire that writes itself (a star glint at the pen tip), underlined with a flourish, then floats and turns with the pointer; Quantex Studio ✦ Beirut ✦ Est. 2024 under it, the studio's facts behind "The studio in brief". The glow on bright highlights is capped, so it stays a halo on any GPU. The guides page (and the home page) open on a tower of chrome cartridges, one per guide: triangles cut from the mark, each turned a little further than the last like the logo's spiral. Each has a window with the logo's spiral in miniature as a rotor, a paper label with the guide's number, title, group and reading time, domed corner screws, a ridged grip, a notch in its front edge and a stamped serial (QX-05 ✦ IND). A group keeps one finish: polished chrome, brushed steel or black chrome. The guide in focus ejects from the stack towards the reader and its rotor spins up, then settles. A tracking overlay (corner brackets, live screen coordinates, a dashed orbit, a leader to the guide's card; on phones the brackets and orbit only) locks on to the guide in focus, or the one under the pointer.
 
+### Building blocks — Decided
+
+What every page is made of, so a new page needs no new idea:
+
+- **No boxes.** Sections, cards, plans and forms are separated by 1px hairlines, never by fills, borders all round, rounded corners or glass. Where something needs framing (a work frame, a service layer, a diagram, a 3D viewport) it gets HUD corner brackets, not a box.
+- **Lists are ruled rows.** Prices are ruled columns, with the price in chrome on the recommended plan. Tags and city lists are words separated by a middot.
+- **Links** in running text are Instrument Serif italic on a hairline (`.text-link`); inline links are underlined.
+- **Less text until asked for.** A heading or a statement shows; the detail opens on click (claims, steps, FAQs, capabilities).
+- **A 3D object per page where it earns it.** The home and service pages: the pyramid. Guides: the cartridge tower. FAQ: a cartridge. About: the signature. **AI solutions: a chrome spine** down the page edge: each section hangs off its own vertebra, the nerve lights down to the section on screen, and the section names are the page index. Beside the capabilities, the pyramid held apart into its layers. Every 3D object has a still or a hairline stand-in for phones and machines without hardware WebGL.
+
 ### Type — Decided
 
 | Register | Typeface | Where |
 | --- | --- | --- |
 | **Statements** | Instrument Serif 400, italic for emphasis | Headlines, page and section titles, navigation, calls to action, prices |
-| **Reading** | Outfit 400 / 500 | Body text |
-| **Instrument** | IBM Plex Mono 400 / 500, uppercase, tracked | Kickers, labels, layer names, the camera readout |
-| **Wordmark** | Outfit 500, tracked caps, beside a drawn triangle | "Quantex" in the header and footer |
+| **Reading** | Instrument Sans 400 / 500 / 600 | Body text and interface |
+| **Eyebrows** | Instrument Sans, small tracked caps, after a short hairline | Kickers and section labels |
+| **Instrument** | IBM Plex Mono 400 / 500, uppercase, tracked | Type stamped into the 3D objects, and the camera readouts beside them |
+| **Wordmark** | Outfit 600, tracked caps, beside a drawn triangle | "Quantex" in the header, and edge to edge in the footer |
 | Arabic | Cairo | All Arabic text, in every register |
 
 ### Motion — Draft
