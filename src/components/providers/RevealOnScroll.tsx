@@ -2,17 +2,10 @@
 
 import { useEffect } from "react";
 
-/** Past this many, the rest of a batch arrives together. */
-const MAX_STAGGER = 5;
-
 /**
- * One-shot reveal for [data-reveal] elements. The hidden state is only applied
- * once this runs (html.js-reveal), so content stays visible without JS or with
- * reduced motion.
- *
- * Elements that enter the view in the same batch (a row of cards, a list) are
- * staggered in document order through --reveal-i; one that enters alone gets
- * no delay.
+ * Subtle one-shot reveal for [data-reveal] elements. The hidden state is only
+ * applied once this runs (html.js-reveal), so content stays visible without JS
+ * or with reduced motion.
  */
 export function RevealOnScroll() {
   useEffect(() => {
@@ -21,17 +14,11 @@ export function RevealOnScroll() {
     const root = document.documentElement;
     const observer = new IntersectionObserver(
       (entries) => {
-        const entering = entries
-          .filter((entry) => entry.isIntersecting)
-          .map((entry) => entry.target as HTMLElement)
-          .sort((a, b) =>
-            a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
-          );
-        entering.forEach((node, i) => {
-          node.style.setProperty("--reveal-i", String(Math.min(i, MAX_STAGGER)));
-          node.classList.add("is-revealed");
-          observer.unobserve(node);
-        });
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add("is-revealed");
+          observer.unobserve(entry.target);
+        }
       },
       { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
     );

@@ -34,11 +34,7 @@ export function GuidesList({
     <ol className="guide-rows">
       {ordered.map((guide, index) => (
         // Phones show the first three; the rest are one tap away in "All guides".
-        <li
-          key={guide.href}
-          className={index >= 3 ? "hidden sm:block" : undefined}
-          data-reveal
-        >
+        <li key={guide.href} className={index >= 3 ? "hidden sm:block" : undefined}>
           <Link href={guide.href} data-interactive className="guide-row">
             <span className="guide-row__n" aria-hidden>
               0{index + 1}

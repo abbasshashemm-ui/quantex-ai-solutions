@@ -27,7 +27,7 @@ export function ProcessSection({
 
         <ol className="process-line">
           {process.stages.map((stage) => (
-            <li key={stage.n} className="process-line__step" data-reveal>
+            <li key={stage.n} className="process-line__step">
               <span className="process-line__n" aria-hidden>
                 {stage.n}
               </span>

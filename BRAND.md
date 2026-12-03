@@ -2,7 +2,7 @@
 
 The story, voice and visual rules behind the site. Anything we build (pages, sections, components, posts) should be checkable against this file. If something here is wrong, change this file first, then the work.
 
-> **Status.** The story, voice and accent colour are **decided**. The web design is being **reimagined** from this document; the liquid metal world that now opens the home page is the approved direction.
+> **Status.** The story and voice are **decided**. The web design is **Quantex OS** (glass): the site is one interface, not a stack of pages. Phase 1 (the shell, the desktop home, Work, Services and the assistant) is built; the remaining pages still carry old layouts inside their windows and are rewritten in phase 2. The liquid metal direction and its cyan-lime accent were dropped.
 
 ---
 
@@ -11,16 +11,16 @@ The story, voice and visual rules behind the site. Anything we build (pages, sec
 | Question | Decision |
 | --- | --- |
 | Scope | **Keep** the name Quantex, the wordmark and the chrome triangle-spiral mark. |
-| Web design | **Reimagined from scratch**, built from this document. The current layout is not a constraint. |
-| Theme | **Dark.** Every visitor starts in the dark theme; light stays available through the toggle. |
+| Web design | **Quantex OS, glass.** A command bar, a dock and windows over a living wallpaper of the triangle. Every page keeps a real URL and is rendered on the server; the OS is how it is presented. |
+| Theme | **Dark only.** The OS has one look; there is no theme toggle. |
 | Personality | **Bold challenger.** Arrogant, but realistic: every claim has proof behind it. |
 | Edge | **Provocative.** It calls out the visitor's current setup and dares them to check it. |
 | What we stand against | **Vibe-coded, template-looking websites and apps**, and **AI used as a toy**: a chat bubble instead of a tool. |
 | AI assistants | **Kept, reframed as tools.** Sold by what they do (book, quote, qualify, check), not as "chatbots". |
 | Tagline | **"No hype. Just work that works."** |
 | Founder | **Signed, not starring.** The studio is the hero; Abbas appears on the about and contact pages and in a signed line near the close. |
-| Headings | **Mixed.** Calm upright headings by default; condensed italic caps only for brand moments. |
-| Accent colour | **Cyan-lime film on chrome.** Cyan `#7ef0ff` and lime `#d6ff8a`, used as light on metal. No pink, no purple. Chosen live on the liquid metal prototype. |
+| Headings | **System voice.** Upright, sentence case, the device's own interface font. Condensed italic is kept for the wordmark only. |
+| Accent colour | **Open.** The OS runs on ink, glass and light; ice `#9be6ff` marks focus and selection, amber `#ffbf7a` marks prices. Not yet a brand decision. No pink, no purple. |
 
 ---
 
@@ -143,53 +143,41 @@ These are drafts in the right voice; final copy is written per page against the 
 
 ## 6. Visual identity
 
-### Ground: dark — Decided
+### The concept: Quantex OS — Decided
 
-Graphite (`#0c0e12`, `#13161b`, `#1a1e25`) is the brand's ground, with light ink (`#eef0f4`) and muted text (`#a3abb7`). The aluminium light theme stays available through the toggle. Signal green (`#1f7a54`) is reserved for "live" and "healthy" states.
+The site is an operating system. The home page is the **desktop**: one line that says what we do, the command bar, and the apps laid out as panes. Every other page opens as a **window** over it, with its URL shown in the title bar. A **dock** holds the apps; a **menu bar** holds the studio menu (the triangle), the services, the language, Beirut time and "Start a project". The **assistant** is an app that stays open while you move between pages. **⌘K** (or Ask) opens the command bar anywhere: type what your business does and it says where to start; type an app, service, price or guide and it opens it; type anything else and the assistant answers.
 
-### Accent: cyan-lime film — Decided
+Rules:
+- Every window is a real page with a real URL, rendered on the server. Nothing important exists only inside JavaScript.
+- Dragging and resizing are a desktop bonus (mouse, wide screen). On phones a window is the page and the document scrolls.
+- The dock stays plain enough for a visitor who has never used a computer much: icon plus label on phones, label on hover on desktop.
 
-The accent is not a flat colour. It is the film of light that moves across chrome, like oil on mercury.
+### Ground and glass — Decided
 
-| Role | Colour | Hex |
-| --- | --- | --- |
-| Lead | Cyan | `#7ef0ff` |
-| Second | Lime | `#d6ff8a` |
-| Highlight | White | `#ffffff` |
-| On the light theme, for text and icons | Deep cyan | `#0b6b80` |
+Near-black ground `#05070a`. Panes are frosted glass: translucent graphite with a 1px light rim and a soft shadow. Ink `#f2f5f8`, secondary text at 70% and 48%. Mint `#7ef0b8` is reserved for "live".
 
-**Where it goes**
-- As a moving sheen over chrome: brand-moment headlines, the primary button, the mark and the liquid.
-- As glow and thin edges: the horizon light, the top edge of a card, focus rings.
-- Cyan alone may be used for small text and icons on the dark ground (14.5:1 contrast).
+**Performance rule:** real blur (backdrop-filter) only on screens with a mouse. On touch screens the same panes are tinted, nearly opaque glass with no live blur; the menu bar and dock keep theirs because they are small.
 
-**Rules**
-- **No pink, no purple.** That includes thin-film effects: keep a 3D film's thickness where it reads cyan to gold (430–570 nm in the prototype).
-- **Never a large flat fill.** The ground stays graphite; the accent is light on it, not paint.
-- **Lime never stands alone as a status colour.** Live and healthy states keep signal green (`#1f7a54`), so the two greens never mean the same thing.
-- **On the light theme**, cyan and lime fail contrast as text (about 1.2:1). Use deep cyan `#0b6b80` (5.4:1 on aluminium) for text and icons; the film may still run over chrome.
-- In code: `--film-cyan`, `--film-lime`, `--accent-ink` and the `.film-text` class (globals.css). The home page uses them; other pages adopt them as they are rebuilt. The older `--accent` token is still graphite and is not the brand accent.
+### The wallpaper — Decided
+
+The triangle's seventeen nested rings, drawn as lines of light (2D canvas, no 3D library), turning slowly over drifting pools of teal, deep blue and amber. At most 30 frames a second (15 on phones), stopped when the tab is hidden, drawn once under reduced motion. On phones it sits low, under the type, never behind it.
 
 ### Type — Decided
 
 | Register | Typeface | Where |
 | --- | --- | --- |
-| **Voice** (default) | Outfit 600, upright, sentence case, tight tracking | Section headings, card titles, buttons, figures |
-| **Brand moment** | Barlow Condensed 800 italic, uppercase | Wordmark, home hero headline, page titles, closing line. Nothing else. |
-| Arabic | Cairo | All Arabic text; upright, never forced to caps |
-
-Figures (stats, step numbers, indices) use Outfit with tabular numbers.
+| **Interface** (everything) | The device's system font (SF, Segoe, Roboto), 650 for headings, tight tracking | All text. Costs no download. |
+| **Wordmark** | Barlow Condensed 800 italic | "Quantex" in the menu bar. Nothing else. |
+| Mono | The system mono | Window locations, step numbers |
+| Arabic | Cairo | All Arabic text |
 
 ### Motion — Draft
 
-- Ease out, never bounce. Nothing cartoon-like.
-- Elements rise into place on scroll; siblings that arrive together are staggered.
-- Raised surfaces catch a light that follows the cursor, like the chrome in the hero.
-- Work frames lift on hover; figures count up once on arrival.
-- Dark bands carry a slow drift of light.
-- Reduced motion is respected everywhere; hover effects only for fine pointers.
-- **Performance is a brand promise:** motion must never make the site slow on a mid-range phone. If an effect costs load time on mobile, it goes.
+- Windows open with a short rise; menus pop; nothing bounces.
+- Dock icons lift on hover (mouse only).
+- Reduced motion is respected everywhere.
+- **Performance is a brand promise:** if an effect costs load time on a mid-range phone, it goes.
 
 ### Imagery — Draft
 
-Real client work in browser frames, real numbers, sample data labelled as such. The chrome mark is the only abstract image. No stock photos, glowing brains, robots, or AI-generated "futuristic" scenes; those are exactly the look we stand against.
+Real client work in browser frames, real numbers, sample data labelled as such. The triangle is the only abstract image. No stock photos, glowing brains, robots, or AI-generated "futuristic" scenes; those are exactly the look we stand against.

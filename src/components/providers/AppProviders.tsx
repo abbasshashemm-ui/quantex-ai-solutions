@@ -4,7 +4,6 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { HashScrollHandler } from "./HashScrollHandler";
-import { PointerLight } from "./PointerLight";
 import { RevealOnScroll } from "./RevealOnScroll";
 import { ScrollToTopOnNavigate } from "./ScrollToTopOnNavigate";
 
@@ -29,7 +28,6 @@ export function AppProviders({ children }: AppProvidersProps) {
       <ConversionTracker />
       <ScrollToTopOnNavigate />
       <RevealOnScroll />
-      <PointerLight />
       {isHome ? <HashScrollHandler /> : null}
       {children}
     </>

@@ -2,18 +2,21 @@ import type { Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { AppProviders } from "@/components/providers/AppProviders";
-import { MainLayout } from "@/components/layout/MainLayout";
+import { OsShell } from "@/components/os/OsShell";
+import { buildCommandIndex } from "@/components/os/command-index";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { buildGlobalSchemas } from "@/lib/seo/json-ld";
-import { DEFAULT_THEME, THEME_COLOR, THEME_INIT_SCRIPT } from "@/lib/theme/theme";
 import { fontVariables } from "./fonts";
 import "./globals.css";
+import "./os.css";
 
 export const rootViewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: THEME_COLOR[DEFAULT_THEME],
+  // Quantex OS has one look: a dark desktop.
+  themeColor: "#05070a",
+  colorScheme: "dark",
 };
 
 /**
@@ -31,23 +34,23 @@ export function RootShell({
   return (
     <html
       lang={lang}
-      // Dark even before the head script runs, and for visitors without JS.
-      data-theme={DEFAULT_THEME}
+      data-theme="dark"
       suppressHydrationWarning
-      className={`${fontVariables} h-full antialiased`}
+      className={`${fontVariables} os antialiased`}
     >
       <head>
         <link rel="alternate" type="application/rss+xml" title="Quantex guides" href="/feed.xml" />
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <link rel="llms-txt" href="/llms.txt" />
       </head>
       <body
         suppressHydrationWarning
-        className="min-h-full flex flex-col bg-void text-foreground"
+        className="os-body"
       >
         <JsonLd data={buildGlobalSchemas()} />
         <AppProviders>
-          <MainLayout>{children}</MainLayout>
+          <OsShell lang={lang} index={buildCommandIndex(lang)}>
+            {children}
+          </OsShell>
         </AppProviders>
         <Analytics />
         <SpeedInsights />
