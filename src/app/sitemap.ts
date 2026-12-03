@@ -20,8 +20,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: absoluteUrl("/ar/insights"), lastModified, changeFrequency: "weekly", priority: 0.75 },
     { url: absoluteUrl("/ai-solutions-lebanon"), lastModified, changeFrequency: "monthly", priority: 0.95 },
     { url: absoluteUrl("/ar/ai-solutions-lebanon"), lastModified, changeFrequency: "monthly", priority: 0.9 },
-    { url: absoluteUrl("/work"), lastModified, changeFrequency: "monthly", priority: 0.85 },
-    { url: absoluteUrl("/services"), lastModified, changeFrequency: "monthly", priority: 0.9 },
     { url: absoluteUrl("/work/eacml-copilot"), lastModified, changeFrequency: "monthly", priority: 0.8 },
     { url: absoluteUrl("/pricing"), lastModified, changeFrequency: "monthly", priority: 0.9 },
     { url: absoluteUrl("/ar/pricing"), lastModified, changeFrequency: "monthly", priority: 0.85 },

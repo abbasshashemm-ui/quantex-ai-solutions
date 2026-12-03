@@ -2,21 +2,21 @@ import type { Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { AppProviders } from "@/components/providers/AppProviders";
-import { OsShell } from "@/components/os/OsShell";
-import { buildCommandIndex } from "@/components/os/command-index";
+import { MainLayout } from "@/components/layout/MainLayout";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { buildGlobalSchemas } from "@/lib/seo/json-ld";
+import { THEME_COLOR, THEME_INIT_SCRIPT } from "@/lib/theme/theme";
 import { fontVariables } from "./fonts";
 import "./globals.css";
-import "./os.css";
 
 export const rootViewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  // Quantex OS has one look: a dark desktop.
-  themeColor: "#05070a",
-  colorScheme: "dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: THEME_COLOR.light },
+    { media: "(prefers-color-scheme: dark)", color: THEME_COLOR.dark },
+  ],
 };
 
 /**
@@ -34,23 +34,21 @@ export function RootShell({
   return (
     <html
       lang={lang}
-      data-theme="dark"
       suppressHydrationWarning
-      className={`${fontVariables} os antialiased`}
+      className={`${fontVariables} h-full antialiased`}
     >
       <head>
         <link rel="alternate" type="application/rss+xml" title="Quantex guides" href="/feed.xml" />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <link rel="llms-txt" href="/llms.txt" />
       </head>
       <body
         suppressHydrationWarning
-        className="os-body"
+        className="min-h-full flex flex-col bg-void text-foreground"
       >
         <JsonLd data={buildGlobalSchemas()} />
         <AppProviders>
-          <OsShell lang={lang} index={buildCommandIndex(lang)}>
-            {children}
-          </OsShell>
+          <MainLayout>{children}</MainLayout>
         </AppProviders>
         <Analytics />
         <SpeedInsights />
