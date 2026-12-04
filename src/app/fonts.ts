@@ -19,13 +19,6 @@ export const text = localFont({
   ],
 });
 
-/** Only the QUANTEX logotype (header, footer): one weight. */
-export const outfit = localFont({
-  variable: "--font-outfit",
-  display: "swap",
-  src: [{ path: "../fonts/outfit-latin-600-normal.woff2", weight: "600", style: "normal" }],
-});
-
 /** Statements: the large editorial headlines, with an italic for emphasis. */
 export const serif = localFont({
   variable: "--font-serif",
@@ -70,4 +63,4 @@ export const arabic = localFont({
   ],
 });
 
-export const fontVariables = `${text.variable} ${outfit.variable} ${serif.variable} ${mono.variable} ${arabic.variable}`;
+export const fontVariables = `${text.variable} ${serif.variable} ${mono.variable} ${arabic.variable}`;

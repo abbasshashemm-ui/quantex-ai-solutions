@@ -211,7 +211,7 @@ export function ArticleFigure({ lang, data }: { lang: Lang; data: FigureData }) 
           <p className="qfig-label">{FIGURE_LABEL[lang]}</p>
           <p className="qfig-display qfig__title">{data.title}</p>
         </div>
-        <BrandLogo variant="mark" className="h-6 w-auto opacity-80" />
+        <BrandLogo className="qfig__brand" />
       </header>
       <div className="qfig__body">{renderBody(data)}</div>
       <figcaption className="qfig__cap">{data.caption}</figcaption>

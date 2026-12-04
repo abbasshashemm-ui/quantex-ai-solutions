@@ -10,7 +10,7 @@ The story, voice and visual rules behind the site. Anything we build (pages, sec
 
 | Question | Decision |
 | --- | --- |
-| Scope | **Keep** the name Quantex, the wordmark and the chrome triangle-spiral mark. |
+| Scope | **Keep** the name Quantex and the chrome triangle-spiral mark. The wordmark is QUANTEX in Instrument Serif capitals, in chrome. |
 | Web design | **The chrome pyramid.** The home page is one scroll story: the chrome mark seen from above, turned to reveal a pyramid, split into six layers (the services), folded back into the mark. Every word is in the server HTML. |
 | Theme | **One look: charcoal, chrome, black.** No light theme, no toggle. |
 | Personality | **Bold challenger.** Arrogant, but realistic: every claim has proof behind it. |
@@ -182,7 +182,7 @@ What every page is made of, so a new page needs no new idea:
 | **Reading** | Instrument Sans 400 / 500 / 600 | Body text and interface |
 | **Eyebrows** | Instrument Sans, small tracked caps, after a short hairline | Kickers and section labels |
 | **Instrument** | IBM Plex Mono 400 / 500, uppercase, tracked | Type stamped into the 3D objects, and the camera readouts beside them |
-| **Wordmark** | Outfit 600, tracked caps, beside a drawn triangle | "Quantex" in the header, and edge to edge in the footer |
+| **Wordmark** | Instrument Serif capitals, QUANTEX, in Y2K chrome | The header, the footer (and edge to edge at its foot), the diagrams and the share images. The triangle is kept for square slots only: the chat button and the favicon. |
 | Arabic | Cairo | All Arabic text, in every register |
 
 ### Motion — Draft

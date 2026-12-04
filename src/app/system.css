@@ -178,6 +178,30 @@
   font-weight: 600;
 }
 
+/* ——— The wordmark: QUANTEX in serif capitals, in chrome (as the footer) ——— */
+:root .brand-wordmark {
+  display: inline-block;
+  font-family: var(--font-serif), serif;
+  font-weight: 400;
+  font-size: 1.85rem;
+  line-height: 0.9;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  padding-block: 0.06em;
+  /* The whole chrome in the word, horizon through the middle, as in the artwork; it holds still. */
+  background-size: 100% 100%;
+  background-position: 50% 50%;
+  animation: none;
+}
+@media (min-width: 1024px) {
+  :root .site-header .brand-wordmark {
+    font-size: 2.1rem;
+  }
+}
+:root .site-footer .brand-wordmark {
+  font-size: 2.4rem;
+}
+
 /* ——— Footer: the word in serif chrome ——— */
 :root .footer-mark {
   font-family: var(--font-serif), serif;
@@ -567,4 +591,10 @@
 }
 :root .work-card__title {
   font: 400 clamp(1.3rem, 1.8vw, 1.55rem)/1.15 var(--font-serif), serif;
+}
+
+/* The wordmark signs each diagram, small. */
+:root .qfig__brand {
+  font-size: 1.1rem;
+  opacity: 0.85;
 }

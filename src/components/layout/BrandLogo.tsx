@@ -17,37 +17,16 @@ const MARK = {
   className: "h-9 w-auto",
 } as const;
 
-const CHROME_ID = "quantex-wordmark-chrome";
-
 export function BrandLogo({
   className,
   priority = false,
   variant = "full",
 }: BrandLogoProps) {
-  // The wordmark is live text beside a drawn triangle, so it needs no image.
-  // The triangle carries the same Y2K chrome as the letters (--chrome-y2k).
-  // A fixed id: the header and footer copies are identical, and useId gave
-  // the server and the browser different ids (a hydration mismatch).
+  // The wordmark is live text: QUANTEX in Instrument Serif capitals, in the
+  // Y2K chrome (see .brand-wordmark). The triangle is kept for square slots
+  // only (the chat button, the favicon), where a word cannot fit.
   if (variant === "full") {
-    return (
-      <span className={`brand-wordmark ${className ?? ""}`}>
-        <svg viewBox="0 0 20 18" aria-hidden className="brand-wordmark__mark">
-          <defs>
-            <linearGradient id={CHROME_ID} x1="0" y1="1" x2="0" y2="17" gradientUnits="userSpaceOnUse">
-              <stop offset="0" stopColor="#fff" />
-              <stop offset="0.3" stopColor="#e4e4e1" />
-              <stop offset="0.47" stopColor="#9c9c98" />
-              <stop offset="0.52" stopColor="#3c3c3a" />
-              <stop offset="0.62" stopColor="#7a7a77" />
-              <stop offset="0.84" stopColor="#dcdcd8" />
-              <stop offset="1" stopColor="#fff" />
-            </linearGradient>
-          </defs>
-          <path d="M10 1 19 17H1Z" fill="none" stroke={`url(#${CHROME_ID})`} strokeWidth="2" strokeLinejoin="round" />
-        </svg>
-        Quantex
-      </span>
-    );
+    return <span className={`brand-wordmark ${className ?? ""}`}>Quantex</span>;
   }
 
   const shared = {
