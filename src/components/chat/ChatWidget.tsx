@@ -3,7 +3,6 @@
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { BrandLogo } from "@/components/layout/BrandLogo";
 import { useChrome } from "@/lib/i18n/use-chrome";
 import {
   CONVERSION_EVENTS,
@@ -114,10 +113,10 @@ export function ChatWidget() {
         aria-controls="quantex-chat-panel"
         aria-label={open ? "Close chat" : "Open chat assistant"}
       >
-        <BrandLogo
-          variant="mark"
-          className="chat-widget__mark h-7 w-auto"
-        />
+        {/* The wordmark's Q, in the same serif chrome. */}
+        <span className="chat-widget__q" aria-hidden>
+          Q
+        </span>
         <span className="chat-widget__label" lang={lang}>{open ? word.close : word.ask}</span>
         <span className="chat-widget__arrow" aria-hidden>{open ? "×" : rtl ? "↖" : "↗"}</span>
       </button>

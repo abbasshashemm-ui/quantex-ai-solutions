@@ -224,8 +224,16 @@
   backdrop-filter: none;
   color: var(--foreground);
 }
-:root .chat-widget__mark {
-  height: 1.1rem;
+:root .chat-widget__q {
+  display: inline-block;
+  padding-bottom: 0.08em; /* room for the tail */
+  margin-inline-end: 0.2rem;
+  font: 400 2rem/0.85 var(--font-serif), serif;
+  background-image: var(--chrome-y2k);
+  background-size: 100% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 :root .chat-widget__label {
   font: italic 400 1.35rem/1 var(--font-serif), serif;

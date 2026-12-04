@@ -1752,12 +1752,6 @@ li:first-child > .faq-card--plain {
   transform: scale(0.97);
 }
 
-.chat-widget__mark {
-  flex-shrink: 0;
-  width: 1.75rem;
-  height: 1.75rem;
-}
-
 .chat-widget__label {
   line-height: 1;
 }
