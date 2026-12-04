@@ -29,7 +29,6 @@ export type ChromeStrings = {
     contact: string;
     navigate: string;
     chatOnWhatsapp: string;
-    startOnWhatsapp: string;
     privacy: string;
     terms: string;
     strap: string;
@@ -67,7 +66,6 @@ export const CHROME: Record<Lang, ChromeStrings> = {
       contact: "Contact",
       navigate: "Navigate",
       chatOnWhatsapp: "Chat on WhatsApp",
-      startOnWhatsapp: "Start a project on WhatsApp",
       privacy: "Privacy Policy",
       terms: "Terms of Use",
       strap: "Websites. Assistants. Software.",
@@ -108,7 +106,6 @@ export const CHROME: Record<Lang, ChromeStrings> = {
       contact: "تواصل",
       navigate: "تصفّح",
       chatOnWhatsapp: "راسلنا على واتساب",
-      startOnWhatsapp: "ابدأ مشروعك على واتساب",
       privacy: "سياسة الخصوصية",
       terms: "شروط الاستخدام",
       strap: "مواقع. مساعدون. برمجيات.",
@@ -149,7 +146,6 @@ export const CHROME: Record<Lang, ChromeStrings> = {
       contact: "Contact",
       navigate: "Navigation",
       chatOnWhatsapp: "Écrire sur WhatsApp",
-      startOnWhatsapp: "Lancer un projet sur WhatsApp",
       privacy: "Politique de confidentialité",
       terms: "Conditions d'utilisation",
       strap: "Sites web. Assistants. Logiciels.",

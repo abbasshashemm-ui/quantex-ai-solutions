@@ -2419,25 +2419,6 @@ span.chat-panel__input {
 }
 
 /* ——— Wordmark ——— */
-.brand-wordmark {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  font-family: var(--font-outfit), system-ui, sans-serif;
-  font-size: 0.875rem;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.22em;
-  line-height: 1;
-  color: var(--foreground);
-  white-space: nowrap;
-}
-
-.brand-wordmark__mark {
-  width: 1.1rem;
-  height: 1.1rem;
-  flex: none;
-}
 
 /* Arabic buttons: the Arabic font, upright, without Latin caps styling. */
 .rtl-page .btn-primary,
@@ -3029,40 +3010,6 @@ h3 em,
 }
 
 /*
- * The wordmark is large and heavy enough for the chrome's horizon to cross
- * the letters; at 14px it only read as grey.
- */
-.brand-wordmark {
-  direction: ltr; /* the mark reads triangle first in every language */
-  gap: 0.5em;
-  font-size: 1.2rem;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  color: #dcdcd8;
-}
-
-.brand-wordmark__mark {
-  width: 1.05em;
-  height: 0.95em;
-}
-
-@media (min-width: 1024px) {
-  .site-header .brand-wordmark {
-    font-size: 1.35rem;
-  }
-}
-
-@media (min-width: 1280px) {
-  .site-header .brand-wordmark {
-    font-size: 1.6rem;
-  }
-}
-
-.site-footer .brand-wordmark {
-  font-size: 1.9rem;
-}
-
-/*
  * Calls to action: no pill, no box. Chrome serif italic on a hairline, with an
  * arrow. The hairline is the button's edge; the whole line stays a 48px target.
  */
@@ -3407,7 +3354,7 @@ h3 em,
   padding: 0 clamp(0.75rem, 2vw, 1.5rem) clamp(0.5rem, 1.5vw, 1.25rem);
   direction: ltr;
   overflow: hidden;
-  font-family: var(--font-outfit), system-ui, sans-serif;
+  font-family: var(--font-serif), serif;
   font-size: 18.6vw;
   font-weight: 600;
   line-height: 0.78;
