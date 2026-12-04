@@ -198,9 +198,6 @@
     font-size: 2.1rem;
   }
 }
-:root .site-footer .brand-wordmark {
-  font-size: 2.4rem;
-}
 
 /* ——— Footer: the word in serif chrome ——— */
 :root .footer-mark {
@@ -597,4 +594,140 @@
 :root .qfig__brand {
   font-size: 1.1rem;
   opacity: 0.85;
+}
+
+/* ——— Footer: a statement, how to reach us, where to go; then the name ——— */
+.footer-grid {
+  display: grid;
+  gap: 2.75rem 2rem;
+}
+@media (min-width: 768px) {
+  .footer-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .footer-lead {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 1100px) {
+  .footer-grid {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .footer-lead {
+    grid-column: auto;
+  }
+}
+.footer-statement {
+  max-width: 22ch;
+  margin: 0 0 1.25rem;
+  font: 400 clamp(1.6rem, 2.6vw, 2.25rem) / 1.08 var(--font-serif), serif;
+  color: var(--foreground);
+}
+.rtl-page .footer-statement {
+  font: 600 clamp(1.3rem, 2vw, 1.7rem) / 1.5 var(--font-arabic), sans-serif;
+}
+.site-footer h2.page-eyebrow-plain {
+  margin: 0 0 1rem;
+}
+/* The address people write to, large: the one thing most visitors want here. */
+.footer-email {
+  display: inline-block;
+  padding-bottom: 0.2rem;
+  border-bottom: 1px solid rgb(255 255 255 / 0.3);
+  font: italic 400 clamp(1.3rem, 1.9vw, 1.6rem) / 1.2 var(--font-serif), serif;
+  background-image: var(--chrome-y2k);
+  background-size: 100% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  transition: border-color 0.2s;
+}
+.footer-email:hover {
+  border-color: rgb(255 255 255 / 0.8);
+}
+.footer-links,
+.footer-social,
+.footer-nav {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.footer-links {
+  margin-top: 1rem;
+}
+.footer-links a,
+.footer-nav a,
+.footer-social a {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  color: rgb(235 235 235 / 0.78);
+  transition: color 0.2s;
+}
+.footer-links a:hover,
+.footer-nav a:hover,
+.footer-social a:hover,
+.footer-base a:hover {
+  color: #fff;
+}
+.footer-links a {
+  font-size: 0.95rem;
+}
+/* Words, not icons, separated by a middot. */
+.footer-social {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 0.75rem;
+}
+.footer-social li:not(:last-child)::after {
+  content: "·";
+  margin-inline: 0.6rem;
+  color: var(--muted);
+}
+.footer-social a {
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+/* Two short columns instead of one long one. */
+.footer-nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 1.5rem;
+}
+.footer-nav a {
+  font: 400 1.15rem / 1.2 var(--font-serif), serif;
+}
+.rtl-page .footer-nav a {
+  font: 600 0.95rem / 1.4 var(--font-arabic), sans-serif;
+}
+.footer-base {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 3rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.75rem;
+  color: rgb(235 235 235 / 0.6);
+}
+.footer-base p {
+  margin: 0;
+}
+.footer-base ul {
+  display: flex;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.footer-base a {
+  transition: color 0.2s;
+}
+@media (min-width: 640px) {
+  .footer-base {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
 }

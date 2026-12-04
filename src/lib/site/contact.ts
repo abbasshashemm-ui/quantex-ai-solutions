@@ -64,29 +64,6 @@ export const CONTACT_CHANNELS = [
   },
 ] as const;
 
-export const CONTACT_LINKS = [
-  {
-    label: CONTACT.email,
-    href: `mailto:${CONTACT.email}`,
-    external: false,
-  },
-  {
-    label: "Chat on WhatsApp",
-    href: CONTACT.whatsapp,
-    external: true,
-  },
-  {
-    label: CONTACT.phoneDisplay,
-    href: `tel:${CONTACT.phoneTel}`,
-    external: false,
-  },
-  {
-    label: "Start a project on WhatsApp",
-    href: CONTACT.whatsapp,
-    external: true,
-  },
-] as const;
-
 export const SITE_NAV = [
   { label: "Home", href: "/" },
   { label: "Solutions", href: "/#solutions" },
