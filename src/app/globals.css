@@ -1338,7 +1338,8 @@ li:first-child > .faq-card--plain {
 
 .stat-wall__value {
   font-family: var(--font-serif), var(--font-text), sans-serif;
-  font-size: clamp(3.25rem, 13vw, 11rem);
+  /* Sized so the widest figure ("100%") fits a third of a 320px screen. */
+  font-size: clamp(2.25rem, 12vw, 11rem);
   font-weight: 800;
   font-style: italic;
   line-height: 0.82;
