@@ -29,6 +29,7 @@ import {
 } from "three";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { MotionBlurPass } from "@/components/story/motion-blur";
 import { createGlow } from "@/components/story/glow";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -390,6 +391,8 @@ export function createTowerScene(canvas: HTMLCanvasElement, specs: TabletSpec[],
 
   const composer = new EffectComposer(renderer, new WebGLRenderTarget(1, 1, { samples: 4, type: HalfFloatType }));
   composer.addPass(new RenderPass(scene, camera));
+  // Motion blur where the device can afford it (the same devices that get the glow).
+  if (options.depthOfField) composer.addPass(new MotionBlurPass());
   // A soft glow on the brightest highlights (low-power devices skip it).
   if (options.depthOfField) composer.addPass(createGlow(0.3, 0.55, 1.3));
   composer.addPass(new OutputPass());

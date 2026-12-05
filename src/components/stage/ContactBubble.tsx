@@ -66,7 +66,7 @@ export function ContactBubble({ rtl = false }: { rtl?: boolean }) {
 
   return (
     <div ref={box} className="contact-bubble" aria-hidden>
-      <StageView className="contact-bubble__stage" load={load} onView={onView} />
+      <StageView className="contact-bubble__stage" load={load} onView={onView} land="bubble" />
     </div>
   );
 }

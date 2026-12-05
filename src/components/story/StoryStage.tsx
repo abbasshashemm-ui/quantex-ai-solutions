@@ -218,6 +218,9 @@ export function StoryStage({ rtl, sculptureLabel, children }: Props) {
             height={1000}
             sizes="(max-width: 700px) 72vw, 44vw"
             className="story__poster"
+            // The page's largest paint until the 3D is up: load it first, not lazily.
+            loading="eager"
+            fetchPriority="high"
           />
           {mode === "webgl" && (
             <SceneBoundary onError={onFail}>

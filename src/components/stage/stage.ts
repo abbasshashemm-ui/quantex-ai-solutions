@@ -1,5 +1,7 @@
 import {
   ACESFilmicToneMapping,
+  HalfFloatType,
+  WebGLRenderTarget,
   MathUtils,
   Mesh,
   MeshStandardMaterial,
@@ -10,7 +12,11 @@ import {
 } from "three";
 import { createStudioEnvironment } from "@/components/hero/chrome-environment";
 import { buildObject, type ObjectKind } from "./objects";
-import { setIncoming } from "./travel";
+import { prefersCalm, setIncoming } from "./travel";
+import { canAffordDepthOfField } from "@/components/story/gpu";
+import { MotionBlender } from "@/components/story/motion-blur";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { cue } from "@/components/sound/sound";
 
 /**
  * One WebGL renderer for the whole site. A single fixed canvas over the page
@@ -49,12 +55,16 @@ export type StageTools = {
 };
 
 export type Stage = {
-  add: (el: HTMLElement, factory: ViewFactory, calm: boolean) => { view: View; remove: () => void };
+  add: (
+    el: HTMLElement,
+    factory: ViewFactory,
+    calm: boolean,
+  ) => { view: View; remove: () => void; setHidden: (hidden: boolean) => void };
   fly: (kind: ObjectKind, from: DOMRect) => void;
   onFail: (fn: () => void) => () => void;
 };
 
-type Entry = { el: HTMLElement; view: View; calm: boolean; visible: boolean };
+type Entry = { el: HTMLElement; view: View; calm: boolean; visible: boolean; hidden: boolean };
 
 type Flight = {
   kind: ObjectKind;
@@ -63,6 +73,8 @@ type Flight = {
   start: number;
   /** When the object leaves for the target. */
   leave: number;
+  /** The page it left from. */
+  path: string;
   target: HTMLElement | null;
 };
 
@@ -128,11 +140,34 @@ function createStage(): Stage {
   let width = 1;
   let height = 1;
   let quality = Math.min(window.devicePixelRatio || 1, 1.75);
+  // Motion blur, where the device can afford it: the views are drawn into a
+  // texture, blended with the last frame, then tone mapped onto the canvas.
+  const blur = canAffordDepthOfField() && !prefersCalm();
+  const target = blur ? new WebGLRenderTarget(1, 1, { samples: 4, type: HalfFloatType }) : null;
+  const blender = blur ? new MotionBlender() : null;
+  const output = blur ? new OutputPass() : null;
+  if (output) output.renderToScreen = true;
+
   const resize = () => {
     width = Math.max(1, canvas.clientWidth);
     height = Math.max(1, canvas.clientHeight);
     renderer.setPixelRatio(quality);
     renderer.setSize(width, height, false);
+    target?.setSize(Math.round(width * quality), Math.round(height * quality));
+    blender?.setSize(Math.round(width * quality), Math.round(height * quality));
+  };
+  /** Draw into this box of the canvas (CSS pixels, from the bottom left), clipped to `clip`. */
+  const box = (x: number, y: number, w: number, h: number, clip?: [number, number, number, number]) => {
+    if (target) {
+      target.viewport.set(x * quality, y * quality, w * quality, h * quality);
+      if (clip) target.scissor.set(clip[0] * quality, clip[1] * quality, clip[2] * quality, clip[3] * quality);
+      target.scissorTest = !!clip;
+      renderer.setRenderTarget(target);
+    } else {
+      renderer.setViewport(x, y, w, h);
+      if (clip) renderer.setScissor(...clip);
+      renderer.setScissorTest(!!clip);
+    }
   };
   let sized = false;
   const sizer = new ResizeObserver(() => {
@@ -172,16 +207,21 @@ function createStage(): Stage {
       sized = true;
     }
 
-    renderer.setScissorTest(false);
+    if (target) {
+      target.scissorTest = false;
+      renderer.setRenderTarget(target);
+    } else {
+      renderer.setRenderTarget(null);
+      renderer.setScissorTest(false);
+    }
     renderer.clear();
     // A dialog over the page: draw nothing under it.
     const modal = document.querySelector('[aria-modal="true"]');
 
     let live = false;
     if (!modal) {
-      renderer.setScissorTest(true);
       for (const entry of entries) {
-        if (!entry.visible) continue;
+        if (!entry.visible || entry.hidden) continue;
         live = true;
         const rect = entry.el.getBoundingClientRect();
         if (rect.bottom < 0 || rect.top > height || rect.width < 2 || rect.height < 2) continue;
@@ -201,10 +241,9 @@ function createStage(): Stage {
         view.camera.aspect = rect.width / rect.height;
         view.camera.updateProjectionMatrix();
         const y = height - rect.bottom;
-        renderer.setViewport(rect.left, y, rect.width, rect.height);
         const sx = Math.max(0, rect.left);
         const sy = Math.max(0, y);
-        renderer.setScissor(sx, sy, Math.min(width, rect.right) - sx, Math.min(height, height - rect.top) - sy);
+        box(rect.left, y, rect.width, rect.height, [sx, sy, Math.min(width, rect.right) - sx, Math.min(height, height - rect.top) - sy]);
         renderer.render(view.scene, view.camera);
       }
     }
@@ -212,15 +251,27 @@ function createStage(): Stage {
     if (flights.length) {
       live = true;
       flyFrame(now);
-      renderer.setScissorTest(false);
-      renderer.setViewport(0, 0, width, height);
+      box(0, 0, width, height);
       flightCamera.aspect = width / height;
       flightCamera.updateProjectionMatrix();
       renderer.render(flightScene, flightCamera);
     }
 
+    if (target && blender && output) {
+      // Blend with the last frame, then tone map onto the (cleared) canvas.
+      const blurred = blender.blend(renderer, target.texture, dt);
+      renderer.setRenderTarget(null);
+      renderer.setScissorTest(false);
+      renderer.setViewport(0, 0, width, height);
+      renderer.clear();
+      output.render(renderer, null as never, blurred, dt, false);
+    }
+
     if (live) wake();
-    else last = -1;
+    else {
+      last = -1;
+      blender?.reset();
+    }
   };
 
   function wake() {
@@ -234,7 +285,9 @@ function createStage(): Stage {
     const k = worldPerPixel();
     for (let i = flights.length - 1; i >= 0; i -= 1) {
       const f = flights[i];
-      if (!f.target) {
+      if (f.target && !f.target.isConnected) f.target = null;
+      // Look for the landing place only once the next page is in (the one being left may have its own).
+      if (!f.target && window.location.pathname !== f.path) {
         f.target = document.querySelector<HTMLElement>(`[data-land="${f.kind}"]`);
         if (f.target) f.leave = Math.max(now, f.start + LIFT);
       }
@@ -254,6 +307,7 @@ function createStage(): Stage {
         spin = e * Math.PI * 2;
         scale = 1;
         if (t >= 1) {
+          cue("land");
           f.target.dispatchEvent(new CustomEvent("stage:land", { bubbles: true, detail: f.kind }));
           land(i);
           continue;
@@ -291,7 +345,7 @@ function createStage(): Stage {
     add: (el, factory, calm) => {
       const view = factory(tools);
       view.scene.environment = environment.texture;
-      const entry: Entry = { el, view, calm, visible: false };
+      const entry: Entry = { el, view, calm, visible: false, hidden: false };
       entries.add(entry);
       watcher.observe(el);
       wake();
@@ -301,6 +355,10 @@ function createStage(): Stage {
           entries.delete(entry);
           watcher.unobserve(el);
           view.dispose();
+          wake();
+        },
+        setHidden: (hidden: boolean) => {
+          entry.hidden = hidden;
           wake();
         },
       };
@@ -318,10 +376,12 @@ function createStage(): Stage {
         mesh,
         from: { x: from.left + from.width / 2, y: from.top + from.height / 2, size },
         start: performance.now(),
+        path: window.location.pathname,
         leave: Infinity,
         target: null,
       });
       setIncoming(kind);
+      cue("lift");
       wake();
     },
     onFail: (fn) => {

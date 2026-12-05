@@ -65,7 +65,7 @@
 }
 .helix__stage {
   position: relative;
-  height: min(78svh, 46rem);
+  height: min(88svh, 52rem);
   margin-inline: -1.25rem;
   overflow: hidden;
   background: #161616;
@@ -234,37 +234,111 @@
     margin-inline: -2rem;
   }
 }
-/* Wide screens: the three side by side, the spine in the middle, full height. */
+/* Wide screens: the spine fills the opening, edge to edge and full height; the
+   copy and the index sit over it at the sides, on a charcoal fade. */
 @media (min-width: 1024px) {
   .helix {
     grid-template-columns: minmax(0, 1fr) minmax(24rem, 38vw) minmax(13rem, 17rem);
+    grid-template-rows: 100svh;
     align-items: center;
     gap: 0;
-    min-height: 100svh;
-    padding: 5rem clamp(2rem, 4vw, 4rem) 0;
+    padding: 0 clamp(2rem, 4vw, 4rem);
   }
   .helix__copy {
     position: relative;
     z-index: 2;
+    grid-column: 1;
+    grid-row: 1;
+    padding-block-start: 5rem;
     padding-inline-end: 1rem;
   }
   .helix__copy h1 {
     font-size: clamp(2.6rem, 3.6vw, 3.8rem) !important;
   }
   .helix__stage {
-    height: calc(100svh - 5rem);
-    margin-inline: 0;
-    overflow: visible;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    align-self: stretch;
+    height: auto;
+    margin-inline: calc(-1 * clamp(2rem, 4vw, 4rem));
     background: none;
   }
+  /* Keeps the copy and the index readable when an object passes behind them. */
+  .helix__stage::before,
+  .helix__stage::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    z-index: 1;
+    width: 46%;
+    pointer-events: none;
+  }
+  .helix__stage::before {
+    inset-inline-start: 0;
+    background: linear-gradient(to right, rgb(22 22 22 / 0.94) 62%, rgb(22 22 22 / 0));
+  }
+  .helix__stage::after {
+    inset-inline-end: 0;
+    width: 34%;
+    background: linear-gradient(to left, rgb(22 22 22 / 0.94) 58%, rgb(22 22 22 / 0));
+  }
+  .rtl-page .helix__stage::before {
+    background: linear-gradient(to left, rgb(22 22 22 / 0.94) 62%, rgb(22 22 22 / 0));
+  }
+  .rtl-page .helix__stage::after {
+    background: linear-gradient(to right, rgb(22 22 22 / 0.94) 58%, rgb(22 22 22 / 0));
+  }
   .helix__canvas {
-    /* Fades out before the copy and the index on either side. */
-    -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 78%, transparent);
-    mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 78%, transparent);
+    /* Only the top and bottom fade, into the page. */
+    -webkit-mask-image: linear-gradient(transparent, #000 9%, #000 88%, transparent);
+    mask-image: linear-gradient(transparent, #000 9%, #000 88%, transparent);
+  }
+  .helix__lock {
+    z-index: 2;
   }
   .helix__index {
     position: relative;
     z-index: 2;
+    grid-column: 3;
+    grid-row: 1;
+    padding-block-start: 5rem;
+  }
+}
+
+/* Wide screens, motion allowed: the spine stays on screen while the page is read.
+   Scrolling out of the opening moves it aside (--dock runs 0 to 1); the page
+   then takes the other side. */
+@media (min-width: 1024px) {
+  .helix[data-follow] .helix__stage {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    height: auto;
+    margin: 0;
+  }
+  .helix[data-follow] .helix__stage::before {
+    width: calc(46% + var(--dock, 0) * 12%);
+  }
+  .helix[data-follow] .helix__stage::after {
+    opacity: calc(1 - var(--dock, 0));
+  }
+  .helix[data-follow].is-ready .helix__leader {
+    opacity: calc(1 - var(--dock, 0) * 2);
+  }
+  .ai-page:has(.helix[data-follow]) .ai-page__content {
+    position: relative;
+    z-index: 1;
+    max-width: none;
+    width: min(54%, 50rem);
+    margin-inline: clamp(2rem, 4vw, 4rem) 0;
+    padding-inline: 0;
+  }
+  /* The capabilities' pyramid takes the column's width, above its list. */
+  .ai-page:has(.helix[data-follow]) .cap-stack {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ai-page:has(.helix[data-follow]) .cap-stack .cap-stack__stage {
+    max-width: 34rem;
   }
 }
 

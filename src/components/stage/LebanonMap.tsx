@@ -48,7 +48,7 @@ export function LebanonMap({ cities, label, rtl = false }: { cities: string[]; l
 
   return (
     <figure ref={figure} className="lebanon-map" aria-label={label}>
-      <StageView className="lebanon-map__stage" load={load} onView={onView} />
+      <StageView className="lebanon-map__stage" load={load} onView={onView} land="cedar" />
       {live && seen
         ? createPortal(
             <div className="lebanon-map__pins" dir={rtl ? "rtl" : "ltr"} aria-hidden>

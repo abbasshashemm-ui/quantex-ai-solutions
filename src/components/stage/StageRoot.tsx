@@ -1,15 +1,14 @@
 "use client";
 
 import { useEffect } from "react";
-import { SERVICE_OBJECT } from "./objects-map";
+import { routeObject } from "./objects-map";
 import { prefersCalm, setIncoming, stageAllowed } from "./travel";
 
-const SERVICE_PATH = /^\/(?:ar\/|fr\/)?services\/([a-z-]+)\/?$/;
-
 /**
- * Lets an object travel with the visitor: following a link to a service page
- * lifts that service's chrome object off the link and flies it to the page's
- * hero. Three.js loads only when that happens.
+ * Lets an object travel with the visitor: following a link to a page that has
+ * a chrome object (a service, a guide, contact, pricing, the site check, the
+ * AI pages, the case study) lifts that object off the link and flies it to
+ * where it stands on the next page. Three.js loads only when that happens.
  */
 export function StageRoot() {
   useEffect(() => {
@@ -19,8 +18,7 @@ export function StageRoot() {
       if (!(link instanceof HTMLAnchorElement) || link.target === "_blank") return;
       const url = new URL(link.href, window.location.href);
       if (url.origin !== window.location.origin || url.pathname === window.location.pathname) return;
-      const slug = SERVICE_PATH.exec(url.pathname)?.[1];
-      const kind = slug ? SERVICE_OBJECT[slug] : undefined;
+      const kind = routeObject(url.pathname);
       if (!kind || prefersCalm() || !stageAllowed()) return;
       // From the element the link stands for, when it says so, else the link itself.
       const from = (link.closest("[data-travel-from]") ?? link).getBoundingClientRect();

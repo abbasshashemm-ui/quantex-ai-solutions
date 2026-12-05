@@ -26,3 +26,34 @@ export const SERVICE_OBJECT: Record<string, ObjectKind> = {
   seo: "lens",
   "custom-system-architectures": "layers",
 };
+
+/** Each guide's object, by what it is about. */
+export const GUIDE_OBJECT: Record<string, ObjectKind> = {
+  "ai-for-clinics-lebanon": "chat",
+  "ai-for-real-estate-lebanon": "stairs",
+  "ai-for-restaurants-lebanon": "bubble",
+  "ai-in-lebanon": "cedar",
+  "get-recommended-by-chatgpt-and-ai-search": "question",
+  "search-visibility-checklist": "lens",
+  "seo-aeo-geo-explained": "globe",
+};
+
+/** The other pages that wait for an object, by path (after any language prefix). */
+const PAGE_OBJECT: Record<string, ObjectKind> = {
+  "/contact": "bubble",
+  "/pricing": "stairs",
+  "/site-check": "screen",
+  "/ai-solutions": "mark",
+  "/ai-solutions-lebanon": "cedar",
+  "/work/eacml-copilot": "layers",
+};
+
+/** The object that travels with a link to `pathname`, if that page has somewhere for it to land. */
+export function routeObject(pathname: string): ObjectKind | undefined {
+  const path = pathname.replace(/^\/(?:ar|fr)(?=\/|$)/, "").replace(/\/$/, "") || "/";
+  const service = /^\/services\/([a-z-]+)$/.exec(path)?.[1];
+  if (service) return SERVICE_OBJECT[service];
+  const guide = /^\/insights\/([a-z0-9-]+)$/.exec(path)?.[1];
+  if (guide) return GUIDE_OBJECT[guide] ?? "mark";
+  return PAGE_OBJECT[path];
+}

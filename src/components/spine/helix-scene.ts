@@ -2,6 +2,7 @@ import {
   ACESFilmicToneMapping,
   Box3,
   BufferGeometry,
+  CanvasTexture,
   CapsuleGeometry,
   CatmullRomCurve3,
   Color,
@@ -13,13 +14,17 @@ import {
   LinearSRGBColorSpace,
   MathUtils,
   Mesh,
+  MeshBasicMaterial,
+  MeshPhysicalMaterial,
   MeshStandardMaterial,
   Object3D,
   PerspectiveCamera,
+  PlaneGeometry,
   Raycaster,
   Scene,
   ShaderMaterial,
   Shape,
+  SRGBColorSpace,
   TorusGeometry,
   TubeGeometry,
   Vector2,
@@ -31,6 +36,7 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { createStudioEnvironment } from "@/components/hero/chrome-environment";
+import { MotionBlurPass } from "@/components/story/motion-blur";
 import { createGlow } from "@/components/story/glow";
 import { untoned } from "@/components/story/pyramid-scene";
 import { bevel, buildObject, merge, type ObjectKind } from "@/components/stage/objects";
@@ -41,13 +47,36 @@ import { bevel, buildObject, merge, type ObjectKind } from "@/components/stage/o
  * vertebra on a thin rod, a chrome object that says what the section is
  * (the mark, a speech bubble, the pyramid, a gauge, a cedar, a globe, stairs,
  * a question mark, an arrow), and that vertebra's spinous process points at
- * it. The spine turns to bring the section in focus to the front.
+ * it. Each object stands before a smoked-glass panel in a chrome frame, with
+ * the section's number and name on the glass; the vertebrae are smoked glass
+ * too, the nerve glowing through them. The spine turns to bring the section
+ * in focus to the front.
  */
 export type HelixScene = {
-  /** Draw a frame. Returns the focused object's box on the canvas, in CSS pixels. */
-  render: (time: number, pointer: { x: number; y: number }) => { x: number; y: number; w: number; h: number };
-  /** Bring section `i` to the front. */
-  setFocus: (i: number) => void;
+  /**
+   * Draw a frame. Returns the object in focus (the one held, pointed at, or
+   * passing the front) and its box on the canvas, in CSS pixels.
+   */
+  render: (
+    time: number,
+    pointer: { x: number; y: number },
+  ) => { focus: number; x: number; y: number; w: number; h: number };
+  /** Turn section `i` to the front and stop there (-1: keep turning). */
+  setHeld: (i: number) => void;
+  /** The object under the pointer, lit while the spine crawls past (-1: none). */
+  setHover: (i: number) => void;
+  /** How fast the spine turns: 1 on its own, slower while the visitor points at it. */
+  setPace: (pace: number) => void;
+  /**
+   * Follow the page: where the reader is, in sections (2.5 is halfway through
+   * the third), so the spine turns and the camera rides with the scroll. Null:
+   * turn on its own again.
+   */
+  setTrack: (reading: number | null) => void;
+  /** 0: the spine in the middle of the canvas; 1: moved aside (away from the copy) while the page is read. */
+  setDock: (dock: number) => void;
+  /** Leave section `i`'s object off its panel (-1: none), while the same object flies in to it. */
+  setAway: (i: number) => void;
   /** The section whose object (or vertebra) is under the point (CSS pixels), or -1. */
   hit: (x: number, y: number) => number;
   resize: () => void;
@@ -106,6 +135,93 @@ function vertebraGeometry(): BufferGeometry {
   return merged;
 }
 
+/** A rounded rectangle, centred. */
+function roundedRect(w: number, h: number, r: number): Shape {
+  const shape = new Shape();
+  const x = -w / 2;
+  const y = -h / 2;
+  shape.moveTo(x + r, y);
+  shape.lineTo(x + w - r, y);
+  shape.quadraticCurveTo(x + w, y, x + w, y + r);
+  shape.lineTo(x + w, y + h - r);
+  shape.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  shape.lineTo(x + r, y + h);
+  shape.quadraticCurveTo(x, y + h, x, y + h - r);
+  shape.lineTo(x, y + r);
+  shape.quadraticCurveTo(x, y, x + r, y);
+  return shape;
+}
+
+/** The panels behind the objects: size, and where the panel sits on the object's holder. */
+const PANEL = { w: 0.92, h: 1.18, r: 0.09, y: -0.1, z: -0.42 };
+
+function panelGeometries(): { glass: BufferGeometry; rim: BufferGeometry; face: BufferGeometry } {
+  const glass = new ExtrudeGeometry(roundedRect(PANEL.w - 0.03, PANEL.h - 0.03, PANEL.r - 0.015), {
+    depth: 0.036,
+    bevelEnabled: true,
+    bevelThickness: 0.008,
+    bevelSize: 0.008,
+    bevelSegments: 2,
+    curveSegments: 10,
+  });
+  glass.translate(0, 0, -0.018);
+  const frame = roundedRect(PANEL.w, PANEL.h, PANEL.r);
+  frame.holes.push(roundedRect(PANEL.w - 0.036, PANEL.h - 0.036, PANEL.r - 0.018));
+  const rim = new ExtrudeGeometry(frame, {
+    depth: 0.05,
+    bevelEnabled: true,
+    bevelThickness: 0.006,
+    bevelSize: 0.005,
+    bevelSegments: 2,
+    curveSegments: 10,
+  });
+  rim.translate(0, 0, -0.025);
+  const face = new PlaneGeometry(PANEL.w - 0.04, PANEL.h - 0.04);
+  face.translate(0, 0, 0.03);
+  return { glass, rim, face };
+}
+
+/** The number and name on a panel's glass, drawn in the page's own type. */
+function panelLabel(n: number, label: string, rtl: boolean, from: Element): CanvasTexture {
+  const W = 512;
+  const H = Math.round((W * (PANEL.h - 0.04)) / (PANEL.w - 0.04));
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  texture.anisotropy = 4;
+  const style = getComputedStyle(from);
+  const serif = style.getPropertyValue("--font-serif").trim() || "serif";
+  const arabic = style.getPropertyValue("--font-arabic").trim() || "sans-serif";
+  const mono = style.getPropertyValue("--font-mono").trim() || "monospace";
+  const draw = () => {
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.clearRect(0, 0, W, H);
+    const pad = 34;
+    ctx.direction = rtl ? "rtl" : "ltr";
+    ctx.textAlign = rtl ? "right" : "left";
+    const edge = rtl ? W - pad : pad;
+    ctx.fillStyle = "rgba(235,235,235,0.7)";
+    ctx.font = `500 22px ${mono}`;
+    ctx.textBaseline = "top";
+    ctx.fillText(String(n + 1).padStart(2, "0"), edge, pad);
+    // A hairline under the number, as on the page.
+    ctx.fillStyle = "rgba(235,235,235,0.28)";
+    ctx.fillRect(rtl ? W - pad - 60 : pad, pad + 34, 60, 1.5);
+    ctx.fillStyle = "#f2f2f2";
+    ctx.font = rtl ? `700 40px ${arabic}` : `italic 400 50px ${serif}`;
+    ctx.textBaseline = "alphabetic";
+    ctx.fillText(label, edge, H - pad - 4, W - pad * 2);
+    texture.needsUpdate = true;
+  };
+  draw();
+  // Draw again once the page's fonts are in.
+  document.fonts?.ready.then(draw).catch(() => {});
+  return texture;
+}
+
 function discGeometry(): BufferGeometry {
   const profile = [
     [0, -0.04],
@@ -152,7 +268,7 @@ const NERVE_FRAGMENT = /* glsl */ `
 export function createHelixScene(
   canvas: HTMLCanvasElement,
   sections: number,
-  options: { calm: boolean; bloom: boolean; rtl: boolean },
+  options: { calm: boolean; bloom: boolean; rtl: boolean; labels?: string[] },
 ): HelixScene {
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   renderer.toneMapping = ACESFilmicToneMapping;
@@ -176,6 +292,35 @@ export function createHelixScene(
   const vertebra = vertebraGeometry();
   const disc = discGeometry();
   const plain = new MeshStandardMaterial({ color: "#ffffff", metalness: 1, roughness: 0.38, envMapIntensity: 0.18 });
+  // Smoked glass: real transmission where the device can afford it (the background and
+  // the nerve seen darkened through it); elsewhere a dark see-through stand-in.
+  const glass = options.bloom
+    ? new MeshPhysicalMaterial({
+        color: "#c8c8c8",
+        metalness: 0,
+        roughness: 0.2,
+        transmission: 1,
+        thickness: 0.3,
+        ior: 1.5,
+        attenuationColor: new Color("#2e2e2e"),
+        attenuationDistance: 0.32,
+        clearcoat: 0.7,
+        clearcoatRoughness: 0.06,
+        envMapIntensity: 0.9,
+      })
+    : new MeshPhysicalMaterial({
+        color: "#262626",
+        metalness: 0.1,
+        roughness: 0.14,
+        transparent: true,
+        opacity: 0.55,
+        depthWrite: false,
+        clearcoat: 0.7,
+        envMapIntensity: 0.9,
+      });
+  const frameChrome = new MeshStandardMaterial({ color: "#ffffff", metalness: 1, roughness: 0.1, envMapIntensity: 0.85 });
+  // The transmission pass at half size: the glass is frosted anyway.
+  renderer.transmissionResolutionScale = 0.5;
   const cushion = new MeshStandardMaterial({ color: "#1d1d1d", metalness: 0.3, roughness: 0.55 });
   const bones: { mesh: Mesh; section: number }[] = [];
   const archPoints: Vector3[] = [];
@@ -185,7 +330,7 @@ export function createHelixScene(
     const s = k / PER; // in sections, fractional between them
     const y = top - s * GAP;
     const twist = s * TURN + Math.PI;
-    const mesh = new Mesh(vertebra, plain);
+    const mesh = new Mesh(vertebra, glass);
     mesh.position.y = y;
     mesh.rotation.y = twist;
     spine.add(mesh);
@@ -217,8 +362,17 @@ export function createHelixScene(
   // The sections' objects, each on a rod from its vertebra.
   const rodGeometry = new CylinderGeometry(0.014, 0.014, 1, 10);
   rodGeometry.rotateX(Math.PI / 2);
-  type Item = { holder: Group; mesh: Mesh; material: MeshStandardMaterial; geometry: BufferGeometry; on: number };
+  type Item = {
+    holder: Group;
+    mesh: Mesh;
+    material: MeshStandardMaterial;
+    geometry: BufferGeometry;
+    face: MeshBasicMaterial;
+    board: Group;
+    on: number;
+  };
   const items: Item[] = [];
+  const panel = panelGeometries();
   for (let i = 0; i < sections; i += 1) {
     const make = OBJECTS[i % OBJECTS.length];
     const geometry = buildObject(make, 0.78);
@@ -238,20 +392,38 @@ export function createHelixScene(
     arm.add(holder);
     const mesh = new Mesh(geometry, material);
     holder.add(mesh);
-    items.push({ holder, mesh, material, geometry, on: i === 0 ? 1 : 0 });
+    // The panel the object stands before, the rod running into it.
+    const board = new Group();
+    board.position.set(0, PANEL.y, PANEL.z);
+    board.add(new Mesh(panel.glass, glass), new Mesh(panel.rim, frameChrome));
+    const face = new MeshBasicMaterial({
+      map: panelLabel(i, options.labels?.[i] ?? "", options.rtl, canvas),
+      transparent: true,
+      depthWrite: false,
+      toneMapped: false,
+      opacity: 0.4,
+    });
+    board.add(new Mesh(panel.face, face));
+    holder.add(board);
+    items.push({ holder, mesh, material, geometry, face, board, on: i === 0 ? 1 : 0 });
   }
 
   const composer = new EffectComposer(renderer, new WebGLRenderTarget(1, 1, { samples: 4, type: HalfFloatType }));
   composer.addPass(new RenderPass(scene, camera));
+  // Motion blur where the device can afford it (the same devices that get the glow).
+  if (options.bloom) composer.addPass(new MotionBlurPass());
   if (options.bloom) composer.addPass(createGlow(0.26, 0.45, 1.4));
   composer.addPass(new OutputPass());
 
   let width = 1;
   let height = 1;
+  // The sharpest it draws; lowered (never below 1) if frames run slow.
+  let ratioCap = 1.5;
   const resize = () => {
     width = Math.max(1, canvas.clientWidth);
     height = Math.max(1, canvas.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+    // A full-width canvas: keep the pixel count in hand.
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, ratioCap));
     renderer.setSize(width, height, false);
     composer.setPixelRatio(renderer.getPixelRatio());
     composer.setSize(width, height);
@@ -260,9 +432,25 @@ export function createHelixScene(
   };
   resize();
 
+  /** Radians a second: one section comes round every three seconds or so. */
+  const DRIFT = 0.3;
+  /** How much of the spine the camera frames at once, in world units (about five sections). */
+  const FRAME = 3.3;
+  let held = -1;
+  let hover = -1;
+  let pace = 1;
+  let paceNow = 1;
   let focus = 0;
   let spin = 0;
+  // Down the spine (1) or back up it (-1): the reading runs to the end and turns back.
+  let way = 1;
+  let track: number | null = null;
+  let dock = 0;
   let lastTime = -1;
+  let ride = 0;
+  // Frame time, smoothed, and frames since the last change of sharpness.
+  let pace60 = 1 / 60;
+  let since = 0;
   const orbit = { x: 0, y: 0 };
   const box = new Box3();
   const corner = new Vector3();
@@ -272,35 +460,80 @@ export function createHelixScene(
     const dt = firstFrame ? 0 : MathUtils.clamp(time - lastTime, 0, 0.05);
     lastTime = time;
     const live = options.calm ? 0 : 1;
+    // Slow frames for a second and a half or so: draw fewer pixels.
+    if (dt > 0) {
+      pace60 += (dt - pace60) * 0.05;
+      since += 1;
+      if (since > 90 && pace60 > 1 / 45 && ratioCap > 1 && (window.devicePixelRatio || 1) > 1) {
+        ratioCap = Math.max(1, ratioCap - 0.25);
+        since = 0;
+        resize();
+      }
+    }
 
-    // Turn the spine (the shorter way round) until the focused object faces the camera.
-    // A little to one side of the spine (towards the copy's far side), not hidden in front of it.
-    const goal = -bearingOf(focus) + (options.rtl ? -0.75 : 0.75);
-    const delta = Math.atan2(Math.sin(goal - spin), Math.cos(goal - spin));
-    spin = firstFrame || !live ? goal : spin + delta * (1 - Math.exp(-2.6 * dt));
-    spine.rotation.y = spin + Math.sin(time * 0.35) * 0.05 * live;
+    // The front: facing the camera, just off the spine's line (towards the index), so the
+    // object passing it crosses the clear middle of the screen. With the spine moved aside,
+    // it swings round towards the page instead, into the space between the two.
+    const side = (options.rtl ? -1 : 1) * (0.12 - dock * 0.57);
+    // Where the turning has got to, in sections: section i faces the front at reading i.
+    const readingOf = (s: number) => (side - s) / TURN;
+    const spinFor = (r: number) => side - r * TURN;
+    if (held >= 0 || track !== null || !live || firstFrame) {
+      // Screw along to that object (or to where the reader is) until it faces the camera, and stay.
+      const goal = spinFor(held >= 0 ? held : track !== null ? MathUtils.clamp(track, 0, sections - 1) : focus);
+      const rate = held < 0 && track !== null ? 5 : 2.6;
+      spin = firstFrame || !live ? goal : spin + (goal - spin) * (1 - Math.exp(-rate * dt));
+      paceNow = 0;
+    } else {
+      // Always turning, the objects coming round one after another; slower while pointed at.
+      paceNow += (pace - paceNow) * (1 - Math.exp(-2.5 * dt));
+      const r = readingOf(spin);
+      if (r > sections - 0.7) way = -1;
+      else if (r < -0.3) way = 1;
+      spin -= DRIFT * paceNow * dt * way;
+    }
+    spine.rotation.y = spin;
+    const reading = MathUtils.clamp(readingOf(spin), 0, sections - 1);
+    // The object nearest the front.
+    const front = Math.round(reading);
+    focus = held >= 0 ? held : hover >= 0 ? hover : front;
 
     orbit.x += (pointer.x * 0.25 * live - orbit.x) * (1 - Math.exp(-3 * dt));
     orbit.y += (pointer.y * 0.2 * live - orbit.y) * (1 - Math.exp(-3 * dt));
-    // Stand back far enough for the whole spine, and the objects' reach, to fit.
-    const tall = (sections - 1) * GAP + 1.6;
-    const wide = REACH * 2 + 1.6;
+    // Close in: frame a few sections at a time, the spine running off the top and
+    // bottom, and ride up and down it with the reading.
     const half = Math.tan(MathUtils.degToRad(camera.fov / 2));
-    const distance = Math.max(tall / 2 / half, wide / 2 / half / camera.aspect) * 1.04;
-    const lift = MathUtils.lerp(levelOf(0), levelOf(sections - 1), 0.5);
+    // On a narrow screen the objects may swing out past the edges: the spine is what has to read big.
+    const wide = camera.aspect < 1 ? REACH * 1.15 + 0.8 : REACH * 2 + 0.8;
+    const distance = Math.max(FRAME / 2 / half, wide / 2 / half / camera.aspect);
+    // Where the whole spine fits anyway (narrow screens), hold it still in the middle.
+    const reach = (sections - 1) * GAP + 1.6;
+    const centre = MathUtils.lerp(levelOf(0), levelOf(sections - 1), 0.5);
+    const seen = distance * half * 2;
+    const slack = Math.max(0, (reach - seen) / 2 + 0.3);
+    const goalY = MathUtils.clamp(levelOf(reading), centre - slack, centre + slack);
+    ride = firstFrame || !live ? goalY : ride + (goalY - ride) * (1 - Math.exp(-2.2 * dt));
     camera.position.set(
       Math.sin(orbit.x) * distance,
-      lift + 0.9 + orbit.y,
+      ride + 0.25 + orbit.y,
       Math.cos(orbit.x) * distance,
     );
-    camera.lookAt(0, lift, 0);
+    camera.lookAt(0, ride, 0);
+    // Moved aside while the page is read: shift the picture, not the camera, so the spine keeps its angle.
+    const shift = dock * 0.3 * (options.rtl ? -1 : 1);
+    if (shift !== 0) camera.setViewOffset(width, height, -shift * width, 0, width, height);
+    else if (camera.view?.enabled) camera.clearViewOffset();
     scene.environmentRotation.set(0.3, 0.6 + time * 0.04 * live, 0, "XYZ");
 
     items.forEach((item, i) => {
       const target = i === focus ? 1 : 0;
       item.on = live ? item.on + (target - item.on) * (1 - Math.exp(-5 * dt)) : target;
-      item.holder.scale.setScalar(0.8 + item.on * 0.55);
+      // The object grows in focus; its panel only a little, so the spine is never buried.
+      const grow = 0.8 + item.on * 0.35;
+      item.holder.scale.setScalar(grow);
+      item.board.scale.setScalar((0.8 + item.on * 0.16) / grow);
       item.material.envMapIntensity = 0.35 + item.on * 1.25;
+      item.face.opacity = 0.4 + item.on * 0.6;
       // The focused object turns on its own axis; the rest sway a little.
       item.mesh.rotation.y += dt * (0.25 + item.on * 0.9) * live;
       item.mesh.rotation.x = Math.sin(time * 0.6 + i) * 0.08 * live;
@@ -326,34 +559,59 @@ export function createHelixScene(
       x1 = Math.max(x1, sx);
       y1 = Math.max(y1, sy);
     }
-    return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+    return { focus, x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
   };
 
   const raycaster = new Raycaster();
   const ndc = new Vector2();
-  const targets: Object3D[] = [...items.map((item) => item.mesh), ...bones.map((bone) => bone.mesh)];
+  const targets: Object3D[] = [...items.map((item) => item.holder), ...bones.map((bone) => bone.mesh)];
   const hit = (x: number, y: number) => {
     ndc.set((x / width) * 2 - 1, -(y / height) * 2 + 1);
     raycaster.setFromCamera(ndc, camera);
-    const found = raycaster.intersectObjects(targets, false)[0];
+    // An object or its panel: either is the section.
+    const found = raycaster.intersectObjects(targets, true)[0];
     if (!found) return -1;
-    const item = items.findIndex((it) => it.mesh === found.object);
+    const item = items.findIndex((it) => {
+      let o: Object3D | null = found.object;
+      while (o && o !== it.holder) o = o.parent;
+      return o === it.holder;
+    });
     if (item >= 0) return item;
     return bones.find((bone) => bone.mesh === found.object)?.section ?? -1;
   };
 
   return {
     render,
-    setFocus: (i: number) => {
-      focus = MathUtils.clamp(i, 0, sections - 1);
+    setHeld: (i: number) => {
+      held = i < 0 ? -1 : MathUtils.clamp(i, 0, sections - 1);
+    },
+    setHover: (i: number) => {
+      hover = i;
+    },
+    setAway: (i: number) => {
+      items.forEach((item, k) => {
+        item.mesh.visible = k !== i;
+      });
+    },
+    setTrack: (reading: number | null) => {
+      track = reading;
+    },
+    setDock: (value: number) => {
+      dock = MathUtils.clamp(value, 0, 1);
+    },
+    setPace: (value: number) => {
+      pace = value;
     },
     hit,
     resize,
     dispose: () => {
-      [vertebra, disc, nerveGeometry, rodGeometry, ...items.map((item) => item.geometry)].forEach((geometry) =>
-        geometry.dispose(),
+      [vertebra, disc, nerveGeometry, rodGeometry, panel.glass, panel.rim, panel.face, ...items.map((item) => item.geometry)].forEach(
+        (geometry) => geometry.dispose(),
       );
-      [plain, cushion, nerveMaterial, ...items.map((item) => item.material)].forEach((material) => material.dispose());
+      items.forEach((item) => item.face.map?.dispose());
+      [plain, cushion, glass, frameChrome, nerveMaterial, ...items.flatMap((item) => [item.material, item.face])].forEach(
+        (material) => material.dispose(),
+      );
       environment.dispose();
       composer.dispose();
       renderer.dispose();
