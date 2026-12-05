@@ -1,27 +1,27 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { createSpineScene, type SpineScene } from "./spine-scene";
+import { createHelixScene, type HelixScene } from "./helix-scene";
 
 type Props = {
   sections: number;
   calm: boolean;
   bloom: boolean;
   rtl: boolean;
-  onScene: (scene: SpineScene | null) => void;
+  onScene: (scene: HelixScene | null) => void;
   onFail: (reason?: unknown) => void;
 };
 
-/** Mounts the chrome spine on a canvas. Loaded with next/dynamic, so three.js is not in the first bundle. */
-export default function SpineCanvas({ sections, calm, bloom, rtl, onScene, onFail }: Props) {
+/** Mounts the chrome helix on a canvas. Loaded with next/dynamic, so three.js is not in the first bundle. */
+export default function HelixCanvas({ sections, calm, bloom, rtl, onScene, onFail }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
-    let scene: SpineScene;
+    let scene: HelixScene;
     try {
-      scene = createSpineScene(canvas, sections, { calm, bloom, rtl });
+      scene = createHelixScene(canvas, sections, { calm, bloom, rtl });
     } catch (error) {
       onFail(error);
       return;
@@ -42,5 +42,5 @@ export default function SpineCanvas({ sections, calm, bloom, rtl, onScene, onFai
     };
   }, [sections, calm, bloom, rtl, onScene, onFail]);
 
-  return <canvas ref={ref} className="spine__canvas" aria-hidden />;
+  return <canvas ref={ref} className="helix__canvas" aria-hidden />;
 }
