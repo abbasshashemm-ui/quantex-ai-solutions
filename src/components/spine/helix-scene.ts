@@ -264,7 +264,8 @@ export function createHelixScene(
   const resize = () => {
     width = Math.max(1, canvas.clientWidth);
     height = Math.max(1, canvas.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+    // A full-width canvas: keep the pixel count in hand.
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(width, height, false);
     composer.setPixelRatio(renderer.getPixelRatio());
     composer.setSize(width, height);
@@ -275,13 +276,18 @@ export function createHelixScene(
 
   /** Radians a second: one section comes round every three seconds or so. */
   const DRIFT = 0.3;
+  /** How much of the spine the camera frames at once, in world units (about five sections). */
+  const FRAME = 3.3;
   let held = -1;
   let hover = -1;
   let pace = 1;
   let paceNow = 1;
   let focus = 0;
   let spin = 0;
+  // Down the spine (1) or back up it (-1): the reading runs to the end and turns back.
+  let way = 1;
   let lastTime = -1;
+  let ride = 0;
   const orbit = { x: 0, y: 0 };
   const box = new Box3();
   const corner = new Vector3();
@@ -292,46 +298,52 @@ export function createHelixScene(
     lastTime = time;
     const live = options.calm ? 0 : 1;
 
-    // The front: a little to one side of the spine (towards the copy's far side).
-    const side = options.rtl ? -0.75 : 0.75;
-    const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+    // The front: facing the camera, just off the spine's line (towards the index), so the
+    // object passing it crosses the clear middle of the screen.
+    const side = options.rtl ? -0.12 : 0.12;
+    // Where the turning has got to, in sections: section i faces the front at reading i.
+    const readingOf = (s: number) => (side - s) / TURN;
+    const spinFor = (r: number) => side - r * TURN;
     if (held >= 0 || !live || firstFrame) {
-      // Turn (the shorter way round) until that object faces the camera, and stay.
-      const goal = -bearingOf(held >= 0 ? held : focus) + side;
-      spin = firstFrame || !live ? goal : spin + wrap(goal - spin) * (1 - Math.exp(-2.6 * dt));
+      // Screw along to that object until it faces the camera, and stay.
+      const goal = spinFor(held >= 0 ? held : focus);
+      spin = firstFrame || !live ? goal : spin + (goal - spin) * (1 - Math.exp(-2.6 * dt));
       paceNow = 0;
     } else {
       // Always turning, the objects coming round one after another; slower while pointed at.
       paceNow += (pace - paceNow) * (1 - Math.exp(-2.5 * dt));
-      spin -= DRIFT * paceNow * dt;
+      const r = readingOf(spin);
+      if (r > sections - 0.7) way = -1;
+      else if (r < -0.3) way = 1;
+      spin -= DRIFT * paceNow * dt * way;
     }
     spine.rotation.y = spin;
+    const reading = MathUtils.clamp(readingOf(spin), 0, sections - 1);
     // The object nearest the front.
-    let front = 0;
-    let best = Infinity;
-    for (let i = 0; i < sections; i += 1) {
-      const d = Math.abs(wrap(spin + bearingOf(i) - side));
-      if (d < best) {
-        best = d;
-        front = i;
-      }
-    }
+    const front = Math.round(reading);
     focus = held >= 0 ? held : hover >= 0 ? hover : front;
 
     orbit.x += (pointer.x * 0.25 * live - orbit.x) * (1 - Math.exp(-3 * dt));
     orbit.y += (pointer.y * 0.2 * live - orbit.y) * (1 - Math.exp(-3 * dt));
-    // Stand back far enough for the whole spine, and the objects' reach, to fit.
-    const tall = (sections - 1) * GAP + 1.6;
-    const wide = REACH * 2 + 1.6;
+    // Close in: frame a few sections at a time, the spine running off the top and
+    // bottom, and ride up and down it with the reading.
     const half = Math.tan(MathUtils.degToRad(camera.fov / 2));
-    const distance = Math.max(tall / 2 / half, wide / 2 / half / camera.aspect) * 1.04;
-    const lift = MathUtils.lerp(levelOf(0), levelOf(sections - 1), 0.5);
+    // On a narrow screen the objects may swing out past the edges: the spine is what has to read big.
+    const wide = camera.aspect < 1 ? REACH * 1.15 + 0.8 : REACH * 2 + 0.8;
+    const distance = Math.max(FRAME / 2 / half, wide / 2 / half / camera.aspect);
+    // Where the whole spine fits anyway (narrow screens), hold it still in the middle.
+    const reach = (sections - 1) * GAP + 1.6;
+    const centre = MathUtils.lerp(levelOf(0), levelOf(sections - 1), 0.5);
+    const seen = distance * half * 2;
+    const slack = Math.max(0, (reach - seen) / 2 + 0.3);
+    const goalY = MathUtils.clamp(levelOf(reading), centre - slack, centre + slack);
+    ride = firstFrame || !live ? goalY : ride + (goalY - ride) * (1 - Math.exp(-2.2 * dt));
     camera.position.set(
       Math.sin(orbit.x) * distance,
-      lift + 0.9 + orbit.y,
+      ride + 0.25 + orbit.y,
       Math.cos(orbit.x) * distance,
     );
-    camera.lookAt(0, lift, 0);
+    camera.lookAt(0, ride, 0);
     scene.environmentRotation.set(0.3, 0.6 + time * 0.04 * live, 0, "XYZ");
 
     items.forEach((item, i) => {
