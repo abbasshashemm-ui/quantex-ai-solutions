@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { PageEyebrow } from "@/components/ui/PageEyebrow";
 import { SERVICES } from "@/lib/services/data";
+import { ShatteredMark } from "@/components/stage/ShatteredMark";
 
 export default function NotFound() {
   return (
     <article className="page-shell min-h-[100dvh]">
       <div className="page-grid-bg absolute inset-0" aria-hidden />
       <div className="relative mx-auto max-w-3xl">
-        <div className="page-hero" data-force-dark data-dark-zone>
+        <div className="page-hero not-found-hero" data-force-dark data-dark-zone>
+        <ShatteredMark />
         <PageEyebrow>Error 404</PageEyebrow>
         <h1 className="alu-display page-title page-title--sm mt-4">Page not found.</h1>
         <p className="alu-lede max-w-xl">

@@ -5,6 +5,7 @@ import { ArticleFigure } from "@/components/figures/ArticleFigure";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getArticleFigure } from "@/lib/figures/data";
 import { PageEyebrow } from "@/components/ui/PageEyebrow";
+import { ArticleObject } from "@/components/stage/ArticleObject";
 import { absoluteUrl, createPageMetadata } from "@/lib/seo/metadata";
 import { buildBreadcrumbSchema, buildFaqPageSchema } from "@/lib/seo/json-ld";
 import { SITE, getSiteUrl } from "@/lib/seo/site";
@@ -105,7 +106,8 @@ export default function AiInLebanonArticle() {
               </Link>
             </div>
 
-            <header className="mt-8 sm:mt-10">
+            <header className="article-head mt-8 sm:mt-10">
+            <ArticleObject slug="ai-in-lebanon" />
               <PageEyebrow>Guide</PageEyebrow>
               <h1 className="alu-display page-title page-title--sm mt-4">
                 {AI_ARTICLE.title}

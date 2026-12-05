@@ -89,7 +89,7 @@
   top: 4.5rem;
   z-index: 1;
   height: 38svh;
-  background: linear-gradient(#161616 75%, rgb(22 22 22 / 0));
+  background: linear-gradient(#161616 88%, rgb(22 22 22 / 0));
 }
 
 .service-steps__stage {
@@ -256,10 +256,8 @@
 }
 
 /* Without WebGL there is nothing to show once the report is in. */
-.site-scan__stage:not([data-live]):not(:has(.stage-view__poster)) {
-  display: none;
-}
-.site-scan:has(.site-scan__stage:not([data-live])) .site-scan__caption {
+.site-scan__stage[data-off]:not(:has(.stage-view__poster)),
+.site-scan:has(.site-scan__stage[data-off]) .site-scan__caption {
   display: none;
 }
 
@@ -280,9 +278,18 @@
   color: rgb(235 235 235 / 0.6);
 }
 
-.plan-check:has(.plan-check__stage:not([data-live])),
-.lebanon-map:has(.lebanon-map__stage:not([data-live])) {
+/* Space is kept while a scene may still load; it closes only where 3D cannot run. */
+.plan-check:has(.plan-check__stage[data-off]),
+.lebanon-map:has(.lebanon-map__stage[data-off]),
+.contact-bubble:has(.contact-bubble__stage[data-off]),
+.price-blocks:has(.price-blocks__stage[data-off]),
+.shattered-mark[data-off],
+.article-object[data-off] {
   display: none;
+}
+
+.article-head:has(.article-object[data-off]) {
+  padding-inline-end: 0;
 }
 
 /* ——— Lebanon: the relief map and its cities ——— */
@@ -346,5 +353,89 @@
 @media (hover: none) {
   .lebanon-map__pin[data-home] .lebanon-map__name {
     opacity: 1;
+  }
+}
+
+/* ——— Guides: the small object in the header ——— */
+.article-head {
+  position: relative;
+  padding-inline-end: clamp(5rem, 18vw, 15rem);
+}
+
+.article-object {
+  position: absolute;
+  top: -0.5rem;
+  inset-inline-end: 0;
+  width: clamp(4.5rem, 16vw, 13rem);
+  aspect-ratio: 1;
+}
+
+/* ——— 404: the broken mark ——— */
+.not-found-hero {
+  position: relative;
+}
+
+.shattered-mark {
+  margin-top: 1rem;
+  width: min(16rem, 60vw);
+  aspect-ratio: 1;
+  margin-bottom: 1rem;
+}
+
+@media (min-width: 768px) {
+  .not-found-hero {
+    padding-inline-end: 18rem;
+  }
+  .shattered-mark {
+    position: absolute;
+    top: 2rem;
+    inset-inline-end: 0;
+    width: 17rem;
+    margin: 0;
+  }
+}
+
+/* ——— Footer: the name catches the light where the pointer is ——— */
+:root .footer-mark[data-glint] {
+  background-image:
+    radial-gradient(circle at var(--gx, -40%) var(--gy, -40%), rgb(255 255 255 / 0.95), rgb(255 255 255 / 0) 12vw),
+    var(--chrome-y2k);
+  background-size: 100% 100%, 100% 220%;
+}
+
+/* ——— Chat: the Q turns once and catches the light ——— */
+@keyframes q-turn {
+  from {
+    transform: perspective(14rem) rotateY(0deg);
+  }
+  to {
+    transform: perspective(14rem) rotateY(360deg);
+  }
+}
+
+@keyframes q-sheen {
+  from {
+    background-position: 50% 100%;
+  }
+  to {
+    background-position: 50% 0%;
+  }
+}
+
+:root .chat-widget--open .chat-widget__q,
+:root .chat-widget__launcher:hover .chat-widget__q {
+  background-size: 100% 220%;
+  animation:
+    q-turn 0.9s cubic-bezier(0.65, 0, 0.35, 1),
+    q-sheen 0.9s ease;
+}
+
+:root .chat-widget--reduced-motion .chat-widget__q {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root .chat-widget__q {
+    animation: none !important;
   }
 }

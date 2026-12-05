@@ -41,7 +41,7 @@ export function ServiceObject({ slug, name, rtl = false }: { slug: string; name:
         load={load}
         onView={onView}
         land={kind}
-        poster={<Image src="/hero/chrome-mark.webp" alt="" width={360} height={360} sizes="(min-width: 1024px) 22rem, 60vw" />}
+        poster={<Image src="/hero/chrome-mark.webp" alt="" width={360} height={360} loading="eager" sizes="(min-width: 1024px) 22rem, 60vw" />}
       />
       <span className="service-object__lock" aria-hidden />
     </figure>

@@ -24,6 +24,8 @@ type Props = {
 export function StageView({ load, className, poster, onView, land, children }: Props) {
   const el = useRef<HTMLDivElement>(null);
   const [live, setLive] = useState(false);
+  // Known not to run here (no hardware WebGL, or the context was lost).
+  const [off, setOff] = useState(false);
   const loadRef = useRef(load);
   const onViewRef = useRef(onView);
   useEffect(() => {
@@ -38,23 +40,31 @@ export function StageView({ load, className, poster, onView, land, children }: P
     let remove: (() => void) | undefined;
     let unfail: (() => void) | undefined;
     const stop = whenIdle(async () => {
-      if (!stageAllowed()) return;
+      if (!stageAllowed()) {
+        setOff(true);
+        return;
+      }
       try {
         const [{ getStage }, factory] = await Promise.all([import("./stage"), loadRef.current()]);
         if (dead) return;
         const stage = getStage();
-        if (!stage) return;
+        if (!stage) {
+          setOff(true);
+          return;
+        }
         const added = stage.add(node, factory, prefersCalm());
         remove = added.remove;
         unfail = stage.onFail(() => {
           remove = undefined;
           setLive(false);
+          setOff(true);
           onViewRef.current?.(null);
         });
         onViewRef.current?.(added.view);
         setLive(true);
       } catch {
         setLive(false);
+        setOff(true);
       }
     });
     return () => {
@@ -67,7 +77,7 @@ export function StageView({ load, className, poster, onView, land, children }: P
   }, []);
 
   return (
-    <div ref={el} className={`stage-view${className ? ` ${className}` : ""}`} data-live={live || undefined} data-land={land}>
+    <div ref={el} className={`stage-view${className ? ` ${className}` : ""}`} data-live={live || undefined} data-off={off || undefined} data-land={land}>
       {poster ? (
         <div className="stage-view__poster" aria-hidden>
           {poster}
