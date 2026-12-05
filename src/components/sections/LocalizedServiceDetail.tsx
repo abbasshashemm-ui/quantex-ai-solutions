@@ -14,7 +14,8 @@ import type { Service } from "@/lib/services/data";
 import { SERVICES } from "@/lib/services/data";
 import { getRelatedNavServices } from "@/lib/services/nav";
 import { bookCallHref, CONTACT } from "@/lib/site/contact";
-import { ServiceLayer } from "@/components/story/ServiceLayer";
+import { ServiceObject } from "@/components/service/ServiceObject";
+import { ServiceSteps } from "@/components/service/ServiceSteps";
 
 function CheckIcon() {
   return (
@@ -93,7 +94,7 @@ export function LocalizedServiceDetail({
             </div>
 
             <div className="grid gap-6">
-              <ServiceLayer slug={service.slug} name={t.label} rtl={locale === "ar"} />
+              <ServiceObject slug={service.slug} name={t.label} rtl={rtl} />
               <aside className="service-page__aside alu-glass page-panel">
               <div className="flex items-start gap-4">
                 <div className="page-icon h-12 w-12">
@@ -131,7 +132,7 @@ export function LocalizedServiceDetail({
           </p>
         </section>
 
-        <div className="mt-12 grid gap-10 lg:mt-14 lg:grid-cols-2 lg:gap-12">
+        <div className="service-page__panels mt-12 lg:mt-14">
           <section className="rule-item">
             <h2 className="alu-display page-h2">{ui.whatYouGet}</h2>
             <ul className="mt-6 space-y-3.5">
@@ -144,28 +145,9 @@ export function LocalizedServiceDetail({
             </ul>
           </section>
 
-          <section className="rule-item">
-            <h2 className="alu-display page-h2">{ui.howItWorks}</h2>
-            <ol className="mt-6 space-y-0">
-              {t.steps.map((step, i) => (
-                <li key={step.label} className="relative flex gap-4 pb-6 last:pb-0">
-                  <div className="flex flex-col items-center">
-                    <span className="page-icon h-9 w-9 rounded-full text-xs font-semibold tabular-nums">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    {i < t.steps.length - 1 ? (
-                      <span className="mt-2 min-h-[2rem] w-px flex-1 bg-gradient-to-b from-foreground/30 to-transparent" />
-                    ) : null}
-                  </div>
-                  <div className="min-w-0 pt-1">
-                    <p className="text-sm font-semibold text-foreground">{step.label}</p>
-                    <p className="mt-1 text-body-sm leading-relaxed text-foreground/80">{step.detail}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </section>
         </div>
+
+        <ServiceSteps slug={service.slug} title={ui.howItWorks} steps={t.steps} rtl={rtl} />
 
         {workIds ? (
           <section className="mt-14 sm:mt-20" aria-labelledby="service-work">

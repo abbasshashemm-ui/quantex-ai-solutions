@@ -1,12 +1,10 @@
 import {
   ACESFilmicToneMapping,
   Box3,
-  BoxGeometry,
   BufferGeometry,
   CapsuleGeometry,
   CatmullRomCurve3,
   Color,
-  ConeGeometry,
   CylinderGeometry,
   ExtrudeGeometry,
   Group,
@@ -22,7 +20,6 @@ import {
   Scene,
   ShaderMaterial,
   Shape,
-  SphereGeometry,
   TorusGeometry,
   TubeGeometry,
   Vector2,
@@ -30,13 +27,13 @@ import {
   WebGLRenderTarget,
   WebGLRenderer,
 } from "three";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { createStudioEnvironment } from "@/components/hero/chrome-environment";
 import { createGlow } from "@/components/story/glow";
 import { untoned } from "@/components/story/pyramid-scene";
+import { bevel, buildObject, merge, type ObjectKind } from "@/components/stage/objects";
 
 /**
  * The AI solutions page's index: a chrome spine standing in the middle of
@@ -68,33 +65,6 @@ const PER = 2;
 const STEP = GAP / PER;
 /** Where the arch (and the nerve through it) sits behind the body. */
 const ARCH_Z = -0.27;
-
-/** Merge parts into one geometry (positions and normals only). */
-function merge(parts: BufferGeometry[]): BufferGeometry {
-  const flat = parts.map((g) => {
-    const f = g.index ? g.toNonIndexed() : g;
-    f.deleteAttribute("uv");
-    if (f !== g) g.dispose();
-    return f;
-  });
-  const merged = mergeGeometries(flat, false)!;
-  merged.computeVertexNormals();
-  flat.forEach((g) => g.dispose());
-  return merged;
-}
-
-/** Centre a geometry and scale it so its largest side is `size`. */
-function fit(geometry: BufferGeometry, size = 0.78): BufferGeometry {
-  geometry.computeBoundingBox();
-  const box = geometry.boundingBox!;
-  const centre = box.getCenter(new Vector3());
-  const extent = box.getSize(new Vector3());
-  geometry.translate(-centre.x, -centre.y, -centre.z);
-  geometry.scale(...([1, 1, 1].map(() => size / Math.max(extent.x, extent.y, extent.z)) as [number, number, number]));
-  return geometry;
-}
-
-const bevel = { bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 4, curveSegments: 16 };
 
 function vertebraGeometry(): BufferGeometry {
   const profile = [
@@ -153,129 +123,7 @@ function discGeometry(): BufferGeometry {
 }
 
 /** One chrome object per section, in page order. */
-const OBJECTS: (() => BufferGeometry)[] = [
-  // Intro: the mark, a triangle ring.
-  () => {
-    const ring = new TorusGeometry(0.3, 0.05, 14, 3);
-    ring.rotateZ(Math.PI / 2);
-    const inner = new TorusGeometry(0.17, 0.035, 12, 3);
-    inner.rotateZ(Math.PI / 2 + 0.25);
-    inner.translate(0, 0, 0.04);
-    return merge([ring, inner]);
-  },
-  // In short: a speech bubble.
-  () => {
-    const w = 0.5;
-    const h = 0.32;
-    const r = 0.1;
-    const body = new Shape();
-    body.moveTo(-w / 2 + r, -h / 2);
-    body.lineTo(w / 2 - r, -h / 2);
-    body.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r);
-    body.lineTo(w / 2, h / 2 - r);
-    body.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2);
-    body.lineTo(-w / 2 + r, h / 2);
-    body.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r);
-    body.lineTo(-w / 2, -h / 2 + r);
-    body.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2);
-    const tail = new Shape();
-    tail.moveTo(-0.16, -h / 2 + 0.04);
-    tail.lineTo(-0.05, -h / 2 + 0.04);
-    tail.lineTo(-0.17, -h / 2 - 0.13);
-    tail.closePath();
-    return merge([new ExtrudeGeometry(body, { depth: 0.08, ...bevel }), new ExtrudeGeometry(tail, { depth: 0.08, ...bevel })]);
-  },
-  // Capabilities: the pyramid in layers.
-  () =>
-    merge(
-      [0.32, 0.24, 0.16, 0.08].map((radius, k) => {
-        const slab = new CylinderGeometry(radius * 0.92, radius, 0.08, 3);
-        slab.translate(0, k * 0.13, 0);
-        return slab;
-      }),
-    ),
-  // The payoff: a gauge, the needle up.
-  () => {
-    const arc = new TorusGeometry(0.28, 0.04, 12, 40, Math.PI);
-    const needle = new BoxGeometry(0.035, 0.24, 0.04);
-    needle.translate(0, 0.12, 0);
-    needle.rotateZ(-0.55);
-    const hub = new SphereGeometry(0.06, 20, 14);
-    return merge([arc, needle, hub]);
-  },
-  // Lebanon: a cedar, in tiers.
-  () => {
-    const tiers = [
-      [0.34, 0],
-      [0.27, 0.12],
-      [0.19, 0.24],
-      [0.11, 0.35],
-    ].map(([radius, y]) => {
-      const cone = new ConeGeometry(radius, 0.12, 28);
-      cone.translate(0, y, 0);
-      return cone;
-    });
-    const trunk = new CylinderGeometry(0.035, 0.045, 0.14, 14);
-    trunk.translate(0, -0.12, 0);
-    return merge([...tiers, trunk]);
-  },
-  // Worldwide: a globe of rings.
-  () => {
-    const rings = [0, Math.PI / 3, -Math.PI / 3].map((turn) => {
-      const ring = new TorusGeometry(0.28, 0.022, 10, 56);
-      ring.rotateY(turn);
-      return ring;
-    });
-    const equator = new TorusGeometry(0.28, 0.022, 10, 56);
-    equator.rotateX(Math.PI / 2);
-    const core = new SphereGeometry(0.09, 24, 16);
-    return merge([...rings, equator, core]);
-  },
-  // How we start: steps.
-  () =>
-    merge(
-      [0, 1, 2, 3].map((k) => {
-        const step = new BoxGeometry(0.13, 0.1 + k * 0.1, 0.22);
-        step.translate(-0.2 + k * 0.135, (0.1 + k * 0.1) / 2, 0);
-        return step;
-      }),
-    ),
-  // Questions: a question mark.
-  () => {
-    const path = new CatmullRomCurve3(
-      [
-        [-0.13, 0.16],
-        [-0.09, 0.27],
-        [0.04, 0.31],
-        [0.14, 0.22],
-        [0.11, 0.1],
-        [0.01, 0.03],
-        [0, -0.06],
-      ].map(([x, y]) => new Vector3(x, y, 0)),
-    );
-    const hook = new TubeGeometry(path, 48, 0.045, 12, false);
-    const capA = new SphereGeometry(0.045, 14, 10);
-    capA.translate(-0.13, 0.16, 0);
-    const capB = new SphereGeometry(0.045, 14, 10);
-    capB.translate(0, -0.06, 0);
-    const dot = new SphereGeometry(0.055, 20, 14);
-    dot.translate(0, -0.2, 0);
-    return merge([hook, capA, capB, dot]);
-  },
-  // Next step: an arrow.
-  () => {
-    const s = new Shape();
-    s.moveTo(-0.3, -0.05);
-    s.lineTo(0.08, -0.05);
-    s.lineTo(0.08, -0.16);
-    s.lineTo(0.3, 0);
-    s.lineTo(0.08, 0.16);
-    s.lineTo(0.08, 0.05);
-    s.lineTo(-0.3, 0.05);
-    s.closePath();
-    return new ExtrudeGeometry(s, { depth: 0.07, ...bevel });
-  },
-];
+const OBJECTS: ObjectKind[] = ["mark", "bubble", "pyramid", "gauge", "cedar", "globe", "stairs", "question", "arrow"];
 
 const NERVE_VERTEX = /* glsl */ `
   varying float vY;
@@ -373,7 +221,7 @@ export function createHelixScene(
   const items: Item[] = [];
   for (let i = 0; i < sections; i += 1) {
     const make = OBJECTS[i % OBJECTS.length];
-    const geometry = fit(make());
+    const geometry = buildObject(make, 0.78);
     const material = new MeshStandardMaterial({ color: "#ffffff", metalness: 1, roughness: 0.12, envMapIntensity: 0.5 });
     const bearing = bearingOf(i);
     const arm = new Group();

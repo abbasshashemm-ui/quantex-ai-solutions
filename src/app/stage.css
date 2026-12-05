@@ -1,0 +1,179 @@
+/* ——— The shared stage: one canvas over the page, drawing each view in its box ——— */
+.stage-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.stage-view {
+  position: relative;
+}
+
+.stage-view__poster {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transition: opacity 0.5s ease;
+}
+
+.stage-view__poster img {
+  width: 56%;
+  height: auto;
+  max-height: 80%;
+  object-fit: contain;
+}
+
+.stage-view[data-live] > .stage-view__poster {
+  opacity: 0;
+}
+
+/* ——— Service page: the hero object ——— */
+.service-object {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 1 / 1;
+  max-height: min(28rem, 70svh);
+  width: 100%;
+}
+
+.service-object__stage {
+  position: absolute;
+  inset: 0;
+}
+
+.service-object__lock {
+  position: absolute;
+  inset: 8%;
+  pointer-events: none;
+  --c: rgb(235 235 235 / 0.4);
+  background:
+    linear-gradient(var(--c), var(--c)) top left / 14px 1px,
+    linear-gradient(var(--c), var(--c)) top left / 1px 14px,
+    linear-gradient(var(--c), var(--c)) top right / 14px 1px,
+    linear-gradient(var(--c), var(--c)) top right / 1px 14px,
+    linear-gradient(var(--c), var(--c)) bottom left / 14px 1px,
+    linear-gradient(var(--c), var(--c)) bottom left / 1px 14px,
+    linear-gradient(var(--c), var(--c)) bottom right / 14px 1px,
+    linear-gradient(var(--c), var(--c)) bottom right / 1px 14px;
+  background-repeat: no-repeat;
+}
+
+/* "What you get" on its own: two columns where there is room. */
+@media (min-width: 1024px) {
+  .service-page__panels ul {
+    columns: 2;
+    column-gap: 3rem;
+  }
+  .service-page__panels li {
+    break-inside: avoid;
+    margin-bottom: 0.875rem;
+  }
+}
+
+/* ——— Service page: How it works, the object coming apart ——— */
+.service-steps {
+  margin-top: 3.5rem;
+}
+
+.service-steps__body {
+  display: grid;
+  gap: 1rem;
+}
+
+.service-steps__hold {
+  position: sticky;
+  top: 4.5rem;
+  z-index: 1;
+  height: 38svh;
+  background: linear-gradient(#161616 75%, rgb(22 22 22 / 0));
+}
+
+.service-steps__stage {
+  position: absolute;
+  inset: 0;
+}
+
+.service-steps__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.service-steps__list li {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  align-content: center;
+  min-height: 42svh;
+  border-top: 1px solid rgb(235 235 235 / 0.12);
+  padding-block: 1.5rem;
+  opacity: 0.42;
+  transition: opacity 0.4s ease;
+}
+
+.service-steps__list li[aria-current] {
+  opacity: 1;
+}
+
+.service-steps__n {
+  grid-row: span 2;
+  font: 500 0.75rem/1.6 var(--font-plex-mono), ui-monospace, monospace;
+  letter-spacing: 0.12em;
+  color: rgb(235 235 235 / 0.6);
+}
+
+.service-steps__label {
+  margin: 0;
+  font-family: var(--font-serif), serif;
+  font-weight: 400;
+  font-size: clamp(2rem, 6vw, 3.5rem);
+  line-height: 1;
+}
+
+.service-steps__list li[aria-current] .service-steps__label {
+  background: linear-gradient(180deg, #fff 0%, #cfcfcf 38%, #6d6d6d 52%, #e8e8e8 70%, #9a9a9a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.service-steps__detail {
+  margin: 0.75rem 0 0;
+  max-width: 34rem;
+  color: rgb(235 235 235 / 0.8);
+  line-height: 1.65;
+}
+
+@media (min-width: 1024px) {
+  .service-steps {
+    margin-top: 5rem;
+  }
+  .service-steps__body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 3rem;
+    align-items: start;
+  }
+  .service-steps__hold {
+    top: 15svh;
+    height: 70svh;
+    background: none;
+  }
+  .service-steps__list li {
+    min-height: 60svh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .service-steps__list li {
+    transition: none;
+  }
+}
+
+.rtl-page .service-steps__label {
+  font-family: var(--font-arabic), system-ui, sans-serif;
+  font-weight: 600;
+  font-size: clamp(1.75rem, 5vw, 2.75rem);
+}

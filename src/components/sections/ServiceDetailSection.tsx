@@ -13,7 +13,8 @@ import { PricingPlans } from "@/components/sections/PricingPlans";
 import { CUSTOM_SCOPES, PRICE_GROUPS } from "@/lib/pricing/data";
 import { CONVERSION_EVENTS } from "@/lib/analytics/events";
 import { bookCallHref, CONTACT } from "@/lib/site/contact";
-import { ServiceLayer } from "@/components/story/ServiceLayer";
+import { ServiceObject } from "@/components/service/ServiceObject";
+import { ServiceSteps } from "@/components/service/ServiceSteps";
 
 type ServiceDetailSectionProps = {
   service: Service;
@@ -102,7 +103,7 @@ export function ServiceDetailSection({ service }: ServiceDetailSectionProps) {
             </div>
 
             <div className="grid gap-6">
-              <ServiceLayer slug={service.slug} name={navMeta?.label ?? service.title} />
+              <ServiceObject slug={service.slug} name={navMeta?.label ?? service.title} />
               <aside className="service-page__aside alu-glass page-panel">
               {navMeta ? (
                 <div className="flex items-start gap-4">
@@ -148,7 +149,7 @@ export function ServiceDetailSection({ service }: ServiceDetailSectionProps) {
           </p>
         </section>
 
-        <div className="service-page__panels mt-12 grid gap-10 lg:mt-14 lg:grid-cols-2 lg:gap-12">
+        <div className="service-page__panels mt-12 lg:mt-14">
           <section className="service-page__panel rule-item">
             <h2 className="alu-display page-h2">
               What you get
@@ -166,37 +167,9 @@ export function ServiceDetailSection({ service }: ServiceDetailSectionProps) {
             </ul>
           </section>
 
-          <section className="service-page__panel rule-item">
-            <h2 className="alu-display page-h2">
-              How it works
-            </h2>
-            <ol className="service-page__timeline mt-6 space-y-0">
-              {detail.processSteps.map((step, i) => (
-                <li
-                  key={step.label}
-                  className="service-page__timeline-item relative flex gap-4 pb-6 last:pb-0"
-                >
-                  <div className="flex flex-col items-center">
-                    <span className="page-icon h-9 w-9 rounded-full text-xs font-semibold tabular-nums">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    {i < detail.processSteps.length - 1 ? (
-                      <span className="service-page__timeline-line mt-2 min-h-[2rem] w-px flex-1 bg-gradient-to-b from-foreground/30 to-transparent" />
-                    ) : null}
-                  </div>
-                  <div className="min-w-0 pt-1">
-                    <p className="text-sm font-semibold text-foreground">
-                      {step.label}
-                    </p>
-                    <p className="mt-1 text-body-sm leading-relaxed text-foreground/80">
-                      {step.detail}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </section>
         </div>
+
+        <ServiceSteps slug={service.slug} title="How it works" steps={detail.processSteps} />
 
         {workIds ? (
           <section className="mt-14 sm:mt-20" aria-labelledby="service-work">
