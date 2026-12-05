@@ -2,7 +2,7 @@ import { LocalLink as Link } from "@/components/ui/LocalLink";
 import { ChromeSweep } from "@/components/home/ChromeSweep";
 import { PageEyebrow } from "@/components/ui/PageEyebrow";
 import { CapabilityStack } from "@/components/spine/CapabilityStack";
-import { ChromeSpine } from "@/components/spine/ChromeSpine";
+import { HelixIndex } from "@/components/spine/HelixIndex";
 import type { FaqItem } from "@/lib/seo/faq";
 import {
   AI_BENEFITS,
@@ -48,6 +48,7 @@ type PageCopy = {
     whatsapp: string;
     more: string;
     spine: string;
+    go: string;
     eyebrows: { answer: string; uses: string; payoff: string; steps: string; faq: string };
     titles: { uses: string; payoff: string; steps: string; faq: string };
     links: { href: string; label: string }[];
@@ -73,6 +74,7 @@ const COPY: Record<"en" | "ar", PageCopy> = {
       whatsapp: "Chat on WhatsApp",
       more: "Learn more",
       spine: "Sections of this page",
+      go: "Go to",
       eyebrows: {
         answer: "In short",
         uses: "What AI can do",
@@ -111,6 +113,7 @@ const COPY: Record<"en" | "ar", PageCopy> = {
       whatsapp: "راسلنا على واتساب",
       more: "اعرف المزيد",
       spine: "أقسام هذه الصفحة",
+      go: "انتقل",
       eyebrows: {
         answer: "باختصار",
         uses: "ما يستطيعه الذكاء الاصطناعي",
@@ -137,8 +140,9 @@ const COPY: Record<"en" | "ar", PageCopy> = {
 const IDS = ["ai-intro", "ai-answer", "ai-uses", "ai-payoff", "ai-lebanon", "ai-worldwide", "ai-steps", "ai-faq", "ai-next"];
 
 /**
- * The AI solutions page, English or Arabic. A chrome spine runs its length,
- * one vertebra per section, the nerve lit down to where you are. Little text
+ * The AI solutions page, English or Arabic. It opens on a chrome spine in
+ * the middle of the screen with one object per section spiralling round it:
+ * the page's index, turning to show each section in turn. Little text
  * shows by default: the definition lights up in chrome, the capabilities are
  * the pyramid's layers, and the detail opens on request.
  */
@@ -155,10 +159,8 @@ export function AiSolutionsPage({ lang }: { lang: "en" | "ar" }) {
       dir={rtl ? "rtl" : "ltr"}
       className={`ai-page${rtl ? " rtl-page" : ""}`}
     >
-      <ChromeSpine sections={sections} label={c.ui.spine} rtl={rtl} />
-
-      <div className="ai-page__content">
-        <header id="ai-intro" className="ai-page__hero">
+      <header id="ai-intro" className="ai-page__hero">
+        <HelixIndex sections={sections} label={c.ui.spine} go={c.ui.go} rtl={rtl}>
           <div className="flex items-center justify-between gap-4">
             <Link href="/" data-interactive className="page-back">
               {c.ui.back}
@@ -189,7 +191,10 @@ export function AiSolutionsPage({ lang }: { lang: "en" | "ar" }) {
               </a>
             </li>
           </ul>
-        </header>
+        </HelixIndex>
+      </header>
+
+      <div className="ai-page__content">
 
         <section id="ai-answer" className="ai-page__section" aria-labelledby="ai-answer-h">
           <PageEyebrow>{c.ui.eyebrows.answer}</PageEyebrow>

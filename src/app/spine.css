@@ -1,19 +1,18 @@
-/* ——— The AI solutions page: a spine down one side, the sections beside it ——— */
+/* ——— The AI solutions page: it opens on the spine, the sections follow ——— */
 .ai-page {
   position: relative;
   padding-bottom: 6rem;
 }
 .ai-page__content {
   min-width: 0;
-  max-width: 56rem;
-  padding: calc(6rem + env(safe-area-inset-top)) 1.25rem 0;
-  padding-inline-start: 3.5rem;
+  max-width: 60rem;
+  margin-inline: auto;
+  padding: 0 1.25rem;
 }
-.ai-page__hero .page-back + * {
-  margin-top: 0;
-}
-.ai-page__hero > :nth-child(2) {
-  margin-top: 2.5rem;
+@media (min-width: 640px) {
+  .ai-page__content {
+    padding-inline: 2rem;
+  }
 }
 .ai-page__section {
   margin-top: clamp(6rem, 12vw, 10rem);
@@ -51,211 +50,221 @@
   font: 700 clamp(1.8rem, 3.6vw, 3.2rem)/1.35 var(--font-arabic), sans-serif !important;
 }
 
-@media (min-width: 640px) {
-  .ai-page__content {
-    padding-top: 8rem;
-    padding-inline: 2rem;
-    padding-inline-start: 4.5rem;
-  }
-}
-@media (min-width: 1024px) {
-  .ai-page {
-    display: grid;
-    grid-template-columns: minmax(18rem, 34vw) minmax(0, 1fr);
-  }
-  .ai-page__content {
-    padding-inline: clamp(2rem, 5vw, 5rem);
-  }
-}
 
-/* ——— The spine itself ——— */
-.spine {
-  --spine-p: 0;
-  position: fixed;
-  z-index: 5;
-  top: 5.5rem;
-  bottom: 1.5rem;
-  inset-inline-start: 0;
-  width: 3rem;
-  color: #ebebeb;
+/* ——— The opening: copy, the spine in the middle, the index ——— */
+.helix {
+  display: grid;
+  gap: 1.5rem;
+  padding: calc(6rem + env(safe-area-inset-top)) 1.25rem 0;
 }
-@media (min-width: 1024px) {
-  .spine {
-    position: sticky;
-    top: 0;
-    bottom: auto;
-    width: auto;
-    height: 100vh;
-    height: 100svh;
-    align-self: start;
-    overflow: hidden;
-  }
+.helix__copy .page-back + * {
+  margin-top: 0;
 }
-
-.spine__stage {
-  position: absolute;
-  inset: 0;
-  display: none;
+.helix__copy > :nth-child(2) {
+  margin-top: 2.5rem;
 }
-.spine.has-3d .spine__stage {
-  display: block;
+.helix__stage {
+  position: relative;
+  height: min(78svh, 46rem);
+  margin-inline: -1.25rem;
+  overflow: hidden;
+  background: #161616;
 }
-.spine__canvas {
+.helix__canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   opacity: 0;
   transition: opacity 1.2s ease;
-  /* Fades into the page on the side of the copy. */
-  -webkit-mask-image: linear-gradient(to right, #000 70%, transparent);
-  mask-image: linear-gradient(to right, #000 70%, transparent);
 }
-[dir="rtl"] .spine__canvas {
-  -webkit-mask-image: linear-gradient(to left, #000 70%, transparent);
-  mask-image: linear-gradient(to left, #000 70%, transparent);
-}
-.spine.is-ready .spine__canvas {
+.helix.is-ready .helix__canvas {
   opacity: 1;
 }
-
-/* Tracking brackets around the section's vertebra. */
-.spine__lock {
-  --c: rgb(235 235 235 / 0.6);
-  --l: 12px;
+.helix__poster {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(60%, 22rem);
+  height: auto;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.8s;
+}
+.helix.is-ready .helix__poster {
+  opacity: 0;
+}
+/* Brackets that lock on to the object in front. */
+.helix__lock {
+  --c: rgb(235 235 235 / 0.7);
   position: absolute;
   top: 0;
   left: 0;
-  z-index: 2;
   opacity: 0;
   pointer-events: none;
   background:
-    linear-gradient(var(--c), var(--c)) 0 0 / var(--l) 1px,
-    linear-gradient(var(--c), var(--c)) 0 0 / 1px var(--l),
-    linear-gradient(var(--c), var(--c)) 100% 0 / var(--l) 1px,
-    linear-gradient(var(--c), var(--c)) 100% 0 / 1px var(--l),
-    linear-gradient(var(--c), var(--c)) 0 100% / var(--l) 1px,
-    linear-gradient(var(--c), var(--c)) 0 100% / 1px var(--l),
-    linear-gradient(var(--c), var(--c)) 100% 100% / var(--l) 1px,
-    linear-gradient(var(--c), var(--c)) 100% 100% / 1px var(--l);
+    linear-gradient(var(--c), var(--c)) top left / 12px 1px,
+    linear-gradient(var(--c), var(--c)) top left / 1px 12px,
+    linear-gradient(var(--c), var(--c)) top right / 12px 1px,
+    linear-gradient(var(--c), var(--c)) top right / 1px 12px,
+    linear-gradient(var(--c), var(--c)) bottom left / 12px 1px,
+    linear-gradient(var(--c), var(--c)) bottom left / 1px 12px,
+    linear-gradient(var(--c), var(--c)) bottom right / 12px 1px,
+    linear-gradient(var(--c), var(--c)) bottom right / 1px 12px;
   background-repeat: no-repeat;
-  transition: opacity 0.6s ease;
+  transition: opacity 0.6s;
 }
-.spine.is-ready .spine__lock {
+.helix.is-ready .helix__lock {
   opacity: 1;
 }
-
-.spine__readout {
+/* The section's name beside the object, on a short leader. */
+.helix__tag {
   position: absolute;
-  z-index: 2;
-  top: 5.75rem;
-  inset-inline-start: 1.5rem;
+  top: 0;
+  left: 0;
+  display: none;
+  align-items: baseline;
+  gap: 0.6rem;
   margin: 0;
-  direction: ltr;
-  white-space: pre;
-  font: 500 0.6875rem/1.4 var(--font-text), system-ui, sans-serif;
-  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.helix.is-ready .helix__tag {
+  display: flex;
+}
+.helix__tag-n {
+  font: 500 0.7rem/1 var(--font-mono), monospace;
   letter-spacing: 0.14em;
-  color: #8e8e8e;
+  color: var(--muted);
 }
-
-/* The hairline rail: phones, and wide screens without the 3D. */
-.spine__rail {
-  position: absolute;
-  top: 0.5rem;
-  bottom: 0.5rem;
-  inset-inline-start: 1.25rem;
-  width: 1px;
-  background: rgb(235 235 235 / 0.16);
+.helix__tag-label {
+  font: italic 400 1.35rem/1 var(--font-serif), serif;
+  background-image: var(--chrome-y2k);
+  background-size: 100% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
-.spine__nerve {
-  position: absolute;
-  inset: 0 0 auto;
-  height: calc(var(--spine-p) * 100%);
-  background: #fff;
-  box-shadow: 0 0 8px rgb(255 255 255 / 0.7);
+.rtl-page .helix__tag-label {
+  font: 700 1.1rem/1.2 var(--font-arabic), sans-serif;
 }
-.spine.has-3d .spine__rail {
+.helix {
+  position: relative;
+}
+.helix__leader {
   display: none;
 }
-
-.spine__index {
-  position: absolute;
-  z-index: 3;
-  top: 0;
-  bottom: 0;
-  inset-inline-start: 1.25rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+@media (min-width: 1024px) {
+  .helix__tag,
+  .helix.is-ready .helix__tag {
+    display: none;
+  }
+  .helix.is-ready .helix__leader {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    display: block;
+    height: 1px;
+    transform-origin: 0 50%;
+    pointer-events: none;
+    background: linear-gradient(90deg, rgb(235 235 235 / 0.75), rgb(235 235 235 / 0.25));
+  }
+  .rtl-page .helix.is-ready .helix__leader {
+    background: linear-gradient(90deg, rgb(235 235 235 / 0.25), rgb(235 235 235 / 0.75));
+  }
+}
+/* The index: every section, by number. */
+.helix__index ol {
+  display: grid;
   margin: 0;
   padding: 0;
   list-style: none;
+  border-top: 1px solid var(--line);
 }
-.spine__index a {
-  position: relative;
-  display: flex;
-  min-height: 1.75rem;
-  align-items: center;
-  gap: 0.75rem;
-  padding-inline-start: 0.9rem;
-  font: 500 0.6875rem/1 var(--font-text), system-ui, sans-serif;
-  letter-spacing: 0.14em;
+.helix__index a {
+  display: grid;
+  grid-template-columns: 2rem 1fr auto;
+  align-items: baseline;
+  min-height: 2.75rem;
+  padding-block: 0.5rem;
+  border-bottom: 1px solid var(--line);
+  color: rgb(235 235 235 / 0.62);
+  transition: color 0.2s;
+}
+.helix__n {
+  font: 500 0.7rem/1 var(--font-mono), monospace;
+  letter-spacing: 0.12em;
+}
+.helix__label {
+  font: 400 1.15rem/1.2 var(--font-serif), serif;
+}
+.rtl-page .helix__label {
+  font: 600 0.95rem/1.4 var(--font-arabic), sans-serif;
+}
+.helix__go {
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #6f6f6b;
-  transition: color 0.3s;
+  opacity: 0;
+  transition: opacity 0.2s;
 }
-/* A notch on the rail for each section. */
-.spine__index a::before {
-  content: "";
-  position: absolute;
-  inset-inline-start: -3px;
-  width: 7px;
-  height: 1px;
-  background: currentColor;
-}
-.spine__index a:hover,
-.spine__index a[aria-current="true"] {
+.helix__index a:hover,
+.helix__index a:focus-visible,
+.helix__index a[aria-current="true"] {
   color: #fff;
 }
-.spine__n {
-  font-variant-numeric: tabular-nums;
+.helix__index a:hover .helix__go,
+.helix__index a:focus-visible .helix__go,
+.helix__index a[aria-current="true"] .helix__go {
+  opacity: 1;
 }
-.spine__label {
-  display: none;
-}
-.rtl-page .spine__index a {
-  font: 600 0.8rem/1 var(--font-arabic), sans-serif;
-  letter-spacing: 0;
+.helix__index a[aria-current="true"] .helix__label {
+  background-image: var(--chrome-y2k);
+  background-size: 100% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
+@media (min-width: 640px) {
+  .helix {
+    padding-inline: 2rem;
+  }
+  .helix__stage {
+    margin-inline: -2rem;
+  }
+}
+/* Wide screens: the three side by side, the spine in the middle, full height. */
 @media (min-width: 1024px) {
-  .spine__rail {
-    top: 7rem;
-    bottom: 4rem;
-    inset-inline-start: 2.5rem;
+  .helix {
+    grid-template-columns: minmax(0, 1fr) minmax(24rem, 38vw) minmax(13rem, 17rem);
+    align-items: center;
+    gap: 0;
+    min-height: 100svh;
+    padding: 5rem clamp(2rem, 4vw, 4rem) 0;
   }
-  .spine__index {
-    top: 7rem;
-    bottom: 4rem;
-    inset-inline-start: 2.5rem;
+  .helix__copy {
+    position: relative;
+    z-index: 2;
+    padding-inline-end: 1rem;
   }
-  .spine__label {
-    display: inline;
+  .helix__copy h1 {
+    font-size: clamp(2.6rem, 3.6vw, 3.8rem) !important;
   }
-  /* With the 3D, the index is a quiet list at the foot of the column. */
-  .spine.has-3d .spine__index {
-    top: auto;
-    bottom: 2rem;
-    inset-inline-start: 1.5rem;
-    justify-content: flex-end;
-    gap: 0.15rem;
+  .helix__stage {
+    height: calc(100svh - 5rem);
+    margin-inline: 0;
+    overflow: visible;
+    background: none;
   }
-  .spine.has-3d .spine__index a {
-    padding-inline-start: 0;
+  .helix__canvas {
+    /* Fades out before the copy and the index on either side. */
+    -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 78%, transparent);
+    mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 78%, transparent);
   }
-  .spine.has-3d .spine__index a::before {
-    display: none;
+  .helix__index {
+    position: relative;
+    z-index: 2;
   }
 }
 
