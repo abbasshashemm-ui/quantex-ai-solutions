@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ChatWidgetGate } from "@/components/chat/ChatWidgetGate";
 import { StageRoot } from "@/components/stage/StageRoot";
+import { SoundToggle } from "@/components/sound/SoundToggle";
 import { Footer } from "./Footer";
 import { Navbar } from "./Navbar";
 
@@ -21,6 +22,7 @@ export function MainLayout({ children }: MainLayoutProps) {
       <Footer />
       <ChatWidgetGate />
       <StageRoot />
+      <SoundToggle />
     </>
   );
 }

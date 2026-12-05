@@ -16,6 +16,7 @@ import { prefersCalm, setIncoming } from "./travel";
 import { canAffordDepthOfField } from "@/components/story/gpu";
 import { MotionBlender } from "@/components/story/motion-blur";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { cue } from "@/components/sound/sound";
 
 /**
  * One WebGL renderer for the whole site. A single fixed canvas over the page
@@ -306,6 +307,7 @@ function createStage(): Stage {
         spin = e * Math.PI * 2;
         scale = 1;
         if (t >= 1) {
+          cue("land");
           f.target.dispatchEvent(new CustomEvent("stage:land", { bubbles: true, detail: f.kind }));
           land(i);
           continue;
@@ -379,6 +381,7 @@ function createStage(): Stage {
         target: null,
       });
       setIncoming(kind);
+      cue("lift");
       wake();
     },
     onFail: (fn) => {

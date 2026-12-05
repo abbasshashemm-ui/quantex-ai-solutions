@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import { canAffordDepthOfField, canRunScene } from "@/components/story/gpu";
 import type { HelixScene } from "./helix-scene";
 import { isIncoming, whenLanded } from "@/components/stage/travel";
+import { cue } from "@/components/sound/sound";
 
 const MathClamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
 
@@ -169,6 +170,7 @@ export function HelixIndex({
         // The spine is always turning: follow whichever object it brings to the front.
         if (box.focus !== focusRef.current) {
           focusRef.current = box.focus;
+          cue("tick");
           setFocus(box.focus);
         }
         const pad = 12;
