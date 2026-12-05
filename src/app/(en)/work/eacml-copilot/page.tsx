@@ -7,6 +7,7 @@ import { absoluteUrl, createPageMetadata } from "@/lib/seo/metadata";
 import { getSiteUrl } from "@/lib/seo/site";
 import { CONTACT } from "@/lib/site/contact";
 import { ArticleFigure } from "@/components/figures/ArticleFigure";
+import { PlanCheck } from "@/components/stage/PlanCheck";
 import { EACML, EACML_FIGURE, EACML_PATH } from "@/lib/projects/eacml";
 
 export const dynamic = "force-static";
@@ -82,6 +83,8 @@ export default function EacmlCopilotPage() {
               </div>
             </header>
           </div>
+
+          <PlanCheck caption="A drawing being checked: each part is measured, then marked with its dimension." />
 
           <dl className="mt-14 grid grid-cols-2 gap-3 sm:mt-20 sm:gap-5 lg:grid-cols-4" aria-label="Project at a glance">
             {EACML.stats.map((stat) => (

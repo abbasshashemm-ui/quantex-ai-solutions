@@ -7,6 +7,7 @@ import { absoluteUrl, createPageMetadata } from "@/lib/seo/metadata";
 import { getSiteUrl } from "@/lib/seo/site";
 import { CONTACT } from "@/lib/site/contact";
 import { ArticleFigure } from "@/components/figures/ArticleFigure";
+import { PlanCheck } from "@/components/stage/PlanCheck";
 import { EACML_PATH } from "@/lib/projects/eacml";
 import { EACML_AR as EACML, EACML_FIGURE_AR as EACML_FIGURE } from "@/lib/i18n/eacml-ar";
 
@@ -86,6 +87,8 @@ export default function EacmlCopilotArPage() {
               </div>
             </header>
           </div>
+
+          <PlanCheck caption="مخطط قيد التدقيق: يُقاس كل جزء ثم يُعلَّم ببُعده." />
 
           <dl className="mt-14 grid grid-cols-2 gap-3 sm:mt-20 sm:gap-5 lg:grid-cols-4" aria-label="المشروع في لمحة">
             {EACML.stats.map((stat) => (

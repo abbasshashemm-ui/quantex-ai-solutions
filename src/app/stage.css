@@ -177,3 +177,174 @@
   font-weight: 600;
   font-size: clamp(1.75rem, 5vw, 2.75rem);
 }
+
+/* ——— Contact: the bubble that answers the form ——— */
+.contact-bubble {
+  position: relative;
+  height: clamp(12rem, 34vw, 18rem);
+}
+
+.contact-bubble__stage {
+  position: absolute;
+  inset: 0;
+}
+
+@media (min-width: 1024px) {
+  .contact-bubble {
+    height: 20rem;
+  }
+}
+
+/* ——— Pricing: a chrome block over each plan ——— */
+.price-blocks {
+  position: relative;
+  height: 7rem;
+  margin-top: 1.5rem;
+}
+
+.price-blocks__stage {
+  position: absolute;
+  inset: 0;
+}
+
+@media (min-width: 768px) {
+  .price-blocks {
+    height: 10rem;
+  }
+}
+
+/* The plan in focus: its features light up one after another, like its slabs. */
+.price-col__features li {
+  transition: color 0.3s ease;
+}
+
+.price-col.is-active .price-col__features li {
+  color: #fff;
+}
+
+.price-col.is-active .price-col__features li:nth-child(2) { transition-delay: 0.08s; }
+.price-col.is-active .price-col__features li:nth-child(3) { transition-delay: 0.16s; }
+.price-col.is-active .price-col__features li:nth-child(4) { transition-delay: 0.24s; }
+.price-col.is-active .price-col__features li:nth-child(5) { transition-delay: 0.32s; }
+.price-col.is-active .price-col__features li:nth-child(n + 6) { transition-delay: 0.4s; }
+
+/* ——— Site check: the chrome page being read ——— */
+.site-scan {
+  position: relative;
+  margin: 0;
+}
+
+.site-scan__stage {
+  height: clamp(18rem, 52vw, 26rem);
+}
+
+.site-scan__stage .stage-view__poster {
+  place-items: start;
+}
+
+.site-scan__stage .stage-view__poster > * {
+  width: 100%;
+  max-width: 36rem;
+}
+
+.site-scan__caption {
+  margin-top: 0.5rem;
+  font: 500 0.6875rem/1.4 var(--font-text), system-ui, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(235 235 235 / 0.6);
+}
+
+/* Without WebGL there is nothing to show once the report is in. */
+.site-scan__stage:not([data-live]):not(:has(.stage-view__poster)) {
+  display: none;
+}
+.site-scan:has(.site-scan__stage:not([data-live])) .site-scan__caption {
+  display: none;
+}
+
+/* ——— Case study: the drawing being checked ——— */
+.plan-check {
+  margin: 3.5rem 0 0;
+}
+
+.plan-check__stage {
+  height: clamp(18rem, 48vw, 34rem);
+}
+
+.plan-check__caption,
+.lebanon-map__name {
+  font: 500 0.6875rem/1.4 var(--font-text), system-ui, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(235 235 235 / 0.6);
+}
+
+.plan-check:has(.plan-check__stage:not([data-live])),
+.lebanon-map:has(.lebanon-map__stage:not([data-live])) {
+  display: none;
+}
+
+/* ——— Lebanon: the relief map and its cities ——— */
+.lebanon-map {
+  margin: 3rem 0 0;
+}
+
+.lebanon-map__stage {
+  height: clamp(22rem, 60vw, 40rem);
+}
+
+.lebanon-map__pins {
+  position: fixed;
+  inset: 0;
+  z-index: 21;
+  pointer-events: none;
+}
+
+.lebanon-map__pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: -0.875rem 0 0 -0.875rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  pointer-events: auto;
+  cursor: default;
+}
+
+.lebanon-map__pin:not([style]) {
+  visibility: hidden;
+}
+
+.lebanon-map__name {
+  position: absolute;
+  bottom: 120%;
+  left: 50%;
+  translate: -50% 0;
+  white-space: nowrap;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid rgb(235 235 235 / 0.5);
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.lebanon-map__pin[data-on] .lebanon-map__name,
+.lebanon-map__pin[data-home] .lebanon-map__name {
+  opacity: 1;
+}
+
+.lebanon-map__pins[dir="rtl"] .lebanon-map__name {
+  font-family: var(--font-arabic), system-ui, sans-serif;
+  letter-spacing: 0;
+  font-size: 0.8125rem;
+}
+
+@media (hover: none) {
+  .lebanon-map__pin[data-home] .lebanon-map__name {
+    opacity: 1;
+  }
+}

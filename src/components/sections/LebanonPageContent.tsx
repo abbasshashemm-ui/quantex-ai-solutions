@@ -1,5 +1,6 @@
 import { LocalLink as Link } from "@/components/ui/LocalLink";
 import { PageEyebrow } from "@/components/ui/PageEyebrow";
+import { LebanonMap } from "@/components/stage/LebanonMap";
 import { articlePath, type Lang } from "@/lib/articles";
 import { CHOOSE_SLUG } from "@/lib/articles/choose-slug";
 import { CONTACT } from "@/lib/site/contact";
@@ -62,6 +63,8 @@ export function LebanonPageContent({ lang }: { lang: Lang }) {
             </div>
           </header>
         </div>
+
+        <LebanonMap cities={c.cities.list} label={c.cities.title} rtl={rtl} />
 
         <section className="aeo-answer alu-glass page-panel mt-14 sm:mt-20" aria-labelledby="leb-answer">
           <h2 id="leb-answer" className="text-lg font-semibold text-foreground sm:text-xl">

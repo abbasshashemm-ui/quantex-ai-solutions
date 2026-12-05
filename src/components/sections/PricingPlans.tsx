@@ -1,6 +1,7 @@
 import { LocalLink as Link } from "@/components/ui/LocalLink";
 import { CONVERSION_EVENTS } from "@/lib/analytics/events";
 import type { PriceGroup } from "@/lib/pricing/data";
+import { PriceBlocks } from "@/components/stage/PriceBlocks";
 
 // Keep "$700" reading left-to-right inside Arabic text.
 function Money({ text }: { text: string }) {
@@ -39,8 +40,9 @@ export function PricingPlans({
         {group.title}
       </Heading>
       <p className="mt-3 max-w-2xl text-base text-foreground/80">{group.intro}</p>
+      <PriceBlocks plans={group.plans.length} featured={group.plans.findIndex((p) => p.featured)} />
       <ul
-        className={`price-cols mt-8 grid gap-x-10 gap-y-12 ${
+        className={`price-cols mt-4 grid gap-x-10 gap-y-12 ${
           group.plans.length === 3 ? "lg:grid-cols-3" : "md:grid-cols-2"
         }`}
       >

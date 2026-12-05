@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ScanCard } from "@/components/site-check/ScanCard";
+import { SiteScan } from "@/components/stage/SiteScan";
 import { ASK_UI } from "@/lib/visitor/ui";
 import { useState, type FormEvent, useEffect } from "react";
 import { CONVERSION_EVENTS, trackConversion } from "@/lib/analytics/events";
@@ -201,10 +202,19 @@ export function SiteCheckTool() {
       </form>
 
       <div aria-live="polite">
-        {busy && !report ? (
-          <div className="mt-8 max-w-xl">
-            <p className="sr-only">Reading your site…</p>
-            <ScanCard labels={ASK_UI.en.checkSample} steps={ASK_UI.en.checkSteps} domain={url} />
+        {busy || report ? (
+          <div className="mt-8">
+            {busy && !report ? <p className="sr-only">Reading your site…</p> : null}
+            <SiteScan
+              scanning={busy && !report}
+              results={report ? report.checks.map((c) => c.status) : null}
+              caption={report ? "One tile per check. Cracked tiles need fixing." : undefined}
+              poster={
+                busy && !report ? (
+                  <ScanCard labels={ASK_UI.en.checkSample} steps={ASK_UI.en.checkSteps} domain={url} />
+                ) : undefined
+              }
+            />
           </div>
         ) : null}
 
