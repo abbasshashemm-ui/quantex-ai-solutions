@@ -288,7 +288,8 @@ export function HelixIndex({
           className="helix__poster"
           // Until the spine is up, a mark flying in from the last page lands on this still one.
           data-land={ready ? undefined : "mark"}
-          priority
+          loading="eager"
+          fetchPriority="high"
         />
         {webgl ? <HelixCanvas sections={sections.length} labels={labels} rtl={rtl} calm={calm} bloom={bloom} onScene={onScene} onFail={onFail} /> : null}
         <div className="helix__lock" data-lock data-land={ready ? "mark" : undefined} />

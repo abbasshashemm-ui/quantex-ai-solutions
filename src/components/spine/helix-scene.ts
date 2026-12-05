@@ -417,11 +417,13 @@ export function createHelixScene(
 
   let width = 1;
   let height = 1;
+  // The sharpest it draws; lowered (never below 1) if frames run slow.
+  let ratioCap = 1.5;
   const resize = () => {
     width = Math.max(1, canvas.clientWidth);
     height = Math.max(1, canvas.clientHeight);
     // A full-width canvas: keep the pixel count in hand.
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, ratioCap));
     renderer.setSize(width, height, false);
     composer.setPixelRatio(renderer.getPixelRatio());
     composer.setSize(width, height);
@@ -446,6 +448,9 @@ export function createHelixScene(
   let dock = 0;
   let lastTime = -1;
   let ride = 0;
+  // Frame time, smoothed, and frames since the last change of sharpness.
+  let pace60 = 1 / 60;
+  let since = 0;
   const orbit = { x: 0, y: 0 };
   const box = new Box3();
   const corner = new Vector3();
@@ -455,6 +460,16 @@ export function createHelixScene(
     const dt = firstFrame ? 0 : MathUtils.clamp(time - lastTime, 0, 0.05);
     lastTime = time;
     const live = options.calm ? 0 : 1;
+    // Slow frames for a second and a half or so: draw fewer pixels.
+    if (dt > 0) {
+      pace60 += (dt - pace60) * 0.05;
+      since += 1;
+      if (since > 90 && pace60 > 1 / 45 && ratioCap > 1 && (window.devicePixelRatio || 1) > 1) {
+        ratioCap = Math.max(1, ratioCap - 0.25);
+        since = 0;
+        resize();
+      }
+    }
 
     // The front: facing the camera, just off the spine's line (towards the index), so the
     // object passing it crosses the clear middle of the screen. With the spine moved aside,
