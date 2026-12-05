@@ -37,7 +37,7 @@ export function SiteScan({
 
   return (
     <figure className="site-scan">
-      <StageView className="site-scan__stage" load={load} onView={onView} poster={poster} />
+      <StageView className="site-scan__stage" load={load} onView={onView} poster={poster} land="screen" />
       {caption ? <figcaption className="site-scan__caption">{caption}</figcaption> : null}
     </figure>
   );

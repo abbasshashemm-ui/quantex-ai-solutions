@@ -83,7 +83,7 @@ export function PriceBlocks({ plans, featured }: { plans: number; featured: numb
 
   return (
     <div ref={box} className="price-blocks" aria-hidden>
-      <StageView className="price-blocks__stage" load={load} onView={onView} />
+      <StageView className="price-blocks__stage" load={load} onView={onView} land="stairs" />
     </div>
   );
 }

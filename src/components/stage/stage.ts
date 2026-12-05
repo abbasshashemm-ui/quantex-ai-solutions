@@ -54,12 +54,16 @@ export type StageTools = {
 };
 
 export type Stage = {
-  add: (el: HTMLElement, factory: ViewFactory, calm: boolean) => { view: View; remove: () => void };
+  add: (
+    el: HTMLElement,
+    factory: ViewFactory,
+    calm: boolean,
+  ) => { view: View; remove: () => void; setHidden: (hidden: boolean) => void };
   fly: (kind: ObjectKind, from: DOMRect) => void;
   onFail: (fn: () => void) => () => void;
 };
 
-type Entry = { el: HTMLElement; view: View; calm: boolean; visible: boolean };
+type Entry = { el: HTMLElement; view: View; calm: boolean; visible: boolean; hidden: boolean };
 
 type Flight = {
   kind: ObjectKind;
@@ -68,6 +72,8 @@ type Flight = {
   start: number;
   /** When the object leaves for the target. */
   leave: number;
+  /** The page it left from. */
+  path: string;
   target: HTMLElement | null;
 };
 
@@ -214,7 +220,7 @@ function createStage(): Stage {
     let live = false;
     if (!modal) {
       for (const entry of entries) {
-        if (!entry.visible) continue;
+        if (!entry.visible || entry.hidden) continue;
         live = true;
         const rect = entry.el.getBoundingClientRect();
         if (rect.bottom < 0 || rect.top > height || rect.width < 2 || rect.height < 2) continue;
@@ -278,7 +284,9 @@ function createStage(): Stage {
     const k = worldPerPixel();
     for (let i = flights.length - 1; i >= 0; i -= 1) {
       const f = flights[i];
-      if (!f.target) {
+      if (f.target && !f.target.isConnected) f.target = null;
+      // Look for the landing place only once the next page is in (the one being left may have its own).
+      if (!f.target && window.location.pathname !== f.path) {
         f.target = document.querySelector<HTMLElement>(`[data-land="${f.kind}"]`);
         if (f.target) f.leave = Math.max(now, f.start + LIFT);
       }
@@ -335,7 +343,7 @@ function createStage(): Stage {
     add: (el, factory, calm) => {
       const view = factory(tools);
       view.scene.environment = environment.texture;
-      const entry: Entry = { el, view, calm, visible: false };
+      const entry: Entry = { el, view, calm, visible: false, hidden: false };
       entries.add(entry);
       watcher.observe(el);
       wake();
@@ -345,6 +353,10 @@ function createStage(): Stage {
           entries.delete(entry);
           watcher.unobserve(el);
           view.dispose();
+          wake();
+        },
+        setHidden: (hidden: boolean) => {
+          entry.hidden = hidden;
           wake();
         },
       };
@@ -362,6 +374,7 @@ function createStage(): Stage {
         mesh,
         from: { x: from.left + from.width / 2, y: from.top + from.height / 2, size },
         start: performance.now(),
+        path: window.location.pathname,
         leave: Infinity,
         target: null,
       });

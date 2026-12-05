@@ -75,6 +75,8 @@ export type HelixScene = {
   setTrack: (reading: number | null) => void;
   /** 0: the spine in the middle of the canvas; 1: moved aside (away from the copy) while the page is read. */
   setDock: (dock: number) => void;
+  /** Leave section `i`'s object off its panel (-1: none), while the same object flies in to it. */
+  setAway: (i: number) => void;
   /** The section whose object (or vertebra) is under the point (CSS pixels), or -1. */
   hit: (x: number, y: number) => number;
   resize: () => void;
@@ -570,6 +572,11 @@ export function createHelixScene(
     },
     setHover: (i: number) => {
       hover = i;
+    },
+    setAway: (i: number) => {
+      items.forEach((item, k) => {
+        item.mesh.visible = k !== i;
+      });
     },
     setTrack: (reading: number | null) => {
       track = reading;

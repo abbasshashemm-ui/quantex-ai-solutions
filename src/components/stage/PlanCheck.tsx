@@ -51,7 +51,7 @@ export function PlanCheck({ caption }: { caption: string }) {
 
   return (
     <figure ref={box} className="plan-check">
-      <StageView className="plan-check__stage" load={load} onView={onView} />
+      <StageView className="plan-check__stage" load={load} onView={onView} land="layers" />
       <figcaption className="plan-check__caption">{caption}</figcaption>
     </figure>
   );

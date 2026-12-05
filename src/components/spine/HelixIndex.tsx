@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { canAffordDepthOfField, canRunScene } from "@/components/story/gpu";
 import type { HelixScene } from "./helix-scene";
+import { isIncoming, whenLanded } from "@/components/stage/travel";
 
 const MathClamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
 
@@ -61,9 +62,17 @@ export function HelixIndex({
     scene.current?.setPace(on ? 0.12 : 1);
   }, []);
 
+  const unland = useRef<() => void>(() => {});
   const onScene = useCallback((s: HelixScene | null) => {
     scene.current = s;
+    unland.current();
+    // The mark flying in from the last page lands on the first panel: leave it empty till then.
+    if (s && isIncoming("mark")) {
+      s.setAway(0);
+      unland.current = whenLanded("mark", () => s.setAway(-1));
+    }
   }, []);
+  useEffect(() => () => unland.current(), []);
   const onFail = useCallback(() => {
     scene.current = null;
     setReady(false);
@@ -275,10 +284,12 @@ export function HelixIndex({
           height={1000}
           sizes="(max-width: 1024px) 70vw, 30vw"
           className="helix__poster"
+          // Until the spine is up, a mark flying in from the last page lands on this still one.
+          data-land={ready ? undefined : "mark"}
           priority
         />
         {webgl ? <HelixCanvas sections={sections.length} labels={labels} rtl={rtl} calm={calm} bloom={bloom} onScene={onScene} onFail={onFail} /> : null}
-        <div className="helix__lock" data-lock />
+        <div className="helix__lock" data-lock data-land={ready ? "mark" : undefined} />
         <p className="helix__tag" data-tag>
           <span className="helix__tag-n">{String(focus + 1).padStart(2, "0")}</span>
           <span className="helix__tag-label">{current.label}</span>
