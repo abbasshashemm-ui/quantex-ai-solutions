@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { canAffordDepthOfField, canRunScene } from "@/components/story/gpu";
 import type { HelixScene } from "./helix-scene";
 
@@ -48,6 +48,9 @@ export function HelixIndex({
   const [bloom, setBloom] = useState(true);
   const [focus, setFocus] = useState(0);
   const focusRef = useRef(0);
+  const labelKey = sections.map((s) => s.label).join("\u0000");
+  // Stable across renders, so the scene is not rebuilt.
+  const labels = useMemo(() => labelKey.split("\u0000"), [labelKey]);
 
   /** Hold section `i` at the front (-1: let the spine turn again). */
   const hold = useCallback((i: number) => {
@@ -259,6 +262,7 @@ export function HelixIndex({
   }, [webgl, calm, sections, hold, slow, rtl]);
 
   const current = sections[focus];
+
   return (
     <div ref={root} className={`helix${webgl ? " has-3d" : ""}${ready ? " is-ready" : ""}`}>
       <div className="helix__copy">{children}</div>
@@ -273,7 +277,7 @@ export function HelixIndex({
           className="helix__poster"
           priority
         />
-        {webgl ? <HelixCanvas sections={sections.length} rtl={rtl} calm={calm} bloom={bloom} onScene={onScene} onFail={onFail} /> : null}
+        {webgl ? <HelixCanvas sections={sections.length} labels={labels} rtl={rtl} calm={calm} bloom={bloom} onScene={onScene} onFail={onFail} /> : null}
         <div className="helix__lock" data-lock />
         <p className="helix__tag" data-tag>
           <span className="helix__tag-n">{String(focus + 1).padStart(2, "0")}</span>

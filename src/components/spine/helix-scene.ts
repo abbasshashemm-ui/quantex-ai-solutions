@@ -2,6 +2,7 @@ import {
   ACESFilmicToneMapping,
   Box3,
   BufferGeometry,
+  CanvasTexture,
   CapsuleGeometry,
   CatmullRomCurve3,
   Color,
@@ -13,13 +14,17 @@ import {
   LinearSRGBColorSpace,
   MathUtils,
   Mesh,
+  MeshBasicMaterial,
+  MeshPhysicalMaterial,
   MeshStandardMaterial,
   Object3D,
   PerspectiveCamera,
+  PlaneGeometry,
   Raycaster,
   Scene,
   ShaderMaterial,
   Shape,
+  SRGBColorSpace,
   TorusGeometry,
   TubeGeometry,
   Vector2,
@@ -42,7 +47,10 @@ import { bevel, buildObject, merge, type ObjectKind } from "@/components/stage/o
  * vertebra on a thin rod, a chrome object that says what the section is
  * (the mark, a speech bubble, the pyramid, a gauge, a cedar, a globe, stairs,
  * a question mark, an arrow), and that vertebra's spinous process points at
- * it. The spine turns to bring the section in focus to the front.
+ * it. Each object stands before a smoked-glass panel in a chrome frame, with
+ * the section's number and name on the glass; the vertebrae are smoked glass
+ * too, the nerve glowing through them. The spine turns to bring the section
+ * in focus to the front.
  */
 export type HelixScene = {
   /**
@@ -125,6 +133,93 @@ function vertebraGeometry(): BufferGeometry {
   return merged;
 }
 
+/** A rounded rectangle, centred. */
+function roundedRect(w: number, h: number, r: number): Shape {
+  const shape = new Shape();
+  const x = -w / 2;
+  const y = -h / 2;
+  shape.moveTo(x + r, y);
+  shape.lineTo(x + w - r, y);
+  shape.quadraticCurveTo(x + w, y, x + w, y + r);
+  shape.lineTo(x + w, y + h - r);
+  shape.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  shape.lineTo(x + r, y + h);
+  shape.quadraticCurveTo(x, y + h, x, y + h - r);
+  shape.lineTo(x, y + r);
+  shape.quadraticCurveTo(x, y, x + r, y);
+  return shape;
+}
+
+/** The panels behind the objects: size, and where the panel sits on the object's holder. */
+const PANEL = { w: 0.92, h: 1.18, r: 0.09, y: -0.1, z: -0.42 };
+
+function panelGeometries(): { glass: BufferGeometry; rim: BufferGeometry; face: BufferGeometry } {
+  const glass = new ExtrudeGeometry(roundedRect(PANEL.w - 0.03, PANEL.h - 0.03, PANEL.r - 0.015), {
+    depth: 0.036,
+    bevelEnabled: true,
+    bevelThickness: 0.008,
+    bevelSize: 0.008,
+    bevelSegments: 2,
+    curveSegments: 10,
+  });
+  glass.translate(0, 0, -0.018);
+  const frame = roundedRect(PANEL.w, PANEL.h, PANEL.r);
+  frame.holes.push(roundedRect(PANEL.w - 0.036, PANEL.h - 0.036, PANEL.r - 0.018));
+  const rim = new ExtrudeGeometry(frame, {
+    depth: 0.05,
+    bevelEnabled: true,
+    bevelThickness: 0.006,
+    bevelSize: 0.005,
+    bevelSegments: 2,
+    curveSegments: 10,
+  });
+  rim.translate(0, 0, -0.025);
+  const face = new PlaneGeometry(PANEL.w - 0.04, PANEL.h - 0.04);
+  face.translate(0, 0, 0.03);
+  return { glass, rim, face };
+}
+
+/** The number and name on a panel's glass, drawn in the page's own type. */
+function panelLabel(n: number, label: string, rtl: boolean, from: Element): CanvasTexture {
+  const W = 512;
+  const H = Math.round((W * (PANEL.h - 0.04)) / (PANEL.w - 0.04));
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  texture.anisotropy = 4;
+  const style = getComputedStyle(from);
+  const serif = style.getPropertyValue("--font-serif").trim() || "serif";
+  const arabic = style.getPropertyValue("--font-arabic").trim() || "sans-serif";
+  const mono = style.getPropertyValue("--font-mono").trim() || "monospace";
+  const draw = () => {
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.clearRect(0, 0, W, H);
+    const pad = 34;
+    ctx.direction = rtl ? "rtl" : "ltr";
+    ctx.textAlign = rtl ? "right" : "left";
+    const edge = rtl ? W - pad : pad;
+    ctx.fillStyle = "rgba(235,235,235,0.7)";
+    ctx.font = `500 22px ${mono}`;
+    ctx.textBaseline = "top";
+    ctx.fillText(String(n + 1).padStart(2, "0"), edge, pad);
+    // A hairline under the number, as on the page.
+    ctx.fillStyle = "rgba(235,235,235,0.28)";
+    ctx.fillRect(rtl ? W - pad - 60 : pad, pad + 34, 60, 1.5);
+    ctx.fillStyle = "#f2f2f2";
+    ctx.font = rtl ? `700 40px ${arabic}` : `italic 400 50px ${serif}`;
+    ctx.textBaseline = "alphabetic";
+    ctx.fillText(label, edge, H - pad - 4, W - pad * 2);
+    texture.needsUpdate = true;
+  };
+  draw();
+  // Draw again once the page's fonts are in.
+  document.fonts?.ready.then(draw).catch(() => {});
+  return texture;
+}
+
 function discGeometry(): BufferGeometry {
   const profile = [
     [0, -0.04],
@@ -171,7 +266,7 @@ const NERVE_FRAGMENT = /* glsl */ `
 export function createHelixScene(
   canvas: HTMLCanvasElement,
   sections: number,
-  options: { calm: boolean; bloom: boolean; rtl: boolean },
+  options: { calm: boolean; bloom: boolean; rtl: boolean; labels?: string[] },
 ): HelixScene {
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   renderer.toneMapping = ACESFilmicToneMapping;
@@ -195,6 +290,35 @@ export function createHelixScene(
   const vertebra = vertebraGeometry();
   const disc = discGeometry();
   const plain = new MeshStandardMaterial({ color: "#ffffff", metalness: 1, roughness: 0.38, envMapIntensity: 0.18 });
+  // Smoked glass: real transmission where the device can afford it (the background and
+  // the nerve seen darkened through it); elsewhere a dark see-through stand-in.
+  const glass = options.bloom
+    ? new MeshPhysicalMaterial({
+        color: "#c8c8c8",
+        metalness: 0,
+        roughness: 0.2,
+        transmission: 1,
+        thickness: 0.3,
+        ior: 1.5,
+        attenuationColor: new Color("#2e2e2e"),
+        attenuationDistance: 0.32,
+        clearcoat: 0.7,
+        clearcoatRoughness: 0.06,
+        envMapIntensity: 0.9,
+      })
+    : new MeshPhysicalMaterial({
+        color: "#262626",
+        metalness: 0.1,
+        roughness: 0.14,
+        transparent: true,
+        opacity: 0.55,
+        depthWrite: false,
+        clearcoat: 0.7,
+        envMapIntensity: 0.9,
+      });
+  const frameChrome = new MeshStandardMaterial({ color: "#ffffff", metalness: 1, roughness: 0.1, envMapIntensity: 0.85 });
+  // The transmission pass at half size: the glass is frosted anyway.
+  renderer.transmissionResolutionScale = 0.5;
   const cushion = new MeshStandardMaterial({ color: "#1d1d1d", metalness: 0.3, roughness: 0.55 });
   const bones: { mesh: Mesh; section: number }[] = [];
   const archPoints: Vector3[] = [];
@@ -204,7 +328,7 @@ export function createHelixScene(
     const s = k / PER; // in sections, fractional between them
     const y = top - s * GAP;
     const twist = s * TURN + Math.PI;
-    const mesh = new Mesh(vertebra, plain);
+    const mesh = new Mesh(vertebra, glass);
     mesh.position.y = y;
     mesh.rotation.y = twist;
     spine.add(mesh);
@@ -236,8 +360,17 @@ export function createHelixScene(
   // The sections' objects, each on a rod from its vertebra.
   const rodGeometry = new CylinderGeometry(0.014, 0.014, 1, 10);
   rodGeometry.rotateX(Math.PI / 2);
-  type Item = { holder: Group; mesh: Mesh; material: MeshStandardMaterial; geometry: BufferGeometry; on: number };
+  type Item = {
+    holder: Group;
+    mesh: Mesh;
+    material: MeshStandardMaterial;
+    geometry: BufferGeometry;
+    face: MeshBasicMaterial;
+    board: Group;
+    on: number;
+  };
   const items: Item[] = [];
+  const panel = panelGeometries();
   for (let i = 0; i < sections; i += 1) {
     const make = OBJECTS[i % OBJECTS.length];
     const geometry = buildObject(make, 0.78);
@@ -257,7 +390,20 @@ export function createHelixScene(
     arm.add(holder);
     const mesh = new Mesh(geometry, material);
     holder.add(mesh);
-    items.push({ holder, mesh, material, geometry, on: i === 0 ? 1 : 0 });
+    // The panel the object stands before, the rod running into it.
+    const board = new Group();
+    board.position.set(0, PANEL.y, PANEL.z);
+    board.add(new Mesh(panel.glass, glass), new Mesh(panel.rim, frameChrome));
+    const face = new MeshBasicMaterial({
+      map: panelLabel(i, options.labels?.[i] ?? "", options.rtl, canvas),
+      transparent: true,
+      depthWrite: false,
+      toneMapped: false,
+      opacity: 0.4,
+    });
+    board.add(new Mesh(panel.face, face));
+    holder.add(board);
+    items.push({ holder, mesh, material, geometry, face, board, on: i === 0 ? 1 : 0 });
   }
 
   const composer = new EffectComposer(renderer, new WebGLRenderTarget(1, 1, { samples: 4, type: HalfFloatType }));
@@ -365,8 +511,12 @@ export function createHelixScene(
     items.forEach((item, i) => {
       const target = i === focus ? 1 : 0;
       item.on = live ? item.on + (target - item.on) * (1 - Math.exp(-5 * dt)) : target;
-      item.holder.scale.setScalar(0.8 + item.on * 0.55);
+      // The object grows in focus; its panel only a little, so the spine is never buried.
+      const grow = 0.8 + item.on * 0.35;
+      item.holder.scale.setScalar(grow);
+      item.board.scale.setScalar((0.8 + item.on * 0.16) / grow);
       item.material.envMapIntensity = 0.35 + item.on * 1.25;
+      item.face.opacity = 0.4 + item.on * 0.6;
       // The focused object turns on its own axis; the rest sway a little.
       item.mesh.rotation.y += dt * (0.25 + item.on * 0.9) * live;
       item.mesh.rotation.x = Math.sin(time * 0.6 + i) * 0.08 * live;
@@ -397,13 +547,18 @@ export function createHelixScene(
 
   const raycaster = new Raycaster();
   const ndc = new Vector2();
-  const targets: Object3D[] = [...items.map((item) => item.mesh), ...bones.map((bone) => bone.mesh)];
+  const targets: Object3D[] = [...items.map((item) => item.holder), ...bones.map((bone) => bone.mesh)];
   const hit = (x: number, y: number) => {
     ndc.set((x / width) * 2 - 1, -(y / height) * 2 + 1);
     raycaster.setFromCamera(ndc, camera);
-    const found = raycaster.intersectObjects(targets, false)[0];
+    // An object or its panel: either is the section.
+    const found = raycaster.intersectObjects(targets, true)[0];
     if (!found) return -1;
-    const item = items.findIndex((it) => it.mesh === found.object);
+    const item = items.findIndex((it) => {
+      let o: Object3D | null = found.object;
+      while (o && o !== it.holder) o = o.parent;
+      return o === it.holder;
+    });
     if (item >= 0) return item;
     return bones.find((bone) => bone.mesh === found.object)?.section ?? -1;
   };
@@ -428,10 +583,13 @@ export function createHelixScene(
     hit,
     resize,
     dispose: () => {
-      [vertebra, disc, nerveGeometry, rodGeometry, ...items.map((item) => item.geometry)].forEach((geometry) =>
-        geometry.dispose(),
+      [vertebra, disc, nerveGeometry, rodGeometry, panel.glass, panel.rim, panel.face, ...items.map((item) => item.geometry)].forEach(
+        (geometry) => geometry.dispose(),
       );
-      [plain, cushion, nerveMaterial, ...items.map((item) => item.material)].forEach((material) => material.dispose());
+      items.forEach((item) => item.face.map?.dispose());
+      [plain, cushion, glass, frameChrome, nerveMaterial, ...items.flatMap((item) => [item.material, item.face])].forEach(
+        (material) => material.dispose(),
+      );
       environment.dispose();
       composer.dispose();
       renderer.dispose();

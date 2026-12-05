@@ -5,6 +5,8 @@ import { createHelixScene, type HelixScene } from "./helix-scene";
 
 type Props = {
   sections: number;
+  /** The sections' names, for their panels. */
+  labels: string[];
   calm: boolean;
   bloom: boolean;
   rtl: boolean;
@@ -13,7 +15,7 @@ type Props = {
 };
 
 /** Mounts the chrome helix on a canvas. Loaded with next/dynamic, so three.js is not in the first bundle. */
-export default function HelixCanvas({ sections, calm, bloom, rtl, onScene, onFail }: Props) {
+export default function HelixCanvas({ sections, labels, calm, bloom, rtl, onScene, onFail }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -21,7 +23,7 @@ export default function HelixCanvas({ sections, calm, bloom, rtl, onScene, onFai
     if (!canvas) return;
     let scene: HelixScene;
     try {
-      scene = createHelixScene(canvas, sections, { calm, bloom, rtl });
+      scene = createHelixScene(canvas, sections, { calm, bloom, rtl, labels });
     } catch (error) {
       onFail(error);
       return;
@@ -40,7 +42,7 @@ export default function HelixCanvas({ sections, calm, bloom, rtl, onScene, onFai
       canvas.removeEventListener("webglcontextlost", onLost);
       scene.dispose();
     };
-  }, [sections, calm, bloom, rtl, onScene, onFail]);
+  }, [sections, labels, calm, bloom, rtl, onScene, onFail]);
 
   return <canvas ref={ref} className="helix__canvas" aria-hidden />;
 }

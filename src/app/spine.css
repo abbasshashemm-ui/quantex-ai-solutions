@@ -325,11 +325,6 @@
   .helix[data-follow].is-ready .helix__leader {
     opacity: calc(1 - var(--dock, 0) * 2);
   }
-  .helix[data-follow].is-ready .helix__tag {
-    display: flex;
-    z-index: 2;
-    opacity: calc(var(--dock, 0) * 2 - 1);
-  }
   .ai-page:has(.helix[data-follow]) .ai-page__content {
     position: relative;
     z-index: 1;
