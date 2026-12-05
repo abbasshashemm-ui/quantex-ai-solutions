@@ -305,6 +305,48 @@
   }
 }
 
+/* Wide screens, motion allowed: the spine stays on screen while the page is read.
+   Scrolling out of the opening moves it aside (--dock runs 0 to 1); the page
+   then takes the other side. */
+@media (min-width: 1024px) {
+  .helix[data-follow] .helix__stage {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    height: auto;
+    margin: 0;
+  }
+  .helix[data-follow] .helix__stage::before {
+    width: calc(46% + var(--dock, 0) * 12%);
+  }
+  .helix[data-follow] .helix__stage::after {
+    opacity: calc(1 - var(--dock, 0));
+  }
+  .helix[data-follow].is-ready .helix__leader {
+    opacity: calc(1 - var(--dock, 0) * 2);
+  }
+  .helix[data-follow].is-ready .helix__tag {
+    display: flex;
+    z-index: 2;
+    opacity: calc(var(--dock, 0) * 2 - 1);
+  }
+  .ai-page:has(.helix[data-follow]) .ai-page__content {
+    position: relative;
+    z-index: 1;
+    max-width: none;
+    width: min(54%, 50rem);
+    margin-inline: clamp(2rem, 4vw, 4rem) 0;
+    padding-inline: 0;
+  }
+  /* The capabilities' pyramid takes the column's width, above its list. */
+  .ai-page:has(.helix[data-follow]) .cap-stack {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ai-page:has(.helix[data-follow]) .cap-stack .cap-stack__stage {
+    max-width: 34rem;
+  }
+}
+
 /* ——— Capabilities: the pyramid's layers ——— */
 .cap-stack {
   display: grid;

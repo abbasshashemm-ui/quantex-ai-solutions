@@ -59,6 +59,14 @@ export type HelixScene = {
   setHover: (i: number) => void;
   /** How fast the spine turns: 1 on its own, slower while the visitor points at it. */
   setPace: (pace: number) => void;
+  /**
+   * Follow the page: where the reader is, in sections (2.5 is halfway through
+   * the third), so the spine turns and the camera rides with the scroll. Null:
+   * turn on its own again.
+   */
+  setTrack: (reading: number | null) => void;
+  /** 0: the spine in the middle of the canvas; 1: moved aside (away from the copy) while the page is read. */
+  setDock: (dock: number) => void;
   /** The section whose object (or vertebra) is under the point (CSS pixels), or -1. */
   hit: (x: number, y: number) => number;
   resize: () => void;
@@ -286,6 +294,8 @@ export function createHelixScene(
   let spin = 0;
   // Down the spine (1) or back up it (-1): the reading runs to the end and turns back.
   let way = 1;
+  let track: number | null = null;
+  let dock = 0;
   let lastTime = -1;
   let ride = 0;
   const orbit = { x: 0, y: 0 };
@@ -299,15 +309,17 @@ export function createHelixScene(
     const live = options.calm ? 0 : 1;
 
     // The front: facing the camera, just off the spine's line (towards the index), so the
-    // object passing it crosses the clear middle of the screen.
-    const side = options.rtl ? -0.12 : 0.12;
+    // object passing it crosses the clear middle of the screen. With the spine moved aside,
+    // it swings round towards the page instead, into the space between the two.
+    const side = (options.rtl ? -1 : 1) * (0.12 - dock * 0.57);
     // Where the turning has got to, in sections: section i faces the front at reading i.
     const readingOf = (s: number) => (side - s) / TURN;
     const spinFor = (r: number) => side - r * TURN;
-    if (held >= 0 || !live || firstFrame) {
-      // Screw along to that object until it faces the camera, and stay.
-      const goal = spinFor(held >= 0 ? held : focus);
-      spin = firstFrame || !live ? goal : spin + (goal - spin) * (1 - Math.exp(-2.6 * dt));
+    if (held >= 0 || track !== null || !live || firstFrame) {
+      // Screw along to that object (or to where the reader is) until it faces the camera, and stay.
+      const goal = spinFor(held >= 0 ? held : track !== null ? MathUtils.clamp(track, 0, sections - 1) : focus);
+      const rate = held < 0 && track !== null ? 5 : 2.6;
+      spin = firstFrame || !live ? goal : spin + (goal - spin) * (1 - Math.exp(-rate * dt));
       paceNow = 0;
     } else {
       // Always turning, the objects coming round one after another; slower while pointed at.
@@ -344,6 +356,10 @@ export function createHelixScene(
       Math.cos(orbit.x) * distance,
     );
     camera.lookAt(0, ride, 0);
+    // Moved aside while the page is read: shift the picture, not the camera, so the spine keeps its angle.
+    const shift = dock * 0.3 * (options.rtl ? -1 : 1);
+    if (shift !== 0) camera.setViewOffset(width, height, -shift * width, 0, width, height);
+    else if (camera.view?.enabled) camera.clearViewOffset();
     scene.environmentRotation.set(0.3, 0.6 + time * 0.04 * live, 0, "XYZ");
 
     items.forEach((item, i) => {
@@ -399,6 +415,12 @@ export function createHelixScene(
     },
     setHover: (i: number) => {
       hover = i;
+    },
+    setTrack: (reading: number | null) => {
+      track = reading;
+    },
+    setDock: (value: number) => {
+      dock = MathUtils.clamp(value, 0, 1);
     },
     setPace: (value: number) => {
       pace = value;

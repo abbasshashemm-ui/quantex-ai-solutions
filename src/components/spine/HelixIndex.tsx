@@ -18,8 +18,11 @@ export type HelixSection = { id: string; label: string };
  * of sections on the other side. The spine never stops turning, bringing
  * the sections past the front one after another; pointing at it slows it to a
  * crawl, pointing at a name stops that section at the front, and a click
- * goes to the section. Without hardware WebGL the still mark stands in and
- * the list does the work.
+ * goes to the section. On wide screens the spine then stays with the reader:
+ * scrolling out of the opening moves it aside, and from there the page drives
+ * it, the camera riding down the vertebrae and each section's object turning
+ * to the front while that section is read. Without hardware WebGL the still
+ * mark stands in and the list does the work.
  */
 export function HelixIndex({
   sections,
@@ -86,7 +89,40 @@ export function HelixIndex({
     const tag = el.querySelector<HTMLElement>("[data-tag]");
     const leader = el.querySelector<HTMLElement>("[data-leader]");
     if (!stage) return;
+    const article = el.closest("article");
     const pointer = { x: 0, y: 0 };
+    // Wide screens, motion allowed: the spine stays on screen and follows the page.
+    const wideQuery = window.matchMedia("(min-width: 1024px)");
+    let follow = false;
+    let lastDock = -1;
+    const setFollow = () => {
+      follow = wideQuery.matches && !calm;
+      if (follow) el.dataset.follow = "";
+      else {
+        delete el.dataset.follow;
+        el.style.removeProperty("--dock");
+        stage.style.opacity = "";
+        stage.style.visibility = "";
+        lastDock = -1;
+        scene.current?.setDock(0);
+        scene.current?.setTrack(null);
+      }
+    };
+    setFollow();
+    wideQuery.addEventListener("change", setFollow);
+    /** Where the reader is, in sections: within section i it runs from i - 0.5 to i + 0.5. */
+    const readingNow = () => {
+      const line = window.innerHeight * 0.45;
+      const end = article?.getBoundingClientRect().bottom ?? Infinity;
+      let reading = 0;
+      for (let i = 0; i < sections.length; i += 1) {
+        const top = document.getElementById(sections[i].id)?.getBoundingClientRect().top ?? Infinity;
+        if (top > line) break;
+        const next = i + 1 < sections.length ? document.getElementById(sections[i + 1].id)?.getBoundingClientRect().top ?? end : end;
+        reading = i - 0.5 + MathClamp((line - top) / Math.max(1, next - top), 0, 1);
+      }
+      return MathClamp(reading, 0, sections.length - 1);
+    };
     let raf = 0;
     let last = 0;
     let time = 0;
@@ -99,7 +135,24 @@ export function HelixIndex({
       last = now;
       time += dt;
       const s = scene.current;
-      if (s) {
+      let dock = 0;
+      let gone = 0;
+      if (s && follow) {
+        const h = window.innerHeight;
+        // Out of the opening, the spine moves aside; as the page ends, it fades before the footer.
+        dock = MathClamp(-el.getBoundingClientRect().top / (h * 0.5), 0, 1);
+        const bottom = article?.getBoundingClientRect().bottom ?? Infinity;
+        gone = MathClamp((h * 1.3 - bottom) / (h * 0.3), 0, 1);
+        if (Math.abs(dock - lastDock) > 0.001) {
+          lastDock = dock;
+          el.style.setProperty("--dock", dock.toFixed(3));
+        }
+        stage.style.opacity = gone > 0 ? String(1 - gone) : "";
+        stage.style.visibility = gone >= 1 ? "hidden" : "";
+        s.setDock(dock);
+        s.setTrack(dock > 0.02 ? readingNow() : null);
+      }
+      if (s && gone < 1) {
         const box = s.render(time, pointer);
         // The spine is always turning: follow whichever object it brings to the front.
         if (box.focus !== focusRef.current) {
@@ -112,11 +165,13 @@ export function HelixIndex({
           brackets.style.width = `${box.w + pad * 2}px`;
           brackets.style.height = `${box.h + pad * 2}px`;
         }
-        const wide = window.innerWidth >= 1024;
+        // Wide screens: a leader to the index in the opening; once the spine is aside, the name beside the object.
+        const wide = window.innerWidth >= 1024 && dock < 0.5;
         if (tag && !wide) {
-          // Phones: the name under the object, kept inside the stage.
+          // Phones: under the object; wide screens (the spine aside): over it, clear of the chat button.
           const x = MathClamp(box.x + box.w / 2 - tag.offsetWidth / 2, 8, stage.clientWidth - tag.offsetWidth - 8);
-          tag.style.transform = `translate(${x}px, ${box.y + box.h + pad + 8}px)`;
+          const y = dock > 0 ? Math.max(88, box.y - pad - 10 - tag.offsetHeight) : box.y + box.h + pad + 8;
+          tag.style.transform = `translate(${x}px, ${y}px)`;
         }
         if (leader && wide) {
           // Wide screens: a hairline from the object to its name in the index.
@@ -192,6 +247,11 @@ export function HelixIndex({
       cancelAnimationFrame(raf);
       io.disconnect();
       window.removeEventListener("pointermove", onMove);
+      wideQuery.removeEventListener("change", setFollow);
+      delete el.dataset.follow;
+      el.style.removeProperty("--dock");
+      stage.style.opacity = "";
+      stage.style.visibility = "";
       stage.removeEventListener("pointermove", onHover);
       stage.removeEventListener("pointerleave", onLeave);
       stage.removeEventListener("click", onClick);
