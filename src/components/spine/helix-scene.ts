@@ -31,6 +31,7 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { createStudioEnvironment } from "@/components/hero/chrome-environment";
+import { MotionBlurPass } from "@/components/story/motion-blur";
 import { createGlow } from "@/components/story/glow";
 import { untoned } from "@/components/story/pyramid-scene";
 import { bevel, buildObject, merge, type ObjectKind } from "@/components/stage/objects";
@@ -44,10 +45,20 @@ import { bevel, buildObject, merge, type ObjectKind } from "@/components/stage/o
  * it. The spine turns to bring the section in focus to the front.
  */
 export type HelixScene = {
-  /** Draw a frame. Returns the focused object's box on the canvas, in CSS pixels. */
-  render: (time: number, pointer: { x: number; y: number }) => { x: number; y: number; w: number; h: number };
-  /** Bring section `i` to the front. */
-  setFocus: (i: number) => void;
+  /**
+   * Draw a frame. Returns the object in focus (the one held, pointed at, or
+   * passing the front) and its box on the canvas, in CSS pixels.
+   */
+  render: (
+    time: number,
+    pointer: { x: number; y: number },
+  ) => { focus: number; x: number; y: number; w: number; h: number };
+  /** Turn section `i` to the front and stop there (-1: keep turning). */
+  setHeld: (i: number) => void;
+  /** The object under the pointer, lit while the spine crawls past (-1: none). */
+  setHover: (i: number) => void;
+  /** How fast the spine turns: 1 on its own, slower while the visitor points at it. */
+  setPace: (pace: number) => void;
   /** The section whose object (or vertebra) is under the point (CSS pixels), or -1. */
   hit: (x: number, y: number) => number;
   resize: () => void;
@@ -243,6 +254,8 @@ export function createHelixScene(
 
   const composer = new EffectComposer(renderer, new WebGLRenderTarget(1, 1, { samples: 4, type: HalfFloatType }));
   composer.addPass(new RenderPass(scene, camera));
+  // Motion blur where the device can afford it (the same devices that get the glow).
+  if (options.bloom) composer.addPass(new MotionBlurPass());
   if (options.bloom) composer.addPass(createGlow(0.26, 0.45, 1.4));
   composer.addPass(new OutputPass());
 
@@ -260,6 +273,12 @@ export function createHelixScene(
   };
   resize();
 
+  /** Radians a second: one section comes round every three seconds or so. */
+  const DRIFT = 0.3;
+  let held = -1;
+  let hover = -1;
+  let pace = 1;
+  let paceNow = 1;
   let focus = 0;
   let spin = 0;
   let lastTime = -1;
@@ -273,12 +292,31 @@ export function createHelixScene(
     lastTime = time;
     const live = options.calm ? 0 : 1;
 
-    // Turn the spine (the shorter way round) until the focused object faces the camera.
-    // A little to one side of the spine (towards the copy's far side), not hidden in front of it.
-    const goal = -bearingOf(focus) + (options.rtl ? -0.75 : 0.75);
-    const delta = Math.atan2(Math.sin(goal - spin), Math.cos(goal - spin));
-    spin = firstFrame || !live ? goal : spin + delta * (1 - Math.exp(-2.6 * dt));
-    spine.rotation.y = spin + Math.sin(time * 0.35) * 0.05 * live;
+    // The front: a little to one side of the spine (towards the copy's far side).
+    const side = options.rtl ? -0.75 : 0.75;
+    const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+    if (held >= 0 || !live || firstFrame) {
+      // Turn (the shorter way round) until that object faces the camera, and stay.
+      const goal = -bearingOf(held >= 0 ? held : focus) + side;
+      spin = firstFrame || !live ? goal : spin + wrap(goal - spin) * (1 - Math.exp(-2.6 * dt));
+      paceNow = 0;
+    } else {
+      // Always turning, the objects coming round one after another; slower while pointed at.
+      paceNow += (pace - paceNow) * (1 - Math.exp(-2.5 * dt));
+      spin -= DRIFT * paceNow * dt;
+    }
+    spine.rotation.y = spin;
+    // The object nearest the front.
+    let front = 0;
+    let best = Infinity;
+    for (let i = 0; i < sections; i += 1) {
+      const d = Math.abs(wrap(spin + bearingOf(i) - side));
+      if (d < best) {
+        best = d;
+        front = i;
+      }
+    }
+    focus = held >= 0 ? held : hover >= 0 ? hover : front;
 
     orbit.x += (pointer.x * 0.25 * live - orbit.x) * (1 - Math.exp(-3 * dt));
     orbit.y += (pointer.y * 0.2 * live - orbit.y) * (1 - Math.exp(-3 * dt));
@@ -326,7 +364,7 @@ export function createHelixScene(
       x1 = Math.max(x1, sx);
       y1 = Math.max(y1, sy);
     }
-    return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+    return { focus, x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
   };
 
   const raycaster = new Raycaster();
@@ -344,8 +382,14 @@ export function createHelixScene(
 
   return {
     render,
-    setFocus: (i: number) => {
-      focus = MathUtils.clamp(i, 0, sections - 1);
+    setHeld: (i: number) => {
+      held = i < 0 ? -1 : MathUtils.clamp(i, 0, sections - 1);
+    },
+    setHover: (i: number) => {
+      hover = i;
+    },
+    setPace: (value: number) => {
+      pace = value;
     },
     hit,
     resize,

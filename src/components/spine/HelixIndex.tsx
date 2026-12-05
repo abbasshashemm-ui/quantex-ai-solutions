@@ -12,14 +12,12 @@ const HelixCanvas = dynamic(() => import("./HelixCanvas"), { ssr: false });
 
 export type HelixSection = { id: string; label: string };
 
-/** How long each section holds the front while nobody is pointing. */
-const DWELL = 3.2;
-
 /**
  * The page's opening and its index: the copy on one side, a chrome spine in
  * the middle with one object per section spiralling round it, and the list
- * of sections on the other side. The spine turns to bring each section to the
- * front in turn; pointing at an object or a name holds it there, and a click
+ * of sections on the other side. The spine never stops turning, bringing
+ * the sections past the front one after another; pointing at it slows it to a
+ * crawl, pointing at a name stops that section at the front, and a click
  * goes to the section. Without hardware WebGL the still mark stands in and
  * the list does the work.
  */
@@ -46,18 +44,19 @@ export function HelixIndex({
   const [calm, setCalm] = useState(false);
   const [bloom, setBloom] = useState(true);
   const [focus, setFocus] = useState(0);
-  const held = useRef(-1);
   const focusRef = useRef(0);
 
-  const choose = useCallback((i: number) => {
-    focusRef.current = i;
-    setFocus(i);
-    scene.current?.setFocus(i);
+  /** Hold section `i` at the front (-1: let the spine turn again). */
+  const hold = useCallback((i: number) => {
+    scene.current?.setHeld(i);
+  }, []);
+  /** Slow the spine while the visitor points at it or its index. */
+  const slow = useCallback((on: boolean) => {
+    scene.current?.setPace(on ? 0.12 : 1);
   }, []);
 
   const onScene = useCallback((s: HelixScene | null) => {
     scene.current = s;
-    s?.setFocus(focusRef.current);
   }, []);
   const onFail = useCallback(() => {
     scene.current = null;
@@ -91,7 +90,6 @@ export function HelixIndex({
     let raf = 0;
     let last = 0;
     let time = 0;
-    let dwell = 0;
     let visible = false;
     let drew = false;
 
@@ -100,17 +98,14 @@ export function HelixIndex({
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
       last = now;
       time += dt;
-      // Nobody pointing: the next section comes round.
-      if (held.current < 0 && !calm) {
-        dwell += dt;
-        if (dwell > DWELL) {
-          dwell = 0;
-          choose((focusRef.current + 1) % sections.length);
-        }
-      } else dwell = 0;
       const s = scene.current;
       if (s) {
         const box = s.render(time, pointer);
+        // The spine is always turning: follow whichever object it brings to the front.
+        if (box.focus !== focusRef.current) {
+          focusRef.current = box.focus;
+          setFocus(box.focus);
+        }
         const pad = 12;
         if (brackets) {
           brackets.style.transform = `translate(${box.x - pad}px, ${box.y - pad}px)`;
@@ -165,24 +160,26 @@ export function HelixIndex({
         pointer.y = (event.clientY / window.innerHeight) * 2 - 1;
       }
     };
+    // Pointing at the spine slows it to a crawl; the object under the pointer lights up.
     const onHover = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return;
       const i = at(event);
       stage.style.cursor = i >= 0 ? "pointer" : "";
-      if (i >= 0 && i !== focusRef.current) choose(i);
-      held.current = i;
+      scene.current?.setHover(i);
+      slow(true);
     };
     const onLeave = () => {
-      held.current = -1;
+      scene.current?.setHover(-1);
+      slow(false);
       stage.style.cursor = "";
     };
     const onClick = (event: MouseEvent) => {
       const i = at(event);
       if (i < 0) return;
-      // A tap on a phone first brings the section round; a second tap goes.
-      if (i !== focusRef.current) {
-        choose(i);
-        held.current = i;
+      // A tap on a phone first stops the section at the front; a second tap goes.
+      const touch = (event as PointerEvent).pointerType !== "mouse";
+      if (touch && i !== focusRef.current) {
+        hold(i);
         return;
       }
       document.getElementById(sections[i].id)?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
@@ -199,7 +196,7 @@ export function HelixIndex({
       stage.removeEventListener("pointerleave", onLeave);
       stage.removeEventListener("click", onClick);
     };
-  }, [webgl, calm, sections, choose, rtl]);
+  }, [webgl, calm, sections, hold, slow, rtl]);
 
   const current = sections[focus];
   return (
@@ -226,7 +223,12 @@ export function HelixIndex({
 
       <span className="helix__leader" data-leader aria-hidden />
 
-      <nav className="helix__index" aria-label={label}>
+      <nav
+        className="helix__index"
+        aria-label={label}
+        onPointerEnter={() => slow(true)}
+        onPointerLeave={() => slow(false)}
+      >
         <ol>
           {sections.map((s, i) => (
             <li key={s.id} style={{ "--i": i } as CSSProperties}>
@@ -235,20 +237,10 @@ export function HelixIndex({
                 data-row={i}
                 data-interactive
                 aria-current={ready && i === focus ? "true" : undefined}
-                onPointerEnter={() => {
-                  held.current = i;
-                  choose(i);
-                }}
-                onPointerLeave={() => {
-                  held.current = -1;
-                }}
-                onFocus={() => {
-                  held.current = i;
-                  choose(i);
-                }}
-                onBlur={() => {
-                  held.current = -1;
-                }}
+                onPointerEnter={() => hold(i)}
+                onPointerLeave={() => hold(-1)}
+                onFocus={() => hold(i)}
+                onBlur={() => hold(-1)}
               >
                 <span className="helix__n">{String(i + 1).padStart(2, "0")}</span>
                 <span className="helix__label">{s.label}</span>

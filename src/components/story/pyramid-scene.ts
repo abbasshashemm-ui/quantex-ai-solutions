@@ -21,6 +21,7 @@ import {
 } from "three";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { MotionBlurPass } from "@/components/story/motion-blur";
 import { createGlow } from "@/components/story/glow";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { createStudioEnvironment } from "@/components/hero/chrome-environment";
@@ -274,6 +275,8 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
     new WebGLRenderTarget(1, 1, { samples: 4, type: HalfFloatType }),
   );
   composer.addPass(new RenderPass(scene, camera));
+  // Motion blur where the device can afford it (the same devices that get the glow).
+  if (options.depthOfField) composer.addPass(new MotionBlurPass());
   // A soft glow on the brightest highlights only. It replaces depth of field,
   // whose blur smeared halos round the chrome and doubled the thin tubes.
   // Skipped on low-power devices (the depthOfField flag).
