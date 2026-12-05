@@ -86,6 +86,7 @@ export function ContactForm({
     const validationError = validateContactForm(sanitized);
     if (validationError) {
       setError(validationError);
+      window.dispatchEvent(new Event("contact:invalid"));
       return;
     }
 
@@ -102,6 +103,7 @@ export function ContactForm({
     });
 
     window.open(url, "_blank", "noopener,noreferrer");
+    window.dispatchEvent(new Event("contact:sent"));
   };
 
   return (

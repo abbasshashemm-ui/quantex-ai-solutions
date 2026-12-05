@@ -6,6 +6,7 @@ import { CONTACT_EN } from "@/lib/i18n/contact-en";
 import type { LocalizedContact } from "@/lib/i18n/types";
 import { bookCallHref, CONTACT_CHANNELS } from "@/lib/site/contact";
 import { ContactForm } from "./ContactForm";
+import { ContactBubble } from "@/components/stage/ContactBubble";
 
 function ContactIcon({ id }: { id: string }) {
   const className = "h-4 w-4 text-foreground/90";
@@ -155,6 +156,7 @@ export function ContactSection({
 
         <div className="contact-page__layout mt-10 grid gap-8 lg:mt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] lg:gap-10 xl:gap-14">
           <aside className="space-y-6">
+            <ContactBubble rtl={rtl} />
             <ul className="space-y-5">
               {CONTACT_CHANNELS.map((channel) => {
                 const content = (

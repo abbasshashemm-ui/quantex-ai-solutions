@@ -102,7 +102,7 @@ export function Footer() {
         </div>
       </div>
       {/* The page ends on the name, edge to edge, in chrome. */}
-      <p className="footer-mark" aria-hidden>
+      <p className="footer-mark" data-glint aria-hidden>
         Quantex
       </p>
     </footer>

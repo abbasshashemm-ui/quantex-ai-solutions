@@ -16,6 +16,7 @@ import "./scan.css";
 import "./sweep.css";
 import "./faq.css";
 import "./spine.css";
+import "./stage.css";
 import "./system.css";
 
 export const rootViewport: Viewport = {

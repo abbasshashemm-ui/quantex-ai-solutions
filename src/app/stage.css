@@ -1,0 +1,441 @@
+/* ——— The shared stage: one canvas over the page, drawing each view in its box ——— */
+.stage-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.stage-view {
+  position: relative;
+}
+
+.stage-view__poster {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transition: opacity 0.5s ease;
+}
+
+.stage-view__poster img {
+  width: 56%;
+  height: auto;
+  max-height: 80%;
+  object-fit: contain;
+}
+
+.stage-view[data-live] > .stage-view__poster {
+  opacity: 0;
+}
+
+/* ——— Service page: the hero object ——— */
+.service-object {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 1 / 1;
+  max-height: min(28rem, 70svh);
+  width: 100%;
+}
+
+.service-object__stage {
+  position: absolute;
+  inset: 0;
+}
+
+.service-object__lock {
+  position: absolute;
+  inset: 8%;
+  pointer-events: none;
+  --c: rgb(235 235 235 / 0.4);
+  background:
+    linear-gradient(var(--c), var(--c)) top left / 14px 1px,
+    linear-gradient(var(--c), var(--c)) top left / 1px 14px,
+    linear-gradient(var(--c), var(--c)) top right / 14px 1px,
+    linear-gradient(var(--c), var(--c)) top right / 1px 14px,
+    linear-gradient(var(--c), var(--c)) bottom left / 14px 1px,
+    linear-gradient(var(--c), var(--c)) bottom left / 1px 14px,
+    linear-gradient(var(--c), var(--c)) bottom right / 14px 1px,
+    linear-gradient(var(--c), var(--c)) bottom right / 1px 14px;
+  background-repeat: no-repeat;
+}
+
+/* "What you get" on its own: two columns where there is room. */
+@media (min-width: 1024px) {
+  .service-page__panels ul {
+    columns: 2;
+    column-gap: 3rem;
+  }
+  .service-page__panels li {
+    break-inside: avoid;
+    margin-bottom: 0.875rem;
+  }
+}
+
+/* ——— Service page: How it works, the object coming apart ——— */
+.service-steps {
+  margin-top: 3.5rem;
+}
+
+.service-steps__body {
+  display: grid;
+  gap: 1rem;
+}
+
+.service-steps__hold {
+  position: sticky;
+  top: 4.5rem;
+  z-index: 1;
+  height: 38svh;
+  background: linear-gradient(#161616 88%, rgb(22 22 22 / 0));
+}
+
+.service-steps__stage {
+  position: absolute;
+  inset: 0;
+}
+
+.service-steps__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.service-steps__list li {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  align-content: center;
+  min-height: 42svh;
+  border-top: 1px solid rgb(235 235 235 / 0.12);
+  padding-block: 1.5rem;
+  opacity: 0.42;
+  transition: opacity 0.4s ease;
+}
+
+.service-steps__list li[aria-current] {
+  opacity: 1;
+}
+
+.service-steps__n {
+  grid-row: span 2;
+  font: 500 0.75rem/1.6 var(--font-plex-mono), ui-monospace, monospace;
+  letter-spacing: 0.12em;
+  color: rgb(235 235 235 / 0.6);
+}
+
+.service-steps__label {
+  margin: 0;
+  font-family: var(--font-serif), serif;
+  font-weight: 400;
+  font-size: clamp(2rem, 6vw, 3.5rem);
+  line-height: 1;
+}
+
+.service-steps__list li[aria-current] .service-steps__label {
+  background: linear-gradient(180deg, #fff 0%, #cfcfcf 38%, #6d6d6d 52%, #e8e8e8 70%, #9a9a9a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.service-steps__detail {
+  margin: 0.75rem 0 0;
+  max-width: 34rem;
+  color: rgb(235 235 235 / 0.8);
+  line-height: 1.65;
+}
+
+@media (min-width: 1024px) {
+  .service-steps {
+    margin-top: 5rem;
+  }
+  .service-steps__body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 3rem;
+    align-items: start;
+  }
+  .service-steps__hold {
+    top: 15svh;
+    height: 70svh;
+    background: none;
+  }
+  .service-steps__list li {
+    min-height: 60svh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .service-steps__list li {
+    transition: none;
+  }
+}
+
+.rtl-page .service-steps__label {
+  font-family: var(--font-arabic), system-ui, sans-serif;
+  font-weight: 600;
+  font-size: clamp(1.75rem, 5vw, 2.75rem);
+}
+
+/* ——— Contact: the bubble that answers the form ——— */
+.contact-bubble {
+  position: relative;
+  height: clamp(12rem, 34vw, 18rem);
+}
+
+.contact-bubble__stage {
+  position: absolute;
+  inset: 0;
+}
+
+@media (min-width: 1024px) {
+  .contact-bubble {
+    height: 20rem;
+  }
+}
+
+/* ——— Pricing: a chrome block over each plan ——— */
+.price-blocks {
+  position: relative;
+  height: 7rem;
+  margin-top: 1.5rem;
+}
+
+.price-blocks__stage {
+  position: absolute;
+  inset: 0;
+}
+
+@media (min-width: 768px) {
+  .price-blocks {
+    height: 10rem;
+  }
+}
+
+/* The plan in focus: its features light up one after another, like its slabs. */
+.price-col__features li {
+  transition: color 0.3s ease;
+}
+
+.price-col.is-active .price-col__features li {
+  color: #fff;
+}
+
+.price-col.is-active .price-col__features li:nth-child(2) { transition-delay: 0.08s; }
+.price-col.is-active .price-col__features li:nth-child(3) { transition-delay: 0.16s; }
+.price-col.is-active .price-col__features li:nth-child(4) { transition-delay: 0.24s; }
+.price-col.is-active .price-col__features li:nth-child(5) { transition-delay: 0.32s; }
+.price-col.is-active .price-col__features li:nth-child(n + 6) { transition-delay: 0.4s; }
+
+/* ——— Site check: the chrome page being read ——— */
+.site-scan {
+  position: relative;
+  margin: 0;
+}
+
+.site-scan__stage {
+  height: clamp(18rem, 52vw, 26rem);
+}
+
+.site-scan__stage .stage-view__poster {
+  place-items: start;
+}
+
+.site-scan__stage .stage-view__poster > * {
+  width: 100%;
+  max-width: 36rem;
+}
+
+.site-scan__caption {
+  margin-top: 0.5rem;
+  font: 500 0.6875rem/1.4 var(--font-text), system-ui, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(235 235 235 / 0.6);
+}
+
+/* Without WebGL there is nothing to show once the report is in. */
+.site-scan__stage[data-off]:not(:has(.stage-view__poster)),
+.site-scan:has(.site-scan__stage[data-off]) .site-scan__caption {
+  display: none;
+}
+
+/* ——— Case study: the drawing being checked ——— */
+.plan-check {
+  margin: 3.5rem 0 0;
+}
+
+.plan-check__stage {
+  height: clamp(18rem, 48vw, 34rem);
+}
+
+.plan-check__caption,
+.lebanon-map__name {
+  font: 500 0.6875rem/1.4 var(--font-text), system-ui, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(235 235 235 / 0.6);
+}
+
+/* Space is kept while a scene may still load; it closes only where 3D cannot run. */
+.plan-check:has(.plan-check__stage[data-off]),
+.lebanon-map:has(.lebanon-map__stage[data-off]),
+.contact-bubble:has(.contact-bubble__stage[data-off]),
+.price-blocks:has(.price-blocks__stage[data-off]),
+.shattered-mark[data-off],
+.article-object[data-off] {
+  display: none;
+}
+
+.article-head:has(.article-object[data-off]) {
+  padding-inline-end: 0;
+}
+
+/* ——— Lebanon: the relief map and its cities ——— */
+.lebanon-map {
+  margin: 3rem 0 0;
+}
+
+.lebanon-map__stage {
+  height: clamp(22rem, 60vw, 40rem);
+}
+
+.lebanon-map__pins {
+  position: fixed;
+  inset: 0;
+  z-index: 21;
+  pointer-events: none;
+}
+
+.lebanon-map__pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: -0.875rem 0 0 -0.875rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  pointer-events: auto;
+  cursor: default;
+}
+
+.lebanon-map__pin:not([style]) {
+  visibility: hidden;
+}
+
+.lebanon-map__name {
+  position: absolute;
+  bottom: 120%;
+  left: 50%;
+  translate: -50% 0;
+  white-space: nowrap;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid rgb(235 235 235 / 0.5);
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.lebanon-map__pin[data-on] .lebanon-map__name,
+.lebanon-map__pin[data-home] .lebanon-map__name {
+  opacity: 1;
+}
+
+.lebanon-map__pins[dir="rtl"] .lebanon-map__name {
+  font-family: var(--font-arabic), system-ui, sans-serif;
+  letter-spacing: 0;
+  font-size: 0.8125rem;
+}
+
+@media (hover: none) {
+  .lebanon-map__pin[data-home] .lebanon-map__name {
+    opacity: 1;
+  }
+}
+
+/* ——— Guides: the small object in the header ——— */
+.article-head {
+  position: relative;
+  padding-inline-end: clamp(5rem, 18vw, 15rem);
+}
+
+.article-object {
+  position: absolute;
+  top: -0.5rem;
+  inset-inline-end: 0;
+  width: clamp(4.5rem, 16vw, 13rem);
+  aspect-ratio: 1;
+}
+
+/* ——— 404: the broken mark ——— */
+.not-found-hero {
+  position: relative;
+}
+
+.shattered-mark {
+  margin-top: 1rem;
+  width: min(16rem, 60vw);
+  aspect-ratio: 1;
+  margin-bottom: 1rem;
+}
+
+@media (min-width: 768px) {
+  .not-found-hero {
+    padding-inline-end: 18rem;
+  }
+  .shattered-mark {
+    position: absolute;
+    top: 2rem;
+    inset-inline-end: 0;
+    width: 17rem;
+    margin: 0;
+  }
+}
+
+/* ——— Footer: the name catches the light where the pointer is ——— */
+:root .footer-mark[data-glint] {
+  background-image:
+    radial-gradient(circle at var(--gx, -40%) var(--gy, -40%), rgb(255 255 255 / 0.95), rgb(255 255 255 / 0) 12vw),
+    var(--chrome-y2k);
+  background-size: 100% 100%, 100% 220%;
+}
+
+/* ——— Chat: the Q turns once and catches the light ——— */
+@keyframes q-turn {
+  from {
+    transform: perspective(14rem) rotateY(0deg);
+  }
+  to {
+    transform: perspective(14rem) rotateY(360deg);
+  }
+}
+
+@keyframes q-sheen {
+  from {
+    background-position: 50% 100%;
+  }
+  to {
+    background-position: 50% 0%;
+  }
+}
+
+:root .chat-widget--open .chat-widget__q,
+:root .chat-widget__launcher:hover .chat-widget__q {
+  background-size: 100% 220%;
+  animation:
+    q-turn 0.9s cubic-bezier(0.65, 0, 0.35, 1),
+    q-sheen 0.9s ease;
+}
+
+:root .chat-widget--reduced-motion .chat-widget__q {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root .chat-widget__q {
+    animation: none !important;
+  }
+}

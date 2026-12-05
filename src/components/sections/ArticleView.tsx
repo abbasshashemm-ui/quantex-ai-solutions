@@ -1,3 +1,4 @@
+import { ArticleObject } from "@/components/stage/ArticleObject";
 import { LocalLink as Link } from "@/components/ui/LocalLink";
 import { ArticleFigure } from "@/components/figures/ArticleFigure";
 import { PageEyebrow } from "@/components/ui/PageEyebrow";
@@ -96,7 +97,8 @@ export function ArticleView({ lang, article }: Props) {
             </Link>
           </div>
 
-          <header className="mt-8 sm:mt-10">
+          <header className="article-head mt-8 sm:mt-10">
+            <ArticleObject slug={article.slug} />
             <PageEyebrow>{t.eyebrow}</PageEyebrow>
             <h1 className="alu-display page-title page-title--sm mt-4">
               {article.title}
