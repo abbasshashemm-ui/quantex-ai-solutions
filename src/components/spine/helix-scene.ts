@@ -37,6 +37,7 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { createStudioEnvironment } from "@/components/hero/chrome-environment";
 import { MotionBlurPass } from "@/components/story/motion-blur";
+import { steadyResolution } from "@/components/story/gpu";
 import { createGlow } from "@/components/story/glow";
 import { untoned } from "@/components/story/pyramid-scene";
 import { bevel, buildObject, merge, type ObjectKind } from "@/components/stage/objects";
@@ -419,6 +420,7 @@ export function createHelixScene(
   let height = 1;
   // The sharpest it draws; lowered (never below 1) if frames run slow.
   let ratioCap = 1.5;
+  const steady = steadyResolution();
   const resize = () => {
     width = Math.max(1, canvas.clientWidth);
     height = Math.max(1, canvas.clientHeight);
@@ -464,7 +466,7 @@ export function createHelixScene(
     if (dt > 0) {
       pace60 += (dt - pace60) * 0.05;
       since += 1;
-      if (since > 90 && pace60 > 1 / 45 && ratioCap > 1 && (window.devicePixelRatio || 1) > 1) {
+      if (!steady && since > 90 && pace60 > 1 / 45 && ratioCap > 1 && (window.devicePixelRatio || 1) > 1) {
         ratioCap = Math.max(1, ratioCap - 0.25);
         since = 0;
         resize();

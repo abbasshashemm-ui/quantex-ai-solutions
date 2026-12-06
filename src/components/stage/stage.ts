@@ -13,7 +13,7 @@ import {
 import { createStudioEnvironment } from "@/components/hero/chrome-environment";
 import { buildObject, type ObjectKind } from "./objects";
 import { prefersCalm, setIncoming } from "./travel";
-import { canAffordDepthOfField } from "@/components/story/gpu";
+import { canAffordDepthOfField, steadyResolution } from "@/components/story/gpu";
 import { MotionBlender } from "@/components/story/motion-blur";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { cue } from "@/components/sound/sound";
@@ -140,6 +140,7 @@ function createStage(): Stage {
   let width = 1;
   let height = 1;
   let quality = Math.min(window.devicePixelRatio || 1, 1.75);
+  const steady = steadyResolution();
   // Motion blur, where the device can afford it: the views are drawn into a
   // texture, blended with the last frame, then tone mapped onto the canvas.
   const blur = canAffordDepthOfField() && !prefersCalm();
@@ -195,7 +196,7 @@ function createStage(): Stage {
     if (last >= 0) {
       // Over 30 slow frames in a row: draw at a lower resolution.
       slow = now - last > 24 ? slow + 1 : Math.max(0, slow - 1);
-      if (slow > 30 && quality > 0.75) {
+      if (slow > 30 && quality > 0.75 && !steady) {
         quality = Math.max(0.75, quality - 0.5);
         slow = 0;
         sized = false;
