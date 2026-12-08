@@ -340,6 +340,9 @@
     align-items: start;
   }
   .ai-page:has(.helix[data-follow]) .cap-stack .cap-stack__stage {
+    position: sticky;
+    /* Flush under the header (4.75rem tall at these widths), so no row shows between the two. */
+    top: calc(4.75rem + env(safe-area-inset-top));
     max-width: none;
   }
 }
@@ -356,26 +359,23 @@
     align-items: start;
   }
   .cap-stack .cap-stack__stage {
+    position: sticky;
+    /* Flush under the header (4.75rem tall at these widths), so no row shows between the two. */
+    top: calc(4.75rem + env(safe-area-inset-top));
     max-width: none;
   }
 }
-/* The pyramid stays under the header while its list scrolls past, so the
-   layer a choice lights is always in view. */
+/* Where the pyramid has a column of its own (the two rules above), it stays
+   under the header while its list scrolls past, so the layer a choice lights
+   is always in view. Above its list it scrolls with the page. */
 .cap-stack__stage {
-  position: sticky;
-  /* Flush under the header (4.25rem tall, 4.75rem from 640px), so no row shows between the two. */
-  top: 4.25rem;
+  position: relative;
   z-index: 1;
   margin: 0;
   aspect-ratio: 1;
   max-width: min(34rem, 46vh);
   overflow: hidden;
   background: #161616;
-}
-@media (min-width: 640px) {
-  .cap-stack__stage {
-    top: 4.75rem;
-  }
 }
 .cap-stack__stage canvas {
   position: absolute;
@@ -416,7 +416,7 @@
 .cap-stack__readout {
   position: absolute;
   z-index: 2;
-  bottom: 0.9rem;
+  top: 0.9rem;
   left: 1rem;
   margin: 0;
   direction: ltr;

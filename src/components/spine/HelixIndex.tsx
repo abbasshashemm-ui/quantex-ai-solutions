@@ -189,7 +189,9 @@ export function HelixIndex({
         s.setTrack(dock > 0.02 ? readingNow() : null);
       }
       if (s && gone < 1) {
-        s.setClear(opening[0] + (aside[0] - opening[0]) * dock, opening[1] + (aside[1] - opening[1]) * dock);
+        const clearFrom = opening[0] + (aside[0] - opening[0]) * dock;
+        const clearTo = opening[1] + (aside[1] - opening[1]) * dock;
+        s.setClear(clearFrom, clearTo);
         const box = s.render(time, pointer);
         // The spine is always turning: follow whichever object it brings to the front.
         if (box.focus !== focusRef.current) {
@@ -199,8 +201,11 @@ export function HelixIndex({
         }
         const pad = 12;
         if (brackets) {
-          brackets.style.transform = `translate(${box.x - pad}px, ${box.y - pad}px)`;
-          brackets.style.width = `${box.w + pad * 2}px`;
+          // The brackets stand off the object, but not onto the text beside it.
+          const from = Math.max(box.x - pad, clearFrom);
+          const to = Math.max(from, Math.min(box.x + box.w + pad, clearTo));
+          brackets.style.transform = `translate(${from}px, ${box.y - pad}px)`;
+          brackets.style.width = `${to - from}px`;
           brackets.style.height = `${box.h + pad * 2}px`;
         }
         // Wide screens: a leader to the index in the opening; once the spine is aside, the name beside the object.

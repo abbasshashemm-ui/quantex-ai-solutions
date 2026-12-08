@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { PyramidScene } from "./pyramid-scene";
-import { CHAPTERS, chapterOpacity, clamp, railStep } from "./story-script";
+import { CHAPTERS, HEADER, type Room, chapterOpacity, clamp, placeIn, railStep } from "./story-script";
 import { canAffordDepthOfField, canRunScene } from "./gpu";
 import { createLockOverlay } from "@/components/hud/lock-overlay";
 
@@ -30,6 +30,11 @@ type Props = {
   /** The copy, labels and rail, rendered on the server. */
   children: ReactNode;
 };
+
+/** When the sculpture stands above the copy instead of beside it. The same query is in story.css. */
+const STACKED = "(max-aspect-ratio: 4/5)";
+/** The still image's triangle is 71.3% of the image's height. */
+const POSTER_MARK = 0.713;
 
 const CHAPTER_WINDOWS: Record<string, readonly number[]> = {
   intro: CHAPTERS.intro,
@@ -103,18 +108,59 @@ export function StoryStage({ rtl, sculptureLabel, children }: Props) {
     let drewScene = false;
     const stage = el.querySelector<HTMLElement>(".story__stage")!;
     const overlay = createLockOverlay(stage, { coordsFrom: 260 });
-    // Each label's width, for the scene to keep it on the stage. The leader
-    // line grows by 1.4rem on the label in focus.
+    const copy = el.querySelector<HTMLElement>(".story__copy");
+    const above = window.matchMedia(STACKED);
+    // What the scene needs from the page's layout: each label's width, to keep
+    // it on the stage, and the room the copy leaves for the sculpture.
     let spans: number[] = [];
+    let room: Room = { left: 0, top: HEADER, right: 1, bottom: 1 };
+    /** Where each chapter's top edge is on the stage. */
+    let tops: number[] = [];
+    let scrimTop = "";
+    const range = document.createRange();
     const measure = () => {
-      const grow = 1.4 * parseFloat(getComputedStyle(document.documentElement).fontSize);
-      spans = labels.map((label) => (label.firstElementChild as HTMLElement | null)?.offsetWidth ?? 0).map((w) => (w ? w + grow : 220));
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      // The label's text, its gap and its leader line at full length (3.5rem).
+      spans = labels.map((label) => {
+        const inner = label.firstElementChild;
+        if (!inner) return 220;
+        range.selectNodeContents(inner);
+        const text = range.getBoundingClientRect().width;
+        return text ? text + 4.1 * rem : 220;
+      });
+
+      const width = stage.clientWidth;
+      const height = stage.clientHeight;
+      const box = stage.getBoundingClientRect();
+      const column = copy?.getBoundingClientRect() ?? box;
+      // Every chapter stands on the copy's bottom edge. The sculpture keeps
+      // clear of the tallest; the scrim follows the one on screen (see frame).
+      tops = chapters.map(({ node }) => column.bottom - box.top - node.offsetHeight);
+      const copyTop = Math.min(column.bottom - box.top, ...tops);
+      if (above.matches) {
+        room = { left: 16, top: HEADER + 20, right: width - 16, bottom: copyTop - 20 };
+      } else {
+        // Beside the copy, short of the rail on the far edge.
+        const top = HEADER + 16;
+        const bottom = height - 16;
+        room = rtl
+          ? { left: 56, top, right: column.left - box.left - 16, bottom }
+          : { left: column.right - box.left + 16, top, right: width - 56, bottom };
+      }
+      // The still image goes where the scene draws the flat mark, whose apex
+      // stands two thirds of its height above the point the camera looks at.
+      const place = placeIn(width, height, room, above.matches, rtl);
+      stage.style.setProperty("--story-size", `${(place.mark / POSTER_MARK).toFixed(1)}px`);
+      stage.style.setProperty("--story-cx", `${place.cx.toFixed(1)}px`);
+      stage.style.setProperty("--story-cy", `${(place.cy - place.mark / 6).toFixed(1)}px`);
       measured = null;
     };
-    // The scene the widths were last given to: a new scene needs them again.
+    // The scene the measurements were last given to: a new scene needs them again.
     let measured: PyramidScene | null = null;
     measure();
-    window.addEventListener("resize", measure);
+    const sizes = new ResizeObserver(measure);
+    sizes.observe(stage);
+    if (copy) sizes.observe(copy);
     document.fonts?.ready.then(measure).catch(() => {});
     const shown = chapters.map(() => "");
     let lastReadout = "";
@@ -143,8 +189,12 @@ export function StoryStage({ rtl, sculptureLabel, children }: Props) {
       if (Math.abs(current - goal) < 1e-4) current = goal;
       const p = current;
 
+      let weight = 0;
+      let top = 0;
       chapters.forEach(({ node, window: w }, n) => {
         const o = chapterOpacity(p, w);
+        weight += o;
+        top += o * (tops[n] ?? 0);
         const opacity = o.toFixed(3);
         if (shown[n] === opacity) return;
         shown[n] = opacity;
@@ -152,6 +202,14 @@ export function StoryStage({ rtl, sculptureLabel, children }: Props) {
         node.style.transform = `translateY(${((1 - o) * 18).toFixed(1)}px)`;
         node.style.visibility = o < 0.01 ? "hidden" : "visible";
       });
+      // The scrim behind the copy starts at the top of the chapter on screen.
+      if (weight > 0.01) {
+        const at = `${(top / weight).toFixed(0)}px`;
+        if (at !== scrimTop) {
+          scrimTop = at;
+          stage.style.setProperty("--story-copy-top", at);
+        }
+      }
       // The story's type sits still on a pinned stage, so its chrome follows
       // the story instead of the page (see the moving chrome in globals.css).
       const sheen = (50 + Math.sin(p * Math.PI * 10) * 30).toFixed(1);
@@ -167,6 +225,7 @@ export function StoryStage({ rtl, sculptureLabel, children }: Props) {
         if (measured !== s) {
           measured = s;
           s.setLabelWidths(spans);
+          s.setRoom(room, above.matches);
         }
         aim.x += (aim.gx - aim.x) * (1 - Math.exp(-3 * dt));
         aim.y += (aim.gy - aim.y) * (1 - Math.exp(-3 * dt));
@@ -232,12 +291,12 @@ export function StoryStage({ rtl, sculptureLabel, children }: Props) {
       cancelAnimationFrame(raf);
       overlay.destroy();
       window.removeEventListener("pointermove", onPointer);
-      window.removeEventListener("resize", measure);
+      sizes.disconnect();
       io.disconnect();
       window.removeEventListener("scroll", wake);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, []);
+  }, [rtl]);
 
   return (
     <section

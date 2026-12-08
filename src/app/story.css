@@ -184,12 +184,13 @@
 /*
  * The still image sits where the 3D scene draws the mark from above, so the
  * hand-over is a crossfade, not a jump. Its triangle is 71.3% of the image
- * height, centred at (50.6%, 39.4%) of it.
+ * height, centred at (50.6%, 39.4%) of it. The page measures where that is
+ * (StoryStage.tsx); the values here stand in until it has.
  */
 .js .story__poster {
-  --size: min(74vh, 80vw);
-  --cx: 66vw;
-  --cy: calc(50vh + 2.375rem);
+  --size: var(--story-size, min(74vh, 80vw));
+  --cx: var(--story-cx, 66vw);
+  --cy: var(--story-cy, calc(50vh + 2.375rem));
   position: absolute;
   width: var(--size);
   height: var(--size);
@@ -200,7 +201,7 @@
 
 [dir="rtl"] .js .story__poster,
 .js [dir="rtl"] .story__poster {
-  --cx: 34vw;
+  --cx: var(--story-cx, 34vw);
 }
 
 /* With JavaScript the still mark waits hidden: the 3D mark fades in from
@@ -222,9 +223,11 @@
 .js .story__copy {
   position: absolute;
   inset-inline-start: clamp(1.25rem, 6vw, 5.5rem);
-  bottom: clamp(2.5rem, 10vh, 6.5rem);
+  /* Never lower than the top of the sound switch in the corner below it. */
+  bottom: clamp(3.75rem, 10vh, 6.5rem);
   z-index: 5;
-  width: min(39rem, calc(100vw - 2.5rem));
+  /* Under half the stage, so the sculpture has the rest. */
+  width: min(39rem, 46vw);
   pointer-events: none;
 }
 
@@ -354,34 +357,39 @@
 }
 
 /*
- * Stacked: the sculpture above the copy instead of beside it. Phones, and any
- * window taller than it is wide (pyramid-scene.ts makes the same choice).
+ * Stacked: the sculpture above the copy instead of beside it, in a window
+ * clearly taller than it is wide: an upright phone or tablet. A squarer
+ * window has more room beside the copy than above it. StoryStage.tsx reads
+ * the same query.
  */
-@media (max-width: 700px), (max-aspect-ratio: 21/20) {
+@media (max-aspect-ratio: 4/5) {
   .js .story__poster {
-    --size: min(80vh, 87vw);
-    --cx: 50vw;
-    --cy: 28vh;
+    --size: var(--story-size, min(46vh, 87vw));
+    --cx: var(--story-cx, 50vw);
+    --cy: var(--story-cy, 30vh);
   }
 
   [dir="rtl"] .js .story__poster,
   .js [dir="rtl"] .story__poster {
-    --cx: 50vw;
+    --cx: var(--story-cx, 50vw);
   }
 
   /* Clear of the sound switch in the corner below it. */
   .js .story__copy {
     bottom: calc(4.25rem + env(safe-area-inset-bottom));
+    width: min(39rem, calc(100vw - 2.5rem));
   }
 
-  /* The copy fills the lower half: the scrim covers it completely. */
+  /* The scrim covers the copy, fading in just above the chapter on screen
+     (StoryStage.tsx sets --story-copy-top as the chapters change). */
   .js .story__stage::after,
   [dir="rtl"] .js .story__stage::after,
   .js [dir="rtl"] .story__stage::after {
     inset-inline: 0;
+    inset-block: calc(var(--story-copy-top, 60%) - 3.5rem) 0;
     width: auto;
-    height: 66%;
-    background: linear-gradient(to top, var(--story-bg) 66%, transparent);
+    height: auto;
+    background: linear-gradient(to bottom, transparent, var(--story-bg) 3.5rem);
     -webkit-mask-image: none;
     mask-image: none;
   }
@@ -404,16 +412,29 @@
   }
 }
 
-/* A short window (a phone on its side): the type follows the height, and the
-   instrument text, which would land on the copy, goes. */
-@media (max-height: 520px) {
+/* A small window that is not stacked (wider than 4:5): the copy has under half
+   its width, and the title follows that width all the way down. */
+@media (max-width: 700px) and (min-aspect-ratio: 81/100) {
   .story__title {
-    font-size: min(6.8vw, 10vh);
+    font-size: 6.8vw;
+  }
+}
+
+/* A short window that is not stacked (a phone on its side): the type follows
+   the height, and the instrument text, which would land on the copy, goes. */
+@media (max-height: 520px) and (min-aspect-ratio: 81/100) {
+  .story__title {
+    font-size: min(6.8vw, 9vh);
   }
 
-  /* Wide and short: the copy keeps to its side of the sculpture. */
+  .story__body {
+    margin-top: 0.6rem;
+    font-size: 0.875rem;
+  }
+
+  /* A little over half the width, so the two closing links share a line. */
   .js .story__copy {
-    width: min(39rem, 46vw);
+    width: min(39rem, 52vw);
   }
 
   .js .story__labels,

@@ -185,7 +185,11 @@ export function CapabilityStack({
               data-interactive
               aria-expanded={i === open}
               aria-controls={`cap-${i}`}
-              onClick={() => setOpen(i)}
+              onClick={() => {
+                setOpen(i);
+                // The choice outranks whatever the pointer was resting on.
+                setPreview(null);
+              }}
               onPointerEnter={(event) => {
                 if (event.pointerType === "mouse") setPreview(i);
               }}
