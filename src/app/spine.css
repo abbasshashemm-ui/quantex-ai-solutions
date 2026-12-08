@@ -333,12 +333,14 @@
     margin-inline: clamp(2rem, 4vw, 4rem) 0;
     padding-inline: 0;
   }
-  /* The capabilities' pyramid takes the column's width, above its list. */
+  /* The capabilities' pyramid shares the narrower column with its list, so a
+     choice and the camera's answer to it are on screen together. */
   .ai-page:has(.helix[data-follow]) .cap-stack {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+    align-items: start;
   }
   .ai-page:has(.helix[data-follow]) .cap-stack .cap-stack__stage {
-    max-width: 34rem;
+    max-width: none;
   }
 }
 
@@ -357,13 +359,23 @@
     max-width: none;
   }
 }
+/* The pyramid stays under the header while its list scrolls past, so the
+   layer a choice lights is always in view. */
 .cap-stack__stage {
-  position: relative;
+  position: sticky;
+  /* Flush under the header (4.25rem tall, 4.75rem from 640px), so no row shows between the two. */
+  top: 4.25rem;
+  z-index: 1;
   margin: 0;
   aspect-ratio: 1;
-  max-width: 34rem;
+  max-width: min(34rem, 46vh);
   overflow: hidden;
   background: #161616;
+}
+@media (min-width: 640px) {
+  .cap-stack__stage {
+    top: 4.75rem;
+  }
 }
 .cap-stack__stage canvas {
   position: absolute;
@@ -404,8 +416,8 @@
 .cap-stack__readout {
   position: absolute;
   z-index: 2;
-  top: 0.9rem;
-  inset-inline-start: 1rem;
+  bottom: 0.9rem;
+  left: 1rem;
   margin: 0;
   direction: ltr;
   white-space: pre;

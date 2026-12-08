@@ -102,7 +102,22 @@ export function StoryStage({ rtl, sculptureLabel, children }: Props) {
     let current = -1;
     let drewScene = false;
     const stage = el.querySelector<HTMLElement>(".story__stage")!;
-    const overlay = createLockOverlay(stage);
+    const overlay = createLockOverlay(stage, { coordsFrom: 260 });
+    // Each label's width, for the scene to keep it on the stage. The leader
+    // line grows by 1.4rem on the label in focus.
+    let spans: number[] = [];
+    const measure = () => {
+      const grow = 1.4 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+      spans = labels.map((label) => (label.firstElementChild as HTMLElement | null)?.offsetWidth ?? 0).map((w) => (w ? w + grow : 220));
+      measured = null;
+    };
+    // The scene the widths were last given to: a new scene needs them again.
+    let measured: PyramidScene | null = null;
+    measure();
+    window.addEventListener("resize", measure);
+    document.fonts?.ready.then(measure).catch(() => {});
+    const shown = chapters.map(() => "");
+    let lastReadout = "";
     // The pointer, eased, so the sculpture leans rather than jumps.
     const aim = { x: 0, y: 0, gx: 0, gy: 0 };
     const onPointer = (event: PointerEvent) => {
@@ -128,12 +143,15 @@ export function StoryStage({ rtl, sculptureLabel, children }: Props) {
       if (Math.abs(current - goal) < 1e-4) current = goal;
       const p = current;
 
-      for (const { node, window: w } of chapters) {
+      chapters.forEach(({ node, window: w }, n) => {
         const o = chapterOpacity(p, w);
-        node.style.opacity = o.toFixed(3);
+        const opacity = o.toFixed(3);
+        if (shown[n] === opacity) return;
+        shown[n] = opacity;
+        node.style.opacity = opacity;
         node.style.transform = `translateY(${((1 - o) * 18).toFixed(1)}px)`;
         node.style.visibility = o < 0.01 ? "hidden" : "visible";
-      }
+      });
       // The story's type sits still on a pinned stage, so its chrome follows
       // the story instead of the page (see the moving chrome in globals.css).
       const sheen = (50 + Math.sin(p * Math.PI * 10) * 30).toFixed(1);
@@ -146,6 +164,10 @@ export function StoryStage({ rtl, sculptureLabel, children }: Props) {
 
       const s = scene.current;
       if (s) {
+        if (measured !== s) {
+          measured = s;
+          s.setLabelWidths(spans);
+        }
         aim.x += (aim.gx - aim.x) * (1 - Math.exp(-3 * dt));
         aim.y += (aim.gy - aim.y) * (1 - Math.exp(-3 * dt));
         s.setPointer(reduce ? 0 : aim.x, reduce ? 0 : aim.y);
@@ -162,11 +184,25 @@ export function StoryStage({ rtl, sculptureLabel, children }: Props) {
           }
           label.classList.toggle("is-on", slot.active);
         });
-        if (readout) readout.textContent = out.readout;
+        if (readout && out.readout !== lastReadout) {
+          lastReadout = out.readout;
+          readout.textContent = out.readout;
+        }
         if (!drewScene) {
           drewScene = true;
           setReady(true);
         }
+      } else if (drewScene) {
+        // The scene is gone (a lost graphics context): nothing it drew over
+        // the stage may stay on the still image.
+        drewScene = false;
+        overlay.hide();
+        for (const label of labels) {
+          label.style.opacity = "0";
+          label.classList.remove("is-on");
+        }
+        lastReadout = "";
+        if (readout) readout.textContent = "";
       }
       // Keep drawing while the stage is on screen; the idle sway needs it.
       if (visible) raf = requestAnimationFrame(frame);
@@ -196,6 +232,7 @@ export function StoryStage({ rtl, sculptureLabel, children }: Props) {
       cancelAnimationFrame(raf);
       overlay.destroy();
       window.removeEventListener("pointermove", onPointer);
+      window.removeEventListener("resize", measure);
       io.disconnect();
       window.removeEventListener("scroll", wake);
       document.removeEventListener("visibilitychange", onVisibility);

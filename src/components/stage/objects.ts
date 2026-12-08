@@ -1,6 +1,6 @@
 import { type BufferGeometry, Vector3 } from "three";
 import type { ObjectKind } from "./objects-map";
-import { PAGE_OBJECTS } from "./objects/page";
+import { PAGE_OBJECTS, markFrames } from "./objects/page";
 import { SERVICE_PARTS } from "./objects/service";
 import { fitAll, merge, type Part } from "./objects/shared";
 
@@ -34,6 +34,13 @@ export function buildParts(kind: ObjectKind, size = 1): Part[] {
     part.origin = centre;
   }
   return parts;
+}
+
+/** The mark as its separate frames, outermost first, fitted together to `size` and left where they sit in it. */
+export function buildMarkFrames(size = 1): BufferGeometry[] {
+  const frames = markFrames().map((frame) => merge([frame]));
+  fitAll(frames, size);
+  return frames;
 }
 
 /**

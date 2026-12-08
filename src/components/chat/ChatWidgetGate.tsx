@@ -8,8 +8,11 @@ const ChatWidget = dynamic(
   { ssr: false },
 );
 
+/** The pinned story fills these pages' first screens, and its own links sit where the launcher would. */
+const STORY_PAGES = new Set(["/", "/ar", "/fr", "/prototype"]);
+
 export function ChatWidgetGate() {
   const pathname = usePathname();
-  if (pathname === "/" || pathname === "/prototype") return null;
+  if (STORY_PAGES.has(pathname.replace(/(.)\/$/, "$1"))) return null;
   return <ChatWidget />;
 }

@@ -79,14 +79,21 @@ function meltGeometry(spec: RingSpec, samples: number, segments: number) {
       const c = Math.cos(phi);
       const sn = Math.sin(phi);
       const k = s * segments + j;
-      position.set([cx + width * c * nx, cy + width * c * ny, depth * sn], k * 3);
+      const at = k * 3;
+      position[at] = cx + width * c * nx;
+      position[at + 1] = cy + width * c * ny;
+      position[at + 2] = depth * sn;
       const gx = (c / width) * nx;
       const gy = (c / width) * ny;
       const gz = sn / depth;
       const gl = Math.hypot(gx, gy, gz) || 1;
-      normal.set([gx / gl, gy / gl, gz / gl], k * 3);
-      center.set([cx, cy, 0], k * 3);
-      tangent.set([tx, ty, 0], k * 3);
+      normal[at] = gx / gl;
+      normal[at + 1] = gy / gl;
+      normal[at + 2] = gz / gl;
+      center[at] = cx;
+      center[at + 1] = cy;
+      tangent[at] = tx;
+      tangent[at + 1] = ty;
       arc[k] = s / samples;
     }
   }
@@ -101,8 +108,12 @@ function meltGeometry(spec: RingSpec, samples: number, segments: number) {
       const b = s * segments + j1;
       const c = s1 * segments + j;
       const d = s1 * segments + j1;
-      indices.set([a, b, c, b, d, c], cursor);
-      cursor += 6;
+      indices[cursor++] = a;
+      indices[cursor++] = b;
+      indices[cursor++] = c;
+      indices[cursor++] = b;
+      indices[cursor++] = d;
+      indices[cursor++] = c;
     }
   }
 
@@ -176,28 +187,25 @@ vec3 meltP2 = meltAt(position + meltB * meltE, aCenter, aArc);
 vec3 objectNormal = normalize(cross(meltP1 - meltP, meltP2 - meltP));
 `;
 
-export function createMeltRings(specs: RingSpec[], small: boolean, studio: Texture): MeltRing[] {
-  const samples = small ? 200 : 360;
-  const segments = small ? 16 : 24;
-  return specs.map((spec, i) => {
-    const { geometry, loop, depth } = meltGeometry(spec, samples, segments);
-    const uniforms = {
-      uMelt: { value: 0 },
-      uLift: { value: 0 },
-      uFloor: { value: 0 },
-      uSeed: { value: i * 1.618 + 0.4 },
-      uLoop: { value: loop },
-      uDepth: { value: depth },
-    };
-    const material = chromeMaterial(studio);
-    material.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, uniforms);
-      shader.vertexShader = shader.vertexShader
-        .replace("#include <common>", `#include <common>\n${RING_VERTEX}`)
-        .replace("#include <beginnormal_vertex>", RING_NORMAL)
-        .replace("#include <begin_vertex>", "vec3 transformed = meltP;");
-    };
-    material.customProgramCacheKey = () => "quantex-melt-ring";
-    return { geometry, material, uniforms };
-  });
+/** Ring `index` of the pyramid in its melting form. `small` builds a coarser mesh. */
+export function createMeltRing(spec: RingSpec, index: number, small: boolean, studio: Texture): MeltRing {
+  const { geometry, loop, depth } = meltGeometry(spec, small ? 200 : 360, small ? 16 : 24);
+  const uniforms = {
+    uMelt: { value: 0 },
+    uLift: { value: 0 },
+    uFloor: { value: 0 },
+    uSeed: { value: index * 1.618 + 0.4 },
+    uLoop: { value: loop },
+    uDepth: { value: depth },
+  };
+  const material = chromeMaterial(studio);
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, uniforms);
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", `#include <common>\n${RING_VERTEX}`)
+      .replace("#include <beginnormal_vertex>", RING_NORMAL)
+      .replace("#include <begin_vertex>", "vec3 transformed = meltP;");
+  };
+  material.customProgramCacheKey = () => "quantex-melt-ring";
+  return { geometry, material, uniforms };
 }

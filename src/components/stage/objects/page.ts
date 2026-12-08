@@ -215,32 +215,37 @@ function canopy(tips: number, radius: number, rise: number, turn: number): Buffe
   return parts;
 }
 
+/**
+ * The mark's frames, outermost first, each where it sits in the mark: the logo's whirl.
+ * Five triangular frames, each set inside the last with its corners on that one's sides,
+ * turned a little further and standing a step proud of it.
+ */
+export function markFrames(): BufferGeometry[] {
+  const FRAMES = 5;
+  const STEP = radians(20);
+  const BAR = 0.2;
+  // A triangle turned by STEP inside another touches its sides at this size; a little under, its corners lie on the bars.
+  const INSIDE = (0.95 * 0.5) / Math.cos(Math.PI / 3 - STEP);
+  const plates: BufferGeometry[] = [];
+  let r = 0.5;
+  let z = 0;
+  for (let k = 0; k < FRAMES; k += 1) {
+    // Bars thin a little slower than the frames shrink, so the inmost still has some weight.
+    const bar = BAR * 0.5 * (r / 0.5) ** 0.85;
+    const cut = bar * 0.28;
+    const frame = polygon(triangle(r, -k * STEP));
+    frame.holes.push(hole(polygon(triangle(r - 2 * bar, -k * STEP))));
+    const plate = slab(frame, bar * 0.9 - 2 * cut, edge("chamfer", cut));
+    plate.translate(0, 0, z + bar * 0.45);
+    plates.push(plate);
+    z += bar * 0.9 - 0.004;
+    r *= INSIDE;
+  }
+  return plates;
+}
+
 export const PAGE_OBJECTS: Partial<Record<ObjectKind, () => BufferGeometry>> = {
-  // The mark: the logo's whirl. Six triangular frames, each set inside the last with its
-  // corners on that one's sides, turned a little further and standing a step proud of it.
-  mark: () => {
-    const FRAMES = 5;
-    const STEP = radians(20);
-    const BAR = 0.2;
-    // A triangle turned by STEP inside another touches its sides at this size; a little under, its corners lie on the bars.
-    const INSIDE = (0.95 * 0.5) / Math.cos(Math.PI / 3 - STEP);
-    const plates: BufferGeometry[] = [];
-    let r = 0.5;
-    let z = 0;
-    for (let k = 0; k < FRAMES; k += 1) {
-      // Bars thin a little slower than the frames shrink, so the inmost still has some weight.
-      const bar = BAR * 0.5 * (r / 0.5) ** 0.85;
-      const cut = bar * 0.28;
-      const frame = polygon(triangle(r, -k * STEP));
-      frame.holes.push(hole(polygon(triangle(r - 2 * bar, -k * STEP))));
-      const plate = slab(frame, bar * 0.9 - 2 * cut, edge("chamfer", cut));
-      plate.translate(0, 0, z + bar * 0.45);
-      plates.push(plate);
-      z += bar * 0.9 - 0.004;
-      r *= INSIDE;
-    }
-    return merge(plates);
-  },
+  mark: () => merge(markFrames()),
   // A speech bubble in one outline: the tail hangs from the lower left, runs into the body and thins to its point.
   bubble: () => {
     const EDGE = 0.022;
