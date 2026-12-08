@@ -36,18 +36,24 @@ export const layerY = (k: number, open: number, split: number) =>
 export const layerRadius = (k: number) =>
   LAYER_RINGS[k].reduce((sum, i) => sum + RING_SPECS[i].scale, 0) / LAYER_RINGS[k].length;
 
+/**
+ * How far the camera stands from a layer it is showing. Closer for the small
+ * layers at the top, so each one fills a similar share of the frame.
+ */
+export const layerDistance = (k: number) => 0.9 + 4.3 * layerRadius(k);
+
 /** Scroll windows of each chapter: [start, end]. */
-export const SERVICES_START = 0.35;
-const SERVICE_SPAN = 0.52 / LAYER_COUNT;
+export const SERVICES_START = 0.355;
+const SERVICE_SPAN = 0.515 / LAYER_COUNT;
 export const CHAPTERS = {
   intro: [0, 0.1],
-  turn: [0.13, 0.27],
-  stack: [0.29, SERVICES_START],
+  turn: [0.115, 0.275],
+  stack: [0.275, SERVICES_START],
   layers: Array.from({ length: LAYER_COUNT }, (_, k) => [
     SERVICES_START + k * SERVICE_SPAN,
     SERVICES_START + (k + 1) * SERVICE_SPAN,
   ]),
-  start: [0.9, 1],
+  start: [0.885, 1],
 } as const;
 
 /** Which mark on the progress rail is lit. */
@@ -70,7 +76,7 @@ export type StoryPose = {
   /** Camera elevation above the horizon, degrees (89.5 = looking straight down). */
   elevation: number;
   azimuth: number;
-  /** Camera distance for overview shots. */
+  /** Camera distance, before the scene fits it to the screen. */
   distance: number;
   targetY: number;
   /** 0 = flat logo, 1 = rings risen into a pyramid. */
@@ -94,7 +100,11 @@ const KEYS: Key[] = [
 for (let k = 0; k < LAYER_COUNT; k++) {
   const [a, b] = CHAPTERS.layers[k];
   const az = -24 + k * 11;
-  KEYS.push([a + 0.018, 9, az, 0, 0, 1, 1, 1, k], [b - 0.018, 9, az + 5, 0, 0, 1, 1, 1, k]);
+  // Higher over the small layers, so a small triangle still reads as one.
+  const el = 9 + 2.5 * k;
+  const d = layerDistance(k);
+  const ty = layerY(k, 1, 1);
+  KEYS.push([a + 0.018, el, az, d, ty, 1, 1, 1, k], [b - 0.018, el, az + 5, d, ty, 1, 1, 1, k]);
 }
 // The close: the layers rejoin into one pyramid, which turns to melted
 // chrome (see meltAt) as the camera comes round to it.
@@ -106,28 +116,29 @@ KEYS.push(
 );
 
 /** How far the pyramid has turned to melted chrome, 0 to 1. */
-export const MELT: readonly [number, number] = [0.915, 0.985];
+export const MELT: readonly [number, number] = [0.925, 0.985];
 export const meltAt = (p: number) => ease((p - MELT[0]) / (MELT[1] - MELT[0]));
 
 export function poseAt(p: number): StoryPose {
-  let v: readonly number[] = KEYS[KEYS.length - 1];
+  let A = KEYS[KEYS.length - 1];
+  let B = A;
+  let t = 0;
   for (let k = 1; k < KEYS.length; k++) {
-    const A = KEYS[k - 1];
-    const B = KEYS[k];
-    if (p <= B[0]) {
-      const t = ease((p - A[0]) / (B[0] - A[0]));
-      v = A.map((x, j) => lerp(x, B[j], t));
+    if (p <= KEYS[k][0]) {
+      A = KEYS[k - 1];
+      B = KEYS[k];
+      t = ease((p - A[0]) / (B[0] - A[0]));
       break;
     }
   }
   return {
-    elevation: v[1],
-    azimuth: v[2],
-    distance: v[3],
-    targetY: v[4],
-    open: v[5],
-    split: v[6],
-    mix: v[7],
-    focus: v[8],
+    elevation: lerp(A[1], B[1], t),
+    azimuth: lerp(A[2], B[2], t),
+    distance: lerp(A[3], B[3], t),
+    targetY: lerp(A[4], B[4], t),
+    open: lerp(A[5], B[5], t),
+    split: lerp(A[6], B[6], t),
+    mix: lerp(A[7], B[7], t),
+    focus: lerp(A[8], B[8], t),
   };
 }

@@ -1,4 +1,5 @@
 import { BoxGeometry, Group, MathUtils, Mesh, MeshStandardMaterial, PerspectiveCamera, Scene } from "three";
+import { POLISH, SHINE, chromeMaterial, inkMaterial } from "../hero/chrome-material";
 import { merge } from "./objects";
 import type { View, ViewFactory } from "./stage";
 
@@ -9,6 +10,9 @@ import type { View, ViewFactory } from "./stage";
  * dimension line is drawn over it, the way the platform measures a drawing.
  */
 export type PlanView = View & { setProgress: (p: number) => void };
+
+/** How brightly the studio lights the sheet the plan is drawn on. */
+const PAPER = 2.4;
 
 type Wall = [number, number, number, number];
 
@@ -81,15 +85,20 @@ export function planView(): ViewFactory {
     const plan = new Group();
     scene.add(plan);
 
+    // A wall before its check, and once it has passed.
+    const dull = { color: 0x6a / 255, metalness: 0.2, roughness: 0.8, env: SHINE.rest };
+    const chrome = { color: 1, metalness: 1, roughness: POLISH, env: SHINE.lit };
+
     const paper = new Mesh(
       new BoxGeometry(2.5, 0.02, 1.85),
-      new MeshStandardMaterial({ color: "#1b1b1b", metalness: 0.1, roughness: 0.9, envMapIntensity: 0.15 }),
+      inkMaterial(tools.environment, { color: "#1b1b1b", roughness: 0.9, shine: PAPER }),
     );
     paper.position.y = -0.011;
     plan.add(paper);
 
     const groups = GROUPS.map((group, g) => {
-      const material = new MeshStandardMaterial({ color: "#6a6a6a", metalness: 0.2, roughness: 0.8, envMapIntensity: 0.5 });
+      const material = chromeMaterial(tools.environment, { color: "#6a6a6a", roughness: dull.roughness, shine: dull.env });
+      material.metalness = dull.metalness;
       const walls = group.walls.map((wall, i) => {
         const thin = g === 1 || g === 3;
         const mesh = new Mesh(wallGeometry(wall, thin ? 0.02 : 0.12, thin ? 0.015 : 0.03), material);
@@ -101,7 +110,7 @@ export function planView(): ViewFactory {
         return mesh;
       });
       const dim = dimensionGeometry(group.dim);
-      const dimMaterial = tools.chrome({ roughness: 0.08, shine: 2 });
+      const dimMaterial = tools.chrome({ shine: SHINE.lit });
       const line = new Mesh(dim.geometry, dimMaterial);
       line.position.set(dim.centre[0], 0.2, dim.centre[1]);
       line.scale.setScalar(0.0001);
@@ -110,8 +119,6 @@ export function planView(): ViewFactory {
     });
 
     let progress = 0;
-    const chrome = { color: 1, metalness: 1, roughness: 0.14, env: 1.3 };
-    const dull = { color: 0x6a / 255, metalness: 0.2, roughness: 0.8, env: 0.5 };
 
     const update: View["update"] = ({ dt, time, pointer, calm, width, height }) => {
       const k = 1 - Math.exp(-4 * dt);
@@ -146,6 +153,11 @@ export function planView(): ViewFactory {
     return {
       scene,
       camera,
+      // Seen from above, the walls' tops reflect what is over the far side of
+      // the plan: the studio leans towards the viewer so that is the bright
+      // sky just over the horizon line, and the walls' sides take the black
+      // under it.
+      studio: [0.5, 0],
       update,
       setProgress: (p) => {
         progress = MathUtils.clamp(p, 0, 1);

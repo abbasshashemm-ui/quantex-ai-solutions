@@ -10,7 +10,6 @@ import {
   LinearSRGBColorSpace,
   MathUtils,
   Mesh,
-  MeshStandardMaterial,
   PerspectiveCamera,
   Points,
   PointsMaterial,
@@ -20,16 +19,19 @@ import {
   WebGLRenderer,
 } from "three";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import type { Pass } from "three/addons/postprocessing/Pass.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { MotionBlurPass } from "@/components/story/motion-blur";
 import { createGlow } from "@/components/story/glow";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { createStudioEnvironment } from "@/components/hero/chrome-environment";
+import { POLISH, chromeMaterial, turnStudio } from "@/components/hero/chrome-material";
 import { buildRingGeometry } from "@/components/hero/chrome-geometry";
 import {
   LAYER_COUNT,
   RING_SPECS,
   clamp,
+  ease,
   layerOf,
   layerRadius,
   layerY,
@@ -38,7 +40,8 @@ import {
   poseAt,
   ringY,
 } from "./story-script";
-import { createMeltRings, type MeltRing } from "./melt";
+import { createMeltRing, type MeltRing } from "./melt";
+import { steadyResolution } from "./gpu";
 
 /** The page background. The scene solves for it through the tone mapper. */
 const CHARCOAL = "#161616";
@@ -51,6 +54,16 @@ const FOV = 24;
 const LENS = Math.tan((30 * Math.PI) / 360) / Math.tan((FOV * Math.PI) / 360);
 /** Where the hero's light streaks sit at rest (see hero/choreography.ts). */
 const REFLECTION_OFFSET = 0.9;
+/** Height of the site header, which lies over the top of the full-screen stage. */
+const HEADER = 76;
+/** Height of the flat mark seen from above, as a share of the stage's height before any fitting. */
+const MARK_HEIGHT = 0.567;
+/** Clear space kept between a layer's label and the edge of the stage (the rail sits there). */
+const LABEL_INSET = 56;
+/** How far the lock's brackets stand off what they enclose (the overlay's own padding). */
+const LOCK_PAD = 14;
+/** How far the drips' own turn of the studio leans it over. */
+const MELT_STUDIO = Math.PI * 0.2;
 
 export type LabelSlot = { x: number; y: number; opacity: number; blur: number; active: boolean };
 
@@ -70,11 +83,24 @@ export type SceneFrame = {
   lock: LockTarget;
 };
 
+/** One layer picked out of the parted stack, for a frame that shows all of it. */
+export type Emphasis = {
+  /** Which layer (0-5, base first); fractional while moving between two. */
+  layer: number;
+  /** Degrees added to the camera's turn round the stack. */
+  turn: number;
+};
+
 export type PyramidScene = {
-  /** Draw the story at progress p. `time` drives the gentle idle sway. */
-  render: (p: number, time: number) => SceneFrame;
+  /**
+   * Draw the story at progress p. `time` drives the gentle idle sway. With
+   * `emphasis`, one layer is lit and lifted while the rest go dark.
+   */
+  render: (p: number, time: number, emphasis?: Emphasis) => SceneFrame;
   /** The pointer, -1 to 1 on each axis: the sculpture leans towards it. */
   setPointer: (x: number, y: number) => void;
+  /** Width of each layer's label in CSS pixels, so the labels can be kept on the stage. */
+  setLabelWidths: (widths: number[]) => void;
   resize: () => void;
   dispose: () => void;
 };
@@ -197,6 +223,8 @@ function specks(count: number, seed: number) {
 
 export function createPyramidScene(canvas: HTMLCanvasElement, options: Options): PyramidScene {
   const small = () => canvas.clientWidth <= 700;
+  /** The sculpture above the copy, not beside it: phones, and any window taller than it is wide. */
+  const stacked = () => small() || canvas.clientWidth / Math.max(1, canvas.clientHeight) < 1.05;
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   renderer.toneMapping = ACESFilmicToneMapping;
 
@@ -207,10 +235,7 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
   scene.environment = environment.texture;
   const camera = new PerspectiveCamera(FOV, 1, 0.1, 120);
 
-  const materials = Array.from(
-    { length: LAYER_COUNT },
-    () => new MeshStandardMaterial({ color: CHROME.clone(), metalness: 1, roughness: 0.08, envMapIntensity: 1.1 }),
-  );
+  const materials = Array.from({ length: LAYER_COUNT }, () => chromeMaterial(environment.texture));
   const geometries = RING_SPECS.map(buildRingGeometry);
   const pyramid = new Group();
   const rings = geometries.map((geometry, i) => {
@@ -226,14 +251,19 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
   // The melted chrome at the end of the story, built when the reader gets close to it.
   const FLOOR = -0.03;
   const topRingY = ringY(RING_SPECS.length - 1, 1, 0);
-  let melting: MeltRing[] | null = null;
+  const melting: (MeltRing | undefined)[] = RING_SPECS.map(() => undefined);
+  const meltDetail = small();
+  let meltBuilt = 0;
+  let meltCompiled = false;
+  /** Build the next ring of the melt; false once there is nothing left to build. */
+  const buildMeltRing = () => {
+    if (meltBuilt >= RING_SPECS.length) return false;
+    melting[meltBuilt] = createMeltRing(RING_SPECS[meltBuilt], meltBuilt, meltDetail, environment.texture);
+    meltBuilt++;
+    return true;
+  };
   const prepareMelt = () => {
-    if (melting) return;
-    melting = createMeltRings(RING_SPECS, small());
-    // The drips are near vertical: they get their own turn of the studio, so
-    // they catch the edge of its horizon (light against dark) as the flat
-    // tops do from above, instead of one flat sheet of white.
-    melting.forEach((m) => (m.material.envMap = environment.texture));
+    while (buildMeltRing());
   };
 
   const dot = softDot();
@@ -274,30 +304,53 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
     renderer,
     new WebGLRenderTarget(1, 1, { samples: 4, type: HalfFloatType }),
   );
-  composer.addPass(new RenderPass(scene, camera));
+  const passes: Pass[] = [new RenderPass(scene, camera)];
   // Motion blur where the device can afford it (the same devices that get the glow).
-  if (options.depthOfField) composer.addPass(new MotionBlurPass());
+  if (options.depthOfField) passes.push(new MotionBlurPass());
   // A soft glow on the brightest highlights only. It replaces depth of field,
   // whose blur smeared halos round the chrome and doubled the thin tubes.
   // Skipped on low-power devices (the depthOfField flag).
-  if (options.depthOfField) composer.addPass(createGlow(0.32, 0.55, 1.3));
-  composer.addPass(new OutputPass());
+  if (options.depthOfField) passes.push(createGlow(0.32, 0.55));
+  passes.push(new OutputPass());
+  for (const pass of passes) composer.addPass(pass);
 
   let width = 1;
   let height = 1;
+  /** Extra camera distance for the framing in use (see resize). */
+  let frame = 1;
+  // Fewer pixels when frames run slow: this only ever goes down.
+  let quality = 1.75;
+  const steady = steadyResolution();
   const resize = () => {
     width = Math.max(1, canvas.clientWidth);
     height = Math.max(1, canvas.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small() ? 1.5 : 1.75));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small() ? 1.5 : 1.75, quality));
     renderer.setSize(width, height, false);
     composer.setPixelRatio(renderer.getPixelRatio());
     composer.setSize(width, height);
     camera.aspect = width / height;
     // Put the sculpture where the copy is not: beside it on wide screens, above it on phones.
-    if (options.framing === "centred") camera.clearViewOffset();
-    // On phones, between the header and the copy (the copy takes the lower half).
-    else if (small()) camera.setViewOffset(width, height, 0, height * 0.16, width, height);
-    else camera.setViewOffset(width, height, width * (options.rtl ? 0.16 : -0.16), 0, width, height);
+    if (options.framing === "centred") {
+      // In its own frame (the capability stack) the camera comes a little closer.
+      camera.clearViewOffset();
+      frame = 0.82;
+    } else if (stacked()) {
+      // Between the header and the copy, which takes the lower half. The camera
+      // stands back a little, so the widest layers clear the screen's edges.
+      frame = 1.14;
+      // The flat mark's apex stands two thirds of its height above its centre:
+      // on a wide stacked screen (a tablet) it is kept clear of the header.
+      const mark = (MARK_HEIGHT * height) / (Math.max(1, 0.92 / camera.aspect) * frame);
+      const lift = Math.min(height * 0.16, height / 2 - (HEADER + 28 + (mark * 2) / 3));
+      camera.setViewOffset(width, height, 0, lift, width, height);
+    } else {
+      // Beside the copy, and below the header. A window that is only a little
+      // wider than tall has less room beside the copy: the sculpture moves
+      // less far over and the camera stands further back.
+      const room = clamp((camera.aspect - 1.05) / 0.4, 0, 1);
+      camera.setViewOffset(width, height, width * 0.16 * room * (options.rtl ? 1 : -1), -HEADER / 2, width, height);
+      frame = lerp(1.12, 1, room) * (1 + HEADER / height);
+    }
     camera.updateProjectionMatrix();
   };
   resize();
@@ -306,12 +359,70 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
   const point = new Vector3();
   const right = new Vector3();
   const pointer = { x: 0, y: 0 };
+  let labelWidths: number[] = [];
+  let lastFrame = 0;
+  let slow = 0;
   const toScreen = (v: Vector3): [number, number] => {
     v.project(camera);
     return [(v.x * 0.5 + 0.5) * width, (-v.y * 0.5 + 0.5) * height];
   };
 
-  const render = (p: number, time: number): SceneFrame => {
+  /** How much of the emphasis falls on layer k: 1 on the chosen layer, 0 two layers away. */
+  const chosen = (k: number, emphasis: Emphasis | undefined) =>
+    emphasis ? clamp(1 - Math.abs(k - emphasis.layer), 0, 1) : 0;
+
+  // The melt's shader, built ahead of the frame that first needs it. It is
+  // compiled for the composer's target, which is where the scene is drawn.
+  const compileMelt = () => {
+    meltCompiled = true;
+    const first = melting[0];
+    if (!first) return;
+    const probe = new Mesh(first.geometry, first.material);
+    probe.frustumCulled = false;
+    scene.add(probe);
+    renderer.setRenderTarget(composer.writeBuffer);
+    renderer.compile(scene, camera);
+    renderer.setRenderTarget(null);
+    scene.remove(probe);
+  };
+  // The melt's rings are built one at a time while the page is idle, so the
+  // reader never scrolls into the work.
+  let cancelIdle: (() => void) | null = null;
+  const idleBuild = () => {
+    cancelIdle = null;
+    if (buildMeltRing()) schedule();
+  };
+  const schedule = () => {
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(idleBuild, { timeout: 4000 });
+      cancelIdle = () => window.cancelIdleCallback(id);
+    } else {
+      const id = globalThis.setTimeout(idleBuild, 200);
+      cancelIdle = () => globalThis.clearTimeout(id);
+    }
+  };
+  // Only the story reaches the melt: a frame that shows the stack alone never builds it.
+  let scheduled = options.framing === "centred";
+
+  const render = (p: number, time: number, emphasis?: Emphasis): SceneFrame => {
+    if (!scheduled) {
+      scheduled = true;
+      schedule();
+    }
+    // Lower the resolution after a run of slow frames. A long gap is the loop
+    // waking up, not a slow frame.
+    const now = performance.now();
+    const gap = now - lastFrame;
+    lastFrame = now;
+    if (gap < 250) {
+      slow = gap > 24 ? slow + 1 : Math.max(0, slow - 1);
+      if (slow > 30 && quality > 1 && !steady) {
+        quality = Math.max(1, Math.min(quality, renderer.getPixelRatio()) - 0.375);
+        slow = 0;
+        resize();
+      }
+    }
+
     const pose = poseAt(p);
     const { open, split, mix, focus } = pose;
     const melt = meltAt(p);
@@ -321,13 +432,18 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
     // neighbours, so the spiral breathes.
     const life = (options.calm ? 0 : 1) * (1 - melt);
     rings.forEach((mesh, i) => {
-      mesh.position.y = ringY(i, open, split) + Math.sin(time * 0.9 + i * 0.5) * 0.012 * open * life;
+      mesh.position.y =
+        ringY(i, open, split) +
+        Math.sin(time * 0.9 + i * 0.5) * 0.012 * open * life +
+        chosen(layerOf(i), emphasis) * 0.08;
       mesh.rotation.z = Math.sin(time * 0.55 + i * 0.37) * 0.02 * life;
-      const m = melting?.[i];
-      if (m && melt > 0) {
-        // The top has run furthest, down over the layers below.
-        const delay = 0.42 * (1 - ringY(i, 1, 0) / topRingY);
-        m.uniforms.uMelt.value = clamp((melt - delay) / (1 - 0.42), 0, 1);
+      const m = melting[i];
+      // The top has run furthest, down over the layers below.
+      const delay = 0.42 * (1 - ringY(i, 1, 0) / topRingY);
+      const own = clamp((melt - delay) / (1 - 0.42), 0, 1);
+      // A ring changes to its melting form only once it starts to run.
+      if (m && own > 0) {
+        m.uniforms.uMelt.value = own;
         m.uniforms.uLift.value = mesh.position.y;
         m.uniforms.uFloor.value = FLOOR;
         m.material.color.copy(materials[layerOf(i)].color);
@@ -338,7 +454,10 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
         mesh.material = materials[layerOf(i)];
       }
     });
-    pyramid.rotation.y = options.calm ? 0 : Math.sin(time * 0.35) * 0.05;
+    // From straight above, a turn of the pyramid is a roll of the logo: the
+    // mark stays close to upright until it has risen.
+    const risen = 0.15 + 0.85 * open;
+    pyramid.rotation.y = options.calm ? 0 : Math.sin(time * 0.35) * 0.05 * risen;
 
     const position = starGeometry.attributes.position;
     const color = starGeometry.attributes.color;
@@ -352,92 +471,70 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
     position.needsUpdate = true;
     color.needsUpdate = true;
 
-    // The rings lie flat, so the studio is turned with them: from above they
-    // see the same hard horizon the hero's rings see face-on, which is what
-    // makes chrome read as chrome. The streaks drift, as in the hero.
+    // The studio tips with the camera, a few degrees short of it: whatever the
+    // angle of view, the crest of each tube looks at the bright sky just over
+    // the studio's horizon line, with the black break beside it. From above
+    // that lays the horizon across the flat rings; from the side the studio
+    // stands upright. The streaks drift, as in the hero.
     const ambient = options.calm ? 0 : 1;
-    scene.environmentRotation.set(
-      Math.PI / 2 + Math.sin(time * 0.17) * 0.12 * ambient,
+    turnStudio(
+      scene,
+      0.12 - MathUtils.degToRad(pose.elevation) + Math.sin(time * 0.17) * 0.07 * ambient,
       REFLECTION_OFFSET + time * 0.1 * ambient + p * 2.4,
-      0,
-      "XYZ",
     );
-    melting?.forEach((m) =>
-      m.material.envMapRotation.set(
-        Math.PI * 0.2 + Math.sin(time * 0.17) * 0.1 * ambient,
+    // The drips are near vertical: they get their own turn of the studio, so
+    // they catch the edge of its horizon (light against dark) as the flat
+    // tops do from above, instead of one flat sheet of white. It eases over
+    // from the scene's turn, so a ring does not change look as it starts to run.
+    const lean = ease(clamp(melt / 0.35, 0, 1));
+    for (const m of melting) {
+      m?.material.envMapRotation.set(
+        lerp(scene.environmentRotation.x, MELT_STUDIO + Math.sin(time * 0.17) * 0.1 * ambient, lean),
         scene.environmentRotation.y,
         0,
         "XYZ",
-      ),
-    );
+      );
+    }
 
-    const k0 = Math.floor(focus);
-    const k1 = Math.min(LAYER_COUNT - 1, k0 + 1);
-    const f = focus - k0;
-    const focusY = lerp(layerY(k0, open, split), layerY(k1, open, split), f);
-    target.set(0, lerp(pose.targetY, focusY, mix), 0);
+    target.set(0, pose.targetY, 0);
 
-    // Each layer is framed to its size; tall phone screens need the camera further back.
-    const layerDistance = 2.2 + 2.9 * lerp(layerRadius(k0), layerRadius(k1), f);
+    // Tall screens need the camera further back to fit the width.
     const fit = Math.max(1, 0.92 / camera.aspect);
-    // In its own frame (service pages) the camera comes a little closer.
-    // Phones stand back a little, so the widest layers clear the screen's edges.
-    const frame = options.framing === "centred" ? 0.82 : small() ? 1.14 : 1;
-    const distance = lerp(pose.distance, layerDistance, mix) * fit * LENS * frame;
-    // The sculpture leans a few degrees towards the pointer.
-    const el = MathUtils.degToRad(Math.min(89.5, pose.elevation - pointer.y * 3 * life));
-    const az = MathUtils.degToRad(pose.azimuth + pointer.x * 4 * life);
+    const distance = pose.distance * fit * LENS * frame;
+    // The sculpture leans a few degrees towards the pointer. While the mark
+    // lies flat the camera moves over it instead, which tilts the mark without
+    // rolling it.
+    const flat = (1 - open) * life;
+    const el = MathUtils.degToRad(Math.min(89.5, pose.elevation - pointer.y * 3 * life * open));
+    const az = MathUtils.degToRad(pose.azimuth + pointer.x * 4 * life * risen + (emphasis?.turn ?? 0));
     camera.position
       .set(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az))
-      .multiplyScalar(distance)
-      .add(target);
+      .multiplyScalar(distance);
+    camera.position.x += pointer.x * 0.07 * distance * flat;
+    camera.position.z += pointer.y * 0.07 * distance * flat;
+    camera.position.add(target);
+    // Looking straight down, "up" on screen is north: it must not come from
+    // the few hundredths of a degree the camera is off the vertical.
+    const upright = clamp((89.5 - pose.elevation) / 12, 0, 1);
+    camera.up.set(0, upright, upright - 1).normalize();
     camera.lookAt(target);
 
     // The layer being talked about is mirror chrome; the rest darken to black chrome.
     materials.forEach((material, k) => {
       const on = clamp(1 - Math.abs(k - focus), 0, 1);
-      const dim = mix * (1 - on);
+      const dim = emphasis ? 0.7 * (1 - chosen(k, emphasis)) : mix * (1 - on);
       material.color.copy(CHROME).lerp(BLACK_CHROME, dim);
-      material.roughness = 0.07 + dim * 0.03;
+      material.roughness = POLISH + dim * 0.03;
     });
 
     const focusDistance = camera.position.distanceTo(target);
     composer.render();
-
-    // Where each layer's label goes on screen, and how sharp it is.
-    camera.updateMatrixWorld();
-    right.setFromMatrixColumn(camera.matrixWorld, 0);
-    const side = options.rtl ? -1 : 1;
-    const labels: LabelSlot[] = [];
-    for (let k = 0; k < LAYER_COUNT; k++) {
-      point
-        .set(0, layerY(k, open, split), 0)
-        .addScaledVector(right, side * (layerRadius(k) * 0.98 + 0.06))
-        .project(camera);
-      const x = (point.x * 0.5 + 0.5) * width;
-      const y = (-point.y * 0.5 + 0.5) * height;
-      const d = Math.abs(k - focus);
-      const opacity =
-        clamp((split - 0.4) / 0.4, 0, 1) * (mix > 0.5 ? clamp(1.6 - d * 0.35, 0.25, 1) : 1);
-      labels.push({
-        x: options.rtl ? Math.max(x, 240) : Math.min(x, width - 240),
-        y,
-        opacity,
-        blur: 0,
-        active: mix > 0.5 && d < 0.5,
-      });
-    }
-
-    const sign = pose.azimuth >= 0 ? "+" : "−";
-    const readout = `ELEV ${pose.elevation.toFixed(1).padStart(4, "0")}°  AZ ${sign}${Math.abs(pose.azimuth)
-      .toFixed(0)
-      .padStart(2, "0")}°  FOCUS ${focusDistance.toFixed(2)} M  ${
-      melt > 0 ? `MELT ${String(Math.round(melt * 100)).padStart(3, "0")}%` : open < 0.02 ? "VIEW: TOP" : "VIEW: SIDE"
-    }`;
+    if (!meltCompiled && meltBuilt === RING_SPECS.length) compileMelt();
 
     // The lock: the layer in focus, or the whole mark before the layers part.
     const lockId = mix > 0.5 ? Math.round(focus) : -1;
     const ring = lockId < 0 ? 0 : lockId * 3;
+    camera.updateMatrixWorld();
     pyramid.updateMatrixWorld();
     const corners = STAR_CORNERS.filter((c) => c.ring === ring).map((c) =>
       toScreen(pyramid.localToWorld(point.set(c.x, ringY(c.ring, open, split), c.z))),
@@ -467,6 +564,41 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
       bounds.reduce((sum, b) => sum + b[1], 0) / bounds.length,
     ];
 
+    // Where each layer's label goes on screen. In the overview it stands off
+    // the layer's outer tip. On the layer in focus it moves up to the outer
+    // top corner of the lock's brackets, where a close layer leaves it room.
+    right.setFromMatrixColumn(camera.matrixWorld, 0);
+    const side = options.rtl ? -1 : 1;
+    const outer = side * Math.max(...bounds.map((b) => side * b[0]));
+    const top = Math.min(...bounds.map((b) => b[1]));
+    const labels: LabelSlot[] = [];
+    for (let k = 0; k < LAYER_COUNT; k++) {
+      point
+        .set(0, layerY(k, open, split), 0)
+        .addScaledVector(right, side * (layerRadius(k) * 0.98 + 0.06))
+        .project(camera);
+      const span = labelWidths[k] ?? 220;
+      const d = Math.abs(k - focus);
+      const tag = ease(clamp(mix * 2 - 1, 0, 1)) * clamp(1 - d * 2, 0, 1);
+      // x is the label's inner end: it runs outwards from there.
+      const free = lerp((point.x * 0.5 + 0.5) * width, outer + side * (LOCK_PAD - span), tag);
+      const limit = options.rtl ? LABEL_INSET + span : width - LABEL_INSET - span;
+      const x = options.rtl ? Math.max(free, limit) : Math.min(free, limit);
+      const y = lerp((-point.y * 0.5 + 0.5) * height, top - LOCK_PAD - 16, tag);
+      // A label pushed back over its own layer to stay on the stage is hidden instead.
+      const fits = 1 - clamp((Math.abs(x - free) - 24) / 56, 0, 1);
+      const opacity =
+        clamp((split - 0.4) / 0.4, 0, 1) * (mix > 0.5 ? clamp(1.6 - d * 0.35, 0.25, 1) : 1) * lerp(fits, 1, tag);
+      labels.push({ x, y, opacity, blur: 0, active: mix > 0.5 && d < 0.5 });
+    }
+
+    const sign = pose.azimuth >= 0 ? "+" : "−";
+    const readout = `ELEV ${pose.elevation.toFixed(1).padStart(4, "0")}°  AZ ${sign}${Math.abs(pose.azimuth)
+      .toFixed(0)
+      .padStart(2, "0")}°  FOCUS ${focusDistance.toFixed(2)} M  ${
+      melt > 0 ? `MELT ${String(Math.round(melt * 100)).padStart(3, "0")}%` : open < 0.02 ? "VIEW: TOP" : "VIEW: SIDE"
+    }`;
+
     return { labels, readout, lock: { id: lockId, corners, bounds, center } };
   };
 
@@ -476,13 +608,17 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
       pointer.x = x;
       pointer.y = y;
     },
+    setLabelWidths: (widths: number[]) => {
+      labelWidths = widths;
+    },
     resize,
     dispose: () => {
+      cancelIdle?.();
       geometries.forEach((geometry) => geometry.dispose());
-      melting?.forEach((m) => {
-        m.geometry.dispose();
-        m.material.dispose();
-      });
+      for (const m of melting) {
+        m?.geometry.dispose();
+        m?.material.dispose();
+      }
       materials.forEach((material) => material.dispose());
       dust.geometry.dispose();
       glints.geometry.dispose();
@@ -493,7 +629,10 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
       (stars.material as PointsMaterial).dispose();
       star.dispose();
       environment.dispose();
+      // The composer frees only its own two targets: each pass holds more.
+      for (const pass of passes) pass.dispose();
       composer.dispose();
+      // The context is left alone: the same canvas can be given a new scene.
       renderer.dispose();
     },
   };

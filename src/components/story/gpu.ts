@@ -23,6 +23,15 @@ export function canRunScene(): boolean {
   }
 }
 
+/**
+ * `?steady=1`: never lower the resolution when frames run slow. For checking
+ * the scenes under software rendering, where every frame is slow and the
+ * picture would otherwise be judged at its lowest quality.
+ */
+export function steadyResolution(): boolean {
+  return typeof window !== "undefined" && new URLSearchParams(window.location.search).get("steady") === "1";
+}
+
 /** Real depth of field costs a second render; phones with few cores skip it. */
 export function canAffordDepthOfField(): boolean {
   const nav = navigator as Navigator & { deviceMemory?: number };

@@ -13,6 +13,7 @@ import {
   Shape,
 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { POLISH, SHINE, gunmetalMaterial } from "../hero/chrome-material";
 import type { View, ViewFactory } from "./stage";
 
 /**
@@ -63,7 +64,7 @@ export function scanView(): ViewFactory {
     const page = new Group();
     scene.add(page);
 
-    const sheet = new Mesh(new RoundedBoxGeometry(1.18, 1.5, 0.04, 3, 0.03), tools.chrome({ roughness: 0.3, shine: 0.35, color: "#5c5c5c" }));
+    const sheet = new Mesh(new RoundedBoxGeometry(1.18, 1.5, 0.04, 3, 0.03), gunmetalMaterial(tools.environment, { roughness: 0.3, shine: SHINE.dim }));
     sheet.position.z = -0.05;
     page.add(sheet);
 
@@ -98,7 +99,7 @@ export function scanView(): ViewFactory {
         const col = i % COLS;
         const row = Math.floor(i / COLS);
         group.position.set((col - (COLS - 1) / 2) * PITCH, ((rows - 1) / 2 - row) * PITCH, 0.03);
-        const material = tools.chrome({ roughness: 0.18, shine: 0.5, color: "#bdbdbd" });
+        const material = tools.chrome({ shine: SHINE.dim });
         const solid = new Mesh(whole, material);
         group.add(solid);
         const geometries = crackedPieces(i + 1);
@@ -177,8 +178,9 @@ export function scanView(): ViewFactory {
         const scanningGlow = scanning && revealAt < 0 ? Math.exp(-Math.abs(beamY - y) * 18) : 0;
         const pass = tile.status === "pass" ? 1 : 0;
         const fail = tile.status === "fail" ? 1 : 0;
-        tile.material.envMapIntensity = 0.45 + scanningGlow * 1.2 + pass * tile.shown * 1.1 - fail * tile.shown * 0.2;
-        tile.material.roughness = 0.18 - pass * 0.1 * tile.shown + fail * 0.3 * tile.shown;
+        const lift = Math.min(1, scanningGlow + pass * tile.shown);
+        tile.material.envMapIntensity = MathUtils.lerp(SHINE.dim, SHINE.lit, lift) - fail * tile.shown * 0.2;
+        tile.material.roughness = POLISH + fail * 0.3 * tile.shown;
         tile.group.position.z = 0.03 + pass * 0.03 * tile.shown;
       });
     };

@@ -1,12 +1,21 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
+/**
+ * Start each page at its top. Not on the first page of a visit: there the
+ * browser's own position stands (a reload part-way down, a link to an anchor).
+ */
 export function ScrollToTopOnNavigate() {
   const pathname = usePathname();
+  const first = useRef(true);
 
   useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;

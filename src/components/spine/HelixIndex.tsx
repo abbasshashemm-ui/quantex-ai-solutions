@@ -136,6 +136,29 @@ export function HelixIndex({
       }
       return MathClamp(reading, 0, sections.length - 1);
     };
+    // The part of the stage the page leaves clear, as [left, right] in its own
+    // pixels: between the copy and the index in the opening, and beside the
+    // page's column once the spine has moved aside. The page only scrolls up
+    // and down, so these change with the window's size alone.
+    const copy = el.querySelector<HTMLElement>(".helix__copy");
+    const index = el.querySelector<HTMLElement>(".helix__index");
+    const column = article?.querySelector<HTMLElement>(".ai-page__content");
+    let opening: [number, number] = [0, Infinity];
+    let aside: [number, number] = [0, Infinity];
+    const measure = () => {
+      const st = stage.getBoundingClientRect();
+      opening = aside = [0, st.width];
+      if (!wideQuery.matches) return;
+      const a = copy?.getBoundingClientRect();
+      const b = index?.getBoundingClientRect();
+      const c = column?.getBoundingClientRect();
+      if (a && b) opening = rtl ? [b.right - st.left, a.left - st.left] : [a.right - st.left, b.left - st.left];
+      if (c) aside = rtl ? [0, c.left - st.left] : [c.right - st.left, st.width];
+    };
+    measure();
+    const resized = new ResizeObserver(measure);
+    resized.observe(el);
+    if (column) resized.observe(column);
     let raf = 0;
     let last = 0;
     let time = 0;
@@ -166,6 +189,7 @@ export function HelixIndex({
         s.setTrack(dock > 0.02 ? readingNow() : null);
       }
       if (s && gone < 1) {
+        s.setClear(opening[0] + (aside[0] - opening[0]) * dock, opening[1] + (aside[1] - opening[1]) * dock);
         const box = s.render(time, pointer);
         // The spine is always turning: follow whichever object it brings to the front.
         if (box.focus !== focusRef.current) {
@@ -260,6 +284,7 @@ export function HelixIndex({
     return () => {
       cancelAnimationFrame(raf);
       io.disconnect();
+      resized.disconnect();
       window.removeEventListener("pointermove", onMove);
       wideQuery.removeEventListener("change", setFollow);
       delete el.dataset.follow;

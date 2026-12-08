@@ -152,15 +152,26 @@
   background: radial-gradient(120% 95% at 62% 42%, transparent 35%, rgb(0 0 0 / 0.55) 100%);
 }
 
-/* Keeps the copy readable where the sculpture passes behind it. */
+/* Keeps the copy readable where the sculpture passes behind it. It covers the
+   copy's side only, so the sculpture beside the copy stays clear. */
 .js .story__stage::after {
   content: "";
   position: absolute;
-  inset: auto 0 0;
+  inset-block: auto 0;
+  inset-inline: 0 auto;
+  width: min(52rem, 58%);
   height: 58%;
   z-index: 2;
   pointer-events: none;
   background: linear-gradient(to top, var(--story-bg) 18%, transparent);
+  -webkit-mask-image: linear-gradient(to right, #000 60%, transparent);
+  mask-image: linear-gradient(to right, #000 60%, transparent);
+}
+
+[dir="rtl"] .js .story__stage::after,
+.js [dir="rtl"] .story__stage::after {
+  -webkit-mask-image: linear-gradient(to left, #000 60%, transparent);
+  mask-image: linear-gradient(to left, #000 60%, transparent);
 }
 
 .js .story__visual {
@@ -176,9 +187,9 @@
  * height, centred at (50.6%, 39.4%) of it.
  */
 .js .story__poster {
-  --size: min(80vh, 87vw);
+  --size: min(74vh, 80vw);
   --cx: 66vw;
-  --cy: 50vh;
+  --cy: calc(50vh + 2.375rem);
   position: absolute;
   width: var(--size);
   height: var(--size);
@@ -322,7 +333,9 @@
   font-variant-numeric: tabular-nums;
   display: block;
   position: absolute;
-  inset-inline-start: clamp(1.25rem, 6vw, 5.5rem);
+  /* Its digits read left to right in every language, so it is placed by
+     physical side: over the copy, away from the sculpture and its labels. */
+  left: clamp(1.25rem, 6vw, 5.5rem);
   top: 5.5rem;
   z-index: 6;
   margin: 0;
@@ -333,8 +346,20 @@
   color: var(--story-mute);
 }
 
-@media (max-width: 700px) {
+[dir="rtl"] .js .story.is-3d .story__readout,
+.js [dir="rtl"] .story.is-3d .story__readout {
+  left: auto;
+  right: clamp(1.25rem, 6vw, 5.5rem);
+  text-align: right;
+}
+
+/*
+ * Stacked: the sculpture above the copy instead of beside it. Phones, and any
+ * window taller than it is wide (pyramid-scene.ts makes the same choice).
+ */
+@media (max-width: 700px), (max-aspect-ratio: 21/20) {
   .js .story__poster {
+    --size: min(80vh, 87vw);
     --cx: 50vw;
     --cy: 28vh;
   }
@@ -344,16 +369,32 @@
     --cx: 50vw;
   }
 
+  /* Clear of the sound switch in the corner below it. */
   .js .story__copy {
-    bottom: 2.75rem;
+    bottom: calc(4.25rem + env(safe-area-inset-bottom));
   }
 
   /* The copy fills the lower half: the scrim covers it completely. */
-  .js .story__stage::after {
-    height: 62%;
-    background: linear-gradient(to top, var(--story-bg) 62%, transparent);
+  .js .story__stage::after,
+  [dir="rtl"] .js .story__stage::after,
+  .js [dir="rtl"] .story__stage::after {
+    inset-inline: 0;
+    width: auto;
+    height: 66%;
+    background: linear-gradient(to top, var(--story-bg) 66%, transparent);
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 
+  /* The copy names the layer; side labels would only crowd it. */
+  .js .story__labels,
+  .js .story__rail,
+  .js .story.is-3d .story__readout {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
   .story__title {
     font-size: clamp(2.5rem, 11vw, 3.25rem);
   }
@@ -361,11 +402,23 @@
   .story__body {
     font-size: 0.95rem;
   }
+}
 
-  /* On a phone the copy names the layer; side labels would only crowd it. */
+/* A short window (a phone on its side): the type follows the height, and the
+   instrument text, which would land on the copy, goes. */
+@media (max-height: 520px) {
+  .story__title {
+    font-size: min(6.8vw, 10vh);
+  }
+
+  /* Wide and short: the copy keeps to its side of the sculpture. */
+  .js .story__copy {
+    width: min(39rem, 46vw);
+  }
+
   .js .story__labels,
-  .js .story__rail,
-  .js .story.is-3d .story__readout {
+  .js .story.is-3d .story__readout,
+  .story .hud-coord {
     display: none;
   }
 }

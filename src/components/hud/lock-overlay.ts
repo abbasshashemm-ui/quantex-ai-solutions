@@ -15,7 +15,17 @@ export type LockInput = {
 
 const SVG = "http://www.w3.org/2000/svg";
 
-export function createLockOverlay(container: HTMLElement, { pad = 14 }: { pad?: number } = {}) {
+export function createLockOverlay(
+  container: HTMLElement,
+  {
+    pad = 14,
+    coordsFrom = 0,
+  }: {
+    pad?: number;
+    /** The coordinates show only while the brackets are at least this wide: on a small target they pile up. */
+    coordsFrom?: number;
+  } = {},
+) {
   const root = document.createElement("div");
   root.className = "hud";
   root.setAttribute("aria-hidden", "true");
@@ -85,8 +95,9 @@ export function createLockOverlay(container: HTMLElement, { pad = 14 }: { pad?: 
       lock.style.height = `${(box.y1 - box.y0).toFixed(1)}px`;
 
       const width = container.clientWidth;
+      const roomy = goal.x1 - goal.x0 >= coordsFrom;
       coords.forEach(({ c, text }, i) => {
-        const point = target.corners[i];
+        const point = roomy ? target.corners[i] : undefined;
         c.style.display = point ? "" : "none";
         if (!point) return;
         const [x, y] = point;
@@ -120,6 +131,12 @@ export function createLockOverlay(container: HTMLElement, { pad = 14 }: { pad?: 
         shown = true;
         root.classList.add("is-on");
       }
+    },
+    /** Take the overlay off screen; the next update acquires its target afresh. */
+    hide() {
+      shown = false;
+      current = Number.NaN;
+      root.classList.remove("is-on");
     },
     destroy() {
       root.remove();

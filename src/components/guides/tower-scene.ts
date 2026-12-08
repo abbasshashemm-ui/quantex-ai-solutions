@@ -34,6 +34,7 @@ import { createGlow } from "@/components/story/glow";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { createStudioEnvironment } from "@/components/hero/chrome-environment";
+import { POLISH, chromeMaterial, inkMaterial, turnStudio } from "@/components/hero/chrome-material";
 import { buildRingSpecs, getUnitLoopPoints } from "@/components/hero/ring-math";
 import { untoned } from "@/components/story/pyramid-scene";
 
@@ -73,10 +74,12 @@ export const FOV = 24;
 const BLACK_CHROME = new Color("#4a4a4a");
 /** Edge and top metal for each finish. */
 export const FINISHES = [
-  { edge: "#ffffff", edgeRough: 0.09, top: "#5a5a5a", topRough: 0.14 }, // polished chrome
-  { edge: "#d2d2cf", edgeRough: 0.34, top: "#454543", topRough: 0.42 }, // brushed steel
-  { edge: "#7a7a7a", edgeRough: 0.1, top: "#2a2a2a", topRough: 0.16 }, // black chrome
+  { edge: "#ffffff", edgeRough: POLISH, top: "#6e6e6e", topRough: 0.16 }, // polished chrome, gunmetal top
+  { edge: "#d0d0d0", edgeRough: 0.34, top: "#505050", topRough: 0.42 }, // brushed steel
+  { edge: "#7a7a7a", edgeRough: 0.08, top: "#3a3a3a", topRough: 0.1 }, // black chrome
 ];
+/** How brightly the paper label takes the studio's light: the room is dark, the label must read. */
+export const PAPER_LIGHT = 2.4;
 /** Slab thickness, gap between slabs, and extra gap between groups of guides. */
 export const DEPTH = 0.09;
 const STEP = 0.4;
@@ -353,20 +356,28 @@ export function createTowerScene(canvas: HTMLCanvasElement, specs: TabletSpec[],
   labelPlane.rotateX(-Math.PI / 2);
   const serialPlane = new PlaneGeometry(0.72, 0.09);
   serialPlane.rotateX(-Math.PI / 2);
-  const chrome = new MeshStandardMaterial({ color: "#ffffff", metalness: 1, roughness: 0.1, envMapIntensity: 1.1 });
-  const dark = new MeshStandardMaterial({ color: "#0b0b0b", metalness: 0.4, roughness: 0.55 });
+  const studio = environment.texture;
+  const chrome = chromeMaterial(studio);
+  const dark = inkMaterial(studio);
   // The window's floor: dark, but not so dark the rotor disappears against it.
-  const well = new MeshStandardMaterial({ color: "#2a2a2a", metalness: 0.6, roughness: 0.45 });
+  const well = inkMaterial(studio, { color: "#262626" });
 
   let y = 0;
   const tablets = specs.map((spec, i) => {
     if (i > 0) y -= STEP + (spec.groupIndex !== specs[i - 1].groupIndex ? GROUP_GAP : 0);
     const finish = FINISHES[spec.finish % FINISHES.length];
     const base = new Color(finish.edge);
-    const edge = new MeshStandardMaterial({ color: base.clone(), metalness: 1, roughness: finish.edgeRough, envMapIntensity: 1.1 });
-    const top = new MeshStandardMaterial({ color: finish.top, metalness: 1, roughness: finish.topRough, envMapIntensity: 1 });
+    const edge = chromeMaterial(studio, { color: base.clone(), roughness: finish.edgeRough });
+    const top = chromeMaterial(studio, { color: finish.top, roughness: finish.topRough });
     const labelMap = labelTexture(spec, options.rtl);
-    const paper = new MeshStandardMaterial({ map: labelMap, metalness: 0, roughness: 0.82, alphaTest: 0.5 });
+    const paper = new MeshStandardMaterial({
+      map: labelMap,
+      metalness: 0,
+      roughness: 0.82,
+      alphaTest: 0.5,
+      envMap: studio,
+      envMapIntensity: PAPER_LIGHT,
+    });
     const serialMap = serialTexture(spec, options.rtl);
     const stamp = new MeshBasicMaterial({ map: serialMap, transparent: true, depthWrite: false, toneMapped: false });
 
@@ -394,7 +405,7 @@ export function createTowerScene(canvas: HTMLCanvasElement, specs: TabletSpec[],
   // Motion blur where the device can afford it (the same devices that get the glow).
   if (options.depthOfField) composer.addPass(new MotionBlurPass());
   // A soft glow on the brightest highlights (low-power devices skip it).
-  if (options.depthOfField) composer.addPass(createGlow(0.3, 0.55, 1.3));
+  if (options.depthOfField) composer.addPass(createGlow(0.3, 0.55));
   composer.addPass(new OutputPass());
 
   let width = 1;
@@ -446,12 +457,7 @@ export function createTowerScene(canvas: HTMLCanvasElement, specs: TabletSpec[],
     camera.lookAt(target);
 
     // Lit the same way as the pyramid: the studio turned to meet the flat faces.
-    scene.environmentRotation.set(
-      Math.PI / 2 + Math.sin(time * 0.17) * 0.1 * sway,
-      0.9 + az + time * 0.08 * sway,
-      0,
-      "XYZ",
-    );
+    const studioTurn: [number, number] = [Math.PI / 2 + Math.sin(time * 0.17) * 0.1 * sway, 0.9 + az + time * 0.08 * sway];
 
     // The locked cartridge slides out towards the camera, and its rotor
     // spins up, then settles to a slow turn; the others wind down.
@@ -480,6 +486,7 @@ export function createTowerScene(canvas: HTMLCanvasElement, specs: TabletSpec[],
     });
     lastLock = lock;
 
+    turnStudio(scene, ...studioTurn);
     composer.render();
 
     // Where the locked cartridge's corners are on screen, for the tracking overlay.
