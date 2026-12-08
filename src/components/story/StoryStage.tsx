@@ -117,6 +117,9 @@ export function StoryStage({ rtl, sculptureLabel, children }: Props) {
     /** Where each chapter's top edge is on the stage. */
     let tops: number[] = [];
     let scrimTop = "";
+    /** Where the copy on screen starts, and whether the lock's brackets would reach into it. */
+    let copyFrom = Infinity;
+    let crowded = false;
     const range = document.createRange();
     const measure = () => {
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
@@ -204,7 +207,8 @@ export function StoryStage({ rtl, sculptureLabel, children }: Props) {
       });
       // The scrim behind the copy starts at the top of the chapter on screen.
       if (weight > 0.01) {
-        const at = `${(top / weight).toFixed(0)}px`;
+        copyFrom = top / weight;
+        const at = `${copyFrom.toFixed(0)}px`;
         if (at !== scrimTop) {
           scrimTop = at;
           stage.style.setProperty("--story-copy-top", at);
@@ -231,7 +235,13 @@ export function StoryStage({ rtl, sculptureLabel, children }: Props) {
         aim.y += (aim.gy - aim.y) * (1 - Math.exp(-3 * dt));
         s.setPointer(reduce ? 0 : aim.x, reduce ? 0 : aim.y);
         const out = s.render(p, time);
-        overlay.update(out.lock, dt, time, { reduce });
+        // Above the copy on a short phone, the sculpture's foot runs down
+        // behind the copy: the brackets go rather than cross the text. They
+        // come back only once well clear, so a swaying layer cannot flicker them.
+        const foot = above.matches ? Math.max(...out.lock.bounds.map((b) => b[1])) + 14 : -Infinity;
+        crowded = foot > copyFrom - (crowded ? 16 : 0);
+        if (crowded) overlay.hide();
+        else overlay.update(out.lock, dt, time, { reduce });
         out.labels.forEach((slot, k) => {
           const label = labels[k];
           if (!label) return;

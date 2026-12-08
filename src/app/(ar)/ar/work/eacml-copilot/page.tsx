@@ -49,7 +49,6 @@ export default function EacmlCopilotArPage() {
           },
           buildBreadcrumbSchema([
             { name: "الرئيسية", path: "/ar" },
-            { name: "أعمالنا", path: "/ar#work" },
             { name: EACML.title, path: AR_PATH },
           ]),
         ]}
@@ -59,8 +58,8 @@ export default function EacmlCopilotArPage() {
         <div className="relative mx-auto max-w-7xl">
           <div className="page-hero" data-force-dark data-dark-zone>
             <div className="flex items-center justify-between gap-4">
-              <Link href="/ar#work" data-interactive className="page-back">
-                → أعمالنا
+              <Link href="/ar" data-interactive className="page-back">
+                → الرئيسية
               </Link>
               <Link href={EACML_PATH} hrefLang="en" lang="en" dir="ltr" data-interactive className="text-link">
                 English
