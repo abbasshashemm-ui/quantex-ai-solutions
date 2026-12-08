@@ -11,6 +11,46 @@ export const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 export const ease = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
+/** A rectangle of the stage, in CSS pixels. */
+export type Room = { left: number; top: number; right: number; bottom: number };
+
+/** Height of the site header over the stage, in CSS pixels. */
+export const HEADER = 76;
+/** Height of the flat mark on screen, as a share of the stage's height, at frame 1. */
+const MARK_HEIGHT = 0.567;
+/** The widest and tallest the sculpture gets in the story, on the same scale. */
+const REACH = { x: 0.7, y: 0.8 };
+/** Tall stages need the camera further back to fit the width. */
+export const fitWidth = (aspect: number) => Math.max(1, 0.92 / aspect);
+
+/**
+ * Where the sculpture goes on a stage, given the room the copy leaves it. The
+ * scene frames its camera with this and the page places the still image with
+ * it, so the two agree.
+ *
+ * `frame` multiplies the camera's distance. (cx, cy) is where the point the
+ * camera looks at lands on the stage. `mark` is the flat mark's height.
+ */
+export function placeIn(width: number, height: number, room: Room, stacked: boolean, rtl: boolean) {
+  const unit = height / fitWidth(width / height);
+  const w = Math.max(1, room.right - room.left);
+  const h = Math.max(1, room.bottom - room.top);
+  // Beside the copy the sculpture is drawn no larger than a stage under the
+  // header allows. Above the copy it is not shrunk past a point to fit a small
+  // phone: there its foot runs down behind the copy's scrim instead.
+  const [least, most] = stacked ? [1, 1.35] : [1 + HEADER / height, 2.4];
+  const frame = clamp(Math.max((REACH.x * unit) / w, (REACH.y * unit) / h), least, most);
+  const half = { x: (REACH.x * unit) / frame / 2, y: (REACH.y * unit) / frame / 2 };
+  const mid = (room.left + room.right) / 2;
+  // Beside the copy it rests a third of the way in from the far edge, where
+  // its labels have room, and moves further over only if the copy needs it to.
+  const rest = stacked ? width / 2 : width * (rtl ? 0.34 : 0.66);
+  const cx = clamp(rest, Math.min(room.left + half.x, mid), Math.max(room.right - half.x, mid));
+  // Too tall for its room, it keeps its head under the header.
+  const cy = Math.max((room.top + room.bottom) / 2, room.top + half.y);
+  return { cx, cy, frame, mark: (MARK_HEIGHT * unit) / frame };
+}
+
 /** Height of the pyramid, in outer-ring radii. */
 const HEIGHT = 1.45;
 /** Extra air between layers once they separate. */

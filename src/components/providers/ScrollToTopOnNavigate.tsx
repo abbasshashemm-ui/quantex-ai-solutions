@@ -9,13 +9,11 @@ import { useEffect, useRef } from "react";
  */
 export function ScrollToTopOnNavigate() {
   const pathname = usePathname();
-  const first = useRef(true);
+  const shown = useRef(pathname);
 
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
+    if (shown.current === pathname) return;
+    shown.current = pathname;
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;

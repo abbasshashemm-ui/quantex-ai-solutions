@@ -521,13 +521,17 @@ export function createHelixScene(
       }
       return lo;
     };
+    // The camera leans towards the pointer.
+    orbit.x += (pointer.x * 0.25 * live - orbit.x) * (1 - Math.exp(-3 * dt));
+    orbit.y += (pointer.y * 0.2 * live - orbit.y) * (1 - Math.exp(-3 * dt));
     // The front: facing the camera, just off the spine's line (towards the index), so the
     // object passing it crosses the clear middle of the screen. With the spine moved aside,
     // it swings round towards the page instead, into the space between the two. From there
-    // it turns back as far as it must for the object to clear the copy.
+    // it turns back as far as it must for the object to clear the copy, seen from where
+    // the camera has leant to.
     let side = mirror * MathUtils.lerp(0.12, -0.43, dock);
     for (let n = 0; n < 40; n += 1) {
-      const crowded = crowds(side, 1);
+      const crowded = crowds(side - orbit.x, 1);
       if (!crowded) break;
       side -= crowded * 0.02;
     }
@@ -552,8 +556,6 @@ export function createHelixScene(
     // The object nearest the front.
     focus = held >= 0 ? held : hover >= 0 ? hover : Math.round(reading);
 
-    orbit.x += (pointer.x * 0.25 * live - orbit.x) * (1 - Math.exp(-3 * dt));
-    orbit.y += (pointer.y * 0.2 * live - orbit.y) * (1 - Math.exp(-3 * dt));
     // Close in: frame a few sections at a time, the spine running off the top and
     // bottom, and ride up and down it with the reading.
     // Where the whole spine fits anyway (narrow screens), hold it still in the middle.
