@@ -1,4 +1,5 @@
-import { BoxGeometry, Group, MathUtils, Mesh, MeshStandardMaterial, PerspectiveCamera, Scene } from "three";
+import { BoxGeometry, Group, MathUtils, Mesh, type MeshStandardMaterial, PerspectiveCamera, Scene } from "three";
+import { inkMaterial } from "../hero/chrome-material";
 import { buildObject } from "./objects";
 import type { View, ViewFactory } from "./stage";
 
@@ -18,7 +19,7 @@ export type ContactView = View & {
 const PER_LINE = 70;
 const LINES = 4;
 /** The middle of the bubble's body (above its tail), with the object fitted to 1. */
-const BODY_Y = 0.137;
+const BODY_Y = 0.1435;
 
 export function contactView({ rtl = false }: { rtl?: boolean } = {}): ViewFactory {
   return (tools) => {
@@ -28,24 +29,24 @@ export function contactView({ rtl = false }: { rtl?: boolean } = {}): ViewFactor
 
     const bubble = new Group();
     scene.add(bubble);
-    const shell = new Mesh(buildObject("bubble"), tools.chrome({ roughness: 0.1, shine: 1.2 }));
+    const shell = new Mesh(buildObject("bubble"), tools.chrome());
     if (rtl) shell.scale.x = -1;
     bubble.add(shell);
 
     // The message, as engraved lines on the bubble's face.
-    const ink = new MeshStandardMaterial({ color: "#262626", metalness: 0.5, roughness: 0.4, envMapIntensity: 0.6 });
+    const ink = inkMaterial(tools.environment);
     const lineGeometry = new BoxGeometry(1, 0.045, 0.02);
     lineGeometry.translate(0.5, 0, 0);
     const lines = Array.from({ length: LINES }, (_, i) => {
       const line = new Mesh(lineGeometry, ink);
-      line.position.set(rtl ? 0.34 : -0.34, BODY_Y + 0.15 - i * 0.1, 0.135);
+      line.position.set(rtl ? 0.34 : -0.34, BODY_Y + 0.15 - i * 0.1, 0.119);
       line.scale.x = 0.0001;
       if (rtl) line.rotation.y = Math.PI;
       bubble.add(line);
       return { line, width: 0 };
     });
 
-    const arrow = new Mesh(buildObject("arrow", 0.9), tools.chrome({ shine: 1.6 }));
+    const arrow = new Mesh(buildObject("arrow", 0.9), tools.chrome());
     if (rtl) arrow.rotation.y = Math.PI;
     arrow.visible = false;
     scene.add(arrow);

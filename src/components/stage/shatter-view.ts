@@ -30,7 +30,7 @@ export function shatterView(): ViewFactory {
     const inner = corners(0.33, 0.25);
     inner.forEach((a, i) => edges.push({ from: a, to: inner[(i + 1) % 3], thick: 0.05 }));
 
-    const material = tools.chrome({ roughness: 0.1, shine: 1.3 });
+    const material = tools.chrome();
     const pieces = edges.map(({ from, to, thick }, i) => {
       const length = from.distanceTo(to);
       const geometry = new CapsuleGeometry(thick / 2, length, 6, 16);

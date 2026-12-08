@@ -4,13 +4,14 @@ import {
   WebGLRenderTarget,
   MathUtils,
   Mesh,
-  MeshStandardMaterial,
+  type MeshStandardMaterial,
   PerspectiveCamera,
   Scene,
   type Texture,
   WebGLRenderer,
 } from "three";
 import { createStudioEnvironment } from "@/components/hero/chrome-environment";
+import { chromeMaterial, turnStudio, type Finish } from "@/components/hero/chrome-material";
 import { buildObject, type ObjectKind } from "./objects";
 import { prefersCalm, setIncoming } from "./travel";
 import { canAffordDepthOfField, steadyResolution } from "@/components/story/gpu";
@@ -43,6 +44,11 @@ export type View = {
   camera: PerspectiveCamera;
   update: (frame: Frame) => void;
   dispose: () => void;
+  /**
+   * Where the studio rests for this view, in radians about x then y. The
+   * stage adds its own slow drift and the pointer's lean to it.
+   */
+  studio?: [number, number];
 };
 
 export type ViewFactory = (tools: StageTools) => View;
@@ -50,8 +56,12 @@ export type ViewFactory = (tools: StageTools) => View;
 export type StageTools = {
   /** The studio reflections, shared by every view. */
   environment: Texture;
-  /** A chrome material lit by that environment. */
-  chrome: (options?: { roughness?: number; shine?: number; color?: string }) => MeshStandardMaterial;
+  /**
+   * The site's polished chrome, lit by that environment. `shine` is how
+   * brightly it reflects the studio: 1 at rest, about 0.6 dimmed, at most
+   * about 1.25 in focus (see SHINE in hero/chrome-material).
+   */
+  chrome: (options?: Finish) => MeshStandardMaterial;
 };
 
 export type Stage = {
@@ -64,7 +74,7 @@ export type Stage = {
   onFail: (fn: () => void) => () => void;
 };
 
-type Entry = { el: HTMLElement; view: View; calm: boolean; visible: boolean; hidden: boolean };
+type Entry = { el: HTMLElement; view: View; calm: boolean; visible: boolean; hidden: boolean; phase: number };
 
 type Flight = {
   kind: ObjectKind;
@@ -109,8 +119,7 @@ function createStage(): Stage {
 
   const tools: StageTools = {
     environment: environment.texture,
-    chrome: ({ roughness = 0.14, shine = 1, color = "#ffffff" } = {}) =>
-      new MeshStandardMaterial({ color, metalness: 1, roughness, envMapIntensity: shine }),
+    chrome: (options) => chromeMaterial(environment.texture, options),
   };
 
   const failures = new Set<() => void>();
@@ -135,6 +144,8 @@ function createStage(): Stage {
   };
   window.addEventListener("pointermove", onPointer, { passive: true });
   window.addEventListener("pointerdown", onPointer, { passive: true });
+  // The pointer across the viewport, -1..1 and smoothed: the studio leans with it.
+  const lean = { x: 0, y: 0 };
 
   // Size: the canvas covers the viewport. Fewer pixels when frames run slow.
   let width = 1;
@@ -187,6 +198,7 @@ function createStage(): Stage {
   let raf = 0;
   let last = -1;
   let slow = 0;
+  const scrolled = { x: 0, y: 0 };
   const begun = performance.now();
 
   const frame = (now: number) => {
@@ -216,6 +228,10 @@ function createStage(): Stage {
       renderer.setScissorTest(false);
     }
     renderer.clear();
+    const settle = 1 - Math.exp(-3 * dt);
+    const away = pointer.x < -9000;
+    lean.x += ((away ? 0 : MathUtils.clamp((pointer.x / width) * 2 - 1, -1, 1)) - lean.x) * settle;
+    lean.y += ((away ? 0 : MathUtils.clamp((pointer.y / height) * 2 - 1, -1, 1)) - lean.y) * settle;
     // A dialog over the page: draw nothing under it.
     const modal = document.querySelector('[aria-modal="true"]');
 
@@ -239,6 +255,15 @@ function createStage(): Stage {
             y: -(((pointer.y - rect.top) / rect.height) * 2 - 1),
           },
         });
+        // The studio drifts a little and leans with the pointer, so its horizon
+        // line and strips travel across flat faces. Still where motion is reduced.
+        const drift = entry.calm ? 0 : 1;
+        const [restX, restY] = view.studio ?? [0, 0];
+        turnStudio(
+          view.scene,
+          restX + (Math.sin(time * 0.17 + entry.phase) * 0.05 + lean.y * 0.07) * drift,
+          restY + (Math.sin(time * 0.11 + entry.phase) * 0.16 + lean.x * 0.22) * drift,
+        );
         view.camera.aspect = rect.width / rect.height;
         view.camera.updateProjectionMatrix();
         const y = height - rect.bottom;
@@ -252,6 +277,11 @@ function createStage(): Stage {
     if (flights.length) {
       live = true;
       flyFrame(now);
+    }
+    // Drawn last and unclipped even when nothing is flying: a multisampled target is
+    // resolved into its texture only inside the clip of the draw that ends on it, so
+    // without this the parts of the texture no view covers keep what they last held.
+    if (flights.length || target) {
       box(0, 0, width, height);
       flightCamera.aspect = width / height;
       flightCamera.updateProjectionMatrix();
@@ -259,6 +289,13 @@ function createStage(): Stage {
     }
 
     if (target && blender && output) {
+      // The canvas is fixed and the views ride the page, so while the page scrolls the
+      // last frame holds every object where it was: blending it in would leave an echo.
+      if (window.scrollX !== scrolled.x || window.scrollY !== scrolled.y) {
+        scrolled.x = window.scrollX;
+        scrolled.y = window.scrollY;
+        blender.reset();
+      }
       // Blend with the last frame, then tone map onto the (cleared) canvas.
       const blurred = blender.blend(renderer, target.texture, dt);
       renderer.setRenderTarget(null);
@@ -346,7 +383,7 @@ function createStage(): Stage {
     add: (el, factory, calm) => {
       const view = factory(tools);
       view.scene.environment = environment.texture;
-      const entry: Entry = { el, view, calm, visible: false, hidden: false };
+      const entry: Entry = { el, view, calm, visible: false, hidden: false, phase: entries.size * 1.9 };
       entries.add(entry);
       watcher.observe(el);
       wake();
@@ -369,7 +406,8 @@ function createStage(): Stage {
         flightScene.remove(f.mesh);
         f.mesh.geometry.dispose();
       });
-      const mesh = new Mesh(buildObject(kind), tools.chrome({ shine: 1.4 }));
+      // The same finish as the view it lands in.
+      const mesh = new Mesh(buildObject(kind), tools.chrome());
       flightScene.add(mesh);
       const size = Math.max(36, Math.min(from.width, from.height, 120));
       flights.push({

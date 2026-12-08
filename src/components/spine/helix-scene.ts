@@ -15,7 +15,6 @@ import {
   MathUtils,
   Mesh,
   MeshBasicMaterial,
-  MeshPhysicalMaterial,
   MeshStandardMaterial,
   Object3D,
   PerspectiveCamera,
@@ -36,6 +35,14 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { createStudioEnvironment } from "@/components/hero/chrome-environment";
+import {
+  SHINE,
+  chromeMaterial,
+  gunmetalMaterial,
+  inkMaterial,
+  smokedGlassMaterial,
+  turnStudio,
+} from "@/components/hero/chrome-material";
 import { MotionBlurPass } from "@/components/story/motion-blur";
 import { steadyResolution } from "@/components/story/gpu";
 import { createGlow } from "@/components/story/glow";
@@ -292,37 +299,15 @@ export function createHelixScene(
   // points its spinous process (local -z) straight at the section's object.
   const vertebra = vertebraGeometry();
   const disc = discGeometry();
-  const plain = new MeshStandardMaterial({ color: "#ffffff", metalness: 1, roughness: 0.38, envMapIntensity: 0.18 });
+  const studio = environment.texture;
+  const plain = gunmetalMaterial(studio);
   // Smoked glass: real transmission where the device can afford it (the background and
   // the nerve seen darkened through it); elsewhere a dark see-through stand-in.
-  const glass = options.bloom
-    ? new MeshPhysicalMaterial({
-        color: "#c8c8c8",
-        metalness: 0,
-        roughness: 0.2,
-        transmission: 1,
-        thickness: 0.3,
-        ior: 1.5,
-        attenuationColor: new Color("#2e2e2e"),
-        attenuationDistance: 0.32,
-        clearcoat: 0.7,
-        clearcoatRoughness: 0.06,
-        envMapIntensity: 0.9,
-      })
-    : new MeshPhysicalMaterial({
-        color: "#262626",
-        metalness: 0.1,
-        roughness: 0.14,
-        transparent: true,
-        opacity: 0.55,
-        depthWrite: false,
-        clearcoat: 0.7,
-        envMapIntensity: 0.9,
-      });
-  const frameChrome = new MeshStandardMaterial({ color: "#ffffff", metalness: 1, roughness: 0.1, envMapIntensity: 0.85 });
+  const glass = smokedGlassMaterial(studio, { transmission: options.bloom });
+  const frameChrome = chromeMaterial(studio);
   // The transmission pass at half size: the glass is frosted anyway.
   renderer.transmissionResolutionScale = 0.5;
-  const cushion = new MeshStandardMaterial({ color: "#1d1d1d", metalness: 0.3, roughness: 0.55 });
+  const cushion = inkMaterial(studio);
   const bones: { mesh: Mesh; section: number }[] = [];
   const archPoints: Vector3[] = [];
   const first = -1;
@@ -377,7 +362,7 @@ export function createHelixScene(
   for (let i = 0; i < sections; i += 1) {
     const make = OBJECTS[i % OBJECTS.length];
     const geometry = buildObject(make, 0.78);
-    const material = new MeshStandardMaterial({ color: "#ffffff", metalness: 1, roughness: 0.12, envMapIntensity: 0.5 });
+    const material = chromeMaterial(studio, { shine: SHINE.dim });
     const bearing = bearingOf(i);
     const arm = new Group();
     arm.position.y = levelOf(i);
@@ -413,7 +398,7 @@ export function createHelixScene(
   composer.addPass(new RenderPass(scene, camera));
   // Motion blur where the device can afford it (the same devices that get the glow).
   if (options.bloom) composer.addPass(new MotionBlurPass());
-  if (options.bloom) composer.addPass(createGlow(0.26, 0.45, 1.4));
+  if (options.bloom) composer.addPass(createGlow(0.26, 0.45));
   composer.addPass(new OutputPass());
 
   let width = 1;
@@ -525,7 +510,6 @@ export function createHelixScene(
     const shift = dock * 0.3 * (options.rtl ? -1 : 1);
     if (shift !== 0) camera.setViewOffset(width, height, -shift * width, 0, width, height);
     else if (camera.view?.enabled) camera.clearViewOffset();
-    scene.environmentRotation.set(0.3, 0.6 + time * 0.04 * live, 0, "XYZ");
 
     items.forEach((item, i) => {
       const target = i === focus ? 1 : 0;
@@ -534,7 +518,8 @@ export function createHelixScene(
       const grow = 0.8 + item.on * 0.35;
       item.holder.scale.setScalar(grow);
       item.board.scale.setScalar((0.8 + item.on * 0.16) / grow);
-      item.material.envMapIntensity = 0.35 + item.on * 1.25;
+      // Out of focus the objects sit back; in focus one comes up to full chrome, no brighter.
+      item.material.envMapIntensity = MathUtils.lerp(SHINE.dim, SHINE.rest, item.on);
       item.face.opacity = 0.4 + item.on * 0.6;
       // The focused object turns on its own axis; the rest sway a little.
       item.mesh.rotation.y += dt * (0.25 + item.on * 0.9) * live;
@@ -543,6 +528,7 @@ export function createHelixScene(
 
     nerveMaterial.uniforms.uHead.value = levelOf(focus);
     nerveMaterial.uniforms.uTime.value = time;
+    turnStudio(scene, 0.3, 0.6 + time * 0.04 * live);
     composer.render();
 
     // The focused object's box on the canvas.

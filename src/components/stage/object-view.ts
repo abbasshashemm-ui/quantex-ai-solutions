@@ -8,7 +8,7 @@ export function objectView(kind: ObjectKind): ViewFactory {
     const scene = new Scene();
     const camera = new PerspectiveCamera(24, 1, 0.1, 30);
     camera.position.set(0, 0, 3.4);
-    const mesh = new Mesh(buildObject(kind), tools.chrome({ roughness: 0.1, shine: 1.3 }));
+    const mesh = new Mesh(buildObject(kind), tools.chrome());
     scene.add(mesh);
     const lean = { x: 0, y: 0 };
     let turn = 0;

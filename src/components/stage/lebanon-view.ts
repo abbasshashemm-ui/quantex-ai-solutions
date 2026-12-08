@@ -111,8 +111,8 @@ export function lebanonView(): ViewFactory {
     const land = new Group();
     scene.add(land);
 
-    const ground = tools.chrome({ roughness: 0.38, shine: 0.45, color: "#4d4d4d" });
-    const peaks = tools.chrome({ roughness: 0.2, shine: 0.75, color: "#a8a8a8" });
+    const ground = tools.chrome({ roughness: 0.3, color: "#6e6e6e" });
+    const peaks = tools.chrome({ roughness: 0.16, color: "#b4b4b4" });
     const geometries = [
       slab(OUTLINE.map(([lon, lat]) => toPlane(lon, lat)), BASE),
       // Mount Lebanon, in two tiers, and the Anti-Lebanon across the Bekaa.
@@ -133,7 +133,7 @@ export function lebanonView(): ViewFactory {
     land.add(anti);
 
     // The Cedars of God, above Bsharri.
-    const cedar = new Mesh(buildObject("cedar", 0.3), tools.chrome({ roughness: 0.1, shine: 1.5 }));
+    const cedar = new Mesh(buildObject("cedar", 0.3), tools.chrome());
     const [cx, cy] = toPlane(35.95, 34.24);
     cedar.position.set(cx, BASE + 0.06 + 0.13, -cy);
     land.add(cedar);

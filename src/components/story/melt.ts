@@ -1,10 +1,11 @@
 import {
   BufferGeometry,
-  Color,
   Float32BufferAttribute,
-  MeshStandardMaterial,
+  type MeshStandardMaterial,
+  type Texture,
   Uint32BufferAttribute,
 } from "three";
+import { chromeMaterial } from "@/components/hero/chrome-material";
 import { getUnitLoop, tubeSize, type RingSpec } from "@/components/hero/ring-math";
 
 /**
@@ -175,7 +176,7 @@ vec3 meltP2 = meltAt(position + meltB * meltE, aCenter, aArc);
 vec3 objectNormal = normalize(cross(meltP1 - meltP, meltP2 - meltP));
 `;
 
-export function createMeltRings(specs: RingSpec[], small: boolean): MeltRing[] {
+export function createMeltRings(specs: RingSpec[], small: boolean, studio: Texture): MeltRing[] {
   const samples = small ? 200 : 360;
   const segments = small ? 16 : 24;
   return specs.map((spec, i) => {
@@ -188,7 +189,7 @@ export function createMeltRings(specs: RingSpec[], small: boolean): MeltRing[] {
       uLoop: { value: loop },
       uDepth: { value: depth },
     };
-    const material = new MeshStandardMaterial({ color: new Color("#ffffff"), metalness: 1, roughness: 0.07, envMapIntensity: 1.15 });
+    const material = chromeMaterial(studio);
     material.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, uniforms);
       shader.vertexShader = shader.vertexShader

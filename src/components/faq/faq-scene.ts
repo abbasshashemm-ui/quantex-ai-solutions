@@ -20,12 +20,14 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { createStudioEnvironment } from "@/components/hero/chrome-environment";
+import { chromeMaterial, inkMaterial, turnStudio } from "@/components/hero/chrome-material";
 import { MotionBlurPass } from "@/components/story/motion-blur";
 import { createGlow } from "@/components/story/glow";
 import { untoned } from "@/components/story/pyramid-scene";
 import {
   FINISHES,
   LABEL,
+  PAPER_LIGHT,
   TOP,
   WINDOW_Y,
   bodyGeometry,
@@ -81,17 +83,25 @@ export function createFaqScene(
   labelPlane.rotateX(-Math.PI / 2);
   const serialPlane = new PlaneGeometry(0.72, 0.09);
   serialPlane.rotateX(-Math.PI / 2);
-  const chrome = new MeshStandardMaterial({ color: "#ffffff", metalness: 1, roughness: 0.1, envMapIntensity: 1.1 });
-  const dark = new MeshStandardMaterial({ color: "#0b0b0b", metalness: 0.4, roughness: 0.55 });
-  const well = new MeshStandardMaterial({ color: "#2a2a2a", metalness: 0.6, roughness: 0.45 });
+  const studio = environment.texture;
+  const chrome = chromeMaterial(studio);
+  const dark = inkMaterial(studio);
+  const well = inkMaterial(studio, { color: "#262626" });
   const finish = FINISHES[0];
-  const edge = new MeshStandardMaterial({ color: finish.edge, metalness: 1, roughness: finish.edgeRough, envMapIntensity: 1.1 });
-  const top = new MeshStandardMaterial({ color: finish.top, metalness: 1, roughness: finish.topRough, envMapIntensity: 1 });
+  const edge = chromeMaterial(studio, { color: finish.edge, roughness: finish.edgeRough });
+  const top = chromeMaterial(studio, { color: finish.top, roughness: finish.topRough });
 
   const carts = specs.map((spec) => {
     const labelMap = labelTexture(spec, options.rtl);
     const serialMap = serialTexture(spec, options.rtl);
-    const paper = new MeshStandardMaterial({ map: labelMap, metalness: 0, roughness: 0.82, alphaTest: 0.5 });
+    const paper = new MeshStandardMaterial({
+      map: labelMap,
+      metalness: 0,
+      roughness: 0.82,
+      alphaTest: 0.5,
+      envMap: studio,
+      envMapIntensity: PAPER_LIGHT,
+    });
     const stamp = new MeshBasicMaterial({ map: serialMap, transparent: true, depthWrite: false, toneMapped: false });
     const group = new Group();
     const shell = new Mesh(body, [top, edge]);
@@ -111,7 +121,7 @@ export function createFaqScene(
   composer.addPass(new RenderPass(scene, camera));
   // Motion blur where the device can afford it (the same devices that get the glow).
   if (options.bloom) composer.addPass(new MotionBlurPass());
-  if (options.bloom) composer.addPass(createGlow(0.3, 0.55, 1.3));
+  if (options.bloom) composer.addPass(createGlow(0.3, 0.55));
   composer.addPass(new OutputPass());
 
   let width = 1;
@@ -161,7 +171,6 @@ export function createFaqScene(
     const fit = Math.max(1, 0.9 / camera.aspect) * (width < 600 ? 1.3 : 1);
     camera.position.set(0, 2.5 * fit, 2.75 * fit);
     camera.lookAt(0, -0.05, 0);
-    scene.environmentRotation.set(Math.PI / 2 + Math.sin(time * 0.17) * 0.1 * live, 0.6 + time * 0.1 * live, 0, "XYZ");
 
     tilt.x += (pointer.y * 0.25 * live - tilt.x) * (1 - Math.exp(-4 * dt));
     tilt.y += (pointer.x * 0.4 * live - tilt.y) * (1 - Math.exp(-4 * dt));
@@ -193,6 +202,7 @@ export function createFaqScene(
       cart.spinner.rotation.y = cart.angle;
     });
 
+    turnStudio(scene, Math.PI / 2 + Math.sin(time * 0.17) * 0.1 * live, 0.6 + time * 0.1 * live);
     composer.render();
   };
 

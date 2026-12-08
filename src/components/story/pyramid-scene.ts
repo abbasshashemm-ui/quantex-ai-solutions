@@ -10,7 +10,6 @@ import {
   LinearSRGBColorSpace,
   MathUtils,
   Mesh,
-  MeshStandardMaterial,
   PerspectiveCamera,
   Points,
   PointsMaterial,
@@ -25,6 +24,7 @@ import { MotionBlurPass } from "@/components/story/motion-blur";
 import { createGlow } from "@/components/story/glow";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { createStudioEnvironment } from "@/components/hero/chrome-environment";
+import { POLISH, chromeMaterial, turnStudio } from "@/components/hero/chrome-material";
 import { buildRingGeometry } from "@/components/hero/chrome-geometry";
 import {
   LAYER_COUNT,
@@ -207,10 +207,7 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
   scene.environment = environment.texture;
   const camera = new PerspectiveCamera(FOV, 1, 0.1, 120);
 
-  const materials = Array.from(
-    { length: LAYER_COUNT },
-    () => new MeshStandardMaterial({ color: CHROME.clone(), metalness: 1, roughness: 0.08, envMapIntensity: 1.1 }),
-  );
+  const materials = Array.from({ length: LAYER_COUNT }, () => chromeMaterial(environment.texture));
   const geometries = RING_SPECS.map(buildRingGeometry);
   const pyramid = new Group();
   const rings = geometries.map((geometry, i) => {
@@ -229,11 +226,7 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
   let melting: MeltRing[] | null = null;
   const prepareMelt = () => {
     if (melting) return;
-    melting = createMeltRings(RING_SPECS, small());
-    // The drips are near vertical: they get their own turn of the studio, so
-    // they catch the edge of its horizon (light against dark) as the flat
-    // tops do from above, instead of one flat sheet of white.
-    melting.forEach((m) => (m.material.envMap = environment.texture));
+    melting = createMeltRings(RING_SPECS, small(), environment.texture);
   };
 
   const dot = softDot();
@@ -280,7 +273,7 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
   // A soft glow on the brightest highlights only. It replaces depth of field,
   // whose blur smeared halos round the chrome and doubled the thin tubes.
   // Skipped on low-power devices (the depthOfField flag).
-  if (options.depthOfField) composer.addPass(createGlow(0.32, 0.55, 1.3));
+  if (options.depthOfField) composer.addPass(createGlow(0.32, 0.55));
   composer.addPass(new OutputPass());
 
   let width = 1;
@@ -352,16 +345,20 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
     position.needsUpdate = true;
     color.needsUpdate = true;
 
-    // The rings lie flat, so the studio is turned with them: from above they
-    // see the same hard horizon the hero's rings see face-on, which is what
-    // makes chrome read as chrome. The streaks drift, as in the hero.
+    // The studio tips with the camera, a few degrees short of it: whatever the
+    // angle of view, the crest of each tube looks at the bright sky just over
+    // the studio's horizon line, with the black break beside it. From above
+    // that lays the horizon across the flat rings; from the side the studio
+    // stands upright. The streaks drift, as in the hero.
     const ambient = options.calm ? 0 : 1;
-    scene.environmentRotation.set(
-      Math.PI / 2 + Math.sin(time * 0.17) * 0.12 * ambient,
+    turnStudio(
+      scene,
+      0.12 - MathUtils.degToRad(pose.elevation) + Math.sin(time * 0.17) * 0.07 * ambient,
       REFLECTION_OFFSET + time * 0.1 * ambient + p * 2.4,
-      0,
-      "XYZ",
     );
+    // The drips are near vertical: they get their own turn of the studio, so
+    // they catch the edge of its horizon (light against dark) as the flat
+    // tops do from above, instead of one flat sheet of white.
     melting?.forEach((m) =>
       m.material.envMapRotation.set(
         Math.PI * 0.2 + Math.sin(time * 0.17) * 0.1 * ambient,
@@ -398,7 +395,7 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
       const on = clamp(1 - Math.abs(k - focus), 0, 1);
       const dim = mix * (1 - on);
       material.color.copy(CHROME).lerp(BLACK_CHROME, dim);
-      material.roughness = 0.07 + dim * 0.03;
+      material.roughness = POLISH + dim * 0.03;
     });
 
     const focusDistance = camera.position.distanceTo(target);

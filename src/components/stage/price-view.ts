@@ -1,5 +1,6 @@
 import { Group, MathUtils, Mesh, type MeshStandardMaterial, PerspectiveCamera, Scene } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { SHINE } from "../hero/chrome-material";
 import type { View, ViewFactory } from "./stage";
 
 /**
@@ -29,7 +30,7 @@ export function priceView(stacks: number[], featured: number): ViewFactory {
       const group = new Group();
       scene.add(group);
       const slabs = Array.from({ length: count }, (_, k) => {
-        const material = tools.chrome({ roughness: 0.16, shine: i === featured ? 1 : 0.7 });
+        const material = tools.chrome({ shine: i === featured ? SHINE.rest : SHINE.dim });
         const mesh = new Mesh(slab, material);
         mesh.position.y = k * (SLAB + GAP) + SLAB / 2 - height / 2;
         group.add(mesh);
@@ -64,8 +65,8 @@ export function priceView(stacks: number[], featured: number): ViewFactory {
         // The focused plan's slabs light from the bottom up, one after another.
         block.slabs.forEach((s, n) => {
           const lit = active === i ? MathUtils.clamp((time - block.since) * 4 - n * 0.9, 0, 1) : 0;
-          const base = i === featured ? 0.9 : 0.6;
-          s.material.envMapIntensity = MathUtils.lerp(base, 2, calm ? (active === i ? 1 : 0) : lit);
+          const base = i === featured ? SHINE.rest : SHINE.dim;
+          s.material.envMapIntensity = MathUtils.lerp(base, SHINE.lit, calm ? (active === i ? 1 : 0) : lit);
         });
       });
     };

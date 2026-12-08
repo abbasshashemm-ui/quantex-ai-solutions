@@ -2,6 +2,15 @@ import { Vector2 } from "three";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 
 /**
+ * Where the glow starts, in linear light. The studio's sky stays under it
+ * (it passes 1.3 only within four degrees of the horizon line) and so do its
+ * two soft boxes, so what glows is the horizon line and the narrow lights
+ * (strips, bar, rim), never a whole surface. Every scene uses this one
+ * threshold.
+ */
+export const GLOW_THRESHOLD = 1.3;
+
+/**
  * A soft glow on the brightest highlights only. The scenes render in HDR,
  * and chrome reflects the studio's lights at many times white. Three's bloom
  * passes every pixel over its threshold into the blur at full value, so whole
@@ -10,7 +19,7 @@ import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js"
  * at `cap`: small, bright glints glow, broad surfaces do not. The image itself
  * is untouched.
  */
-export function createGlow(strength: number, radius: number, threshold: number, cap = 0.22) {
+export function createGlow(strength: number, radius: number, threshold = GLOW_THRESHOLD, cap = 0.35) {
   const pass = new UnrealBloomPass(new Vector2(256, 256), strength, radius, threshold);
   const material = pass.materialHighPassFilter;
   const main = material.fragmentShader.indexOf("void main()");

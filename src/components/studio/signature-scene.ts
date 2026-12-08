@@ -11,7 +11,6 @@ import {
   LinearSRGBColorSpace,
   MathUtils,
   Mesh,
-  MeshStandardMaterial,
   PerspectiveCamera,
   Points,
   PointsMaterial,
@@ -25,6 +24,7 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { createStudioEnvironment } from "@/components/hero/chrome-environment";
+import { SHINE, chromeMaterial, turnStudio } from "@/components/hero/chrome-material";
 import { MotionBlurPass } from "@/components/story/motion-blur";
 import { createGlow } from "@/components/story/glow";
 import { untoned } from "@/components/story/pyramid-scene";
@@ -96,7 +96,7 @@ export function createSignatureScene(
   scene.environment = environment.texture;
   const camera = new PerspectiveCamera(22, 1, 0.1, 60);
 
-  const chrome = new MeshStandardMaterial({ color: "#ffffff", metalness: 1, roughness: 0.07, envMapIntensity: 1.25 });
+  const chrome = chromeMaterial(environment.texture, { shine: SHINE.lit });
   const wire = new Group();
   scene.add(wire);
 
@@ -147,7 +147,7 @@ export function createSignatureScene(
   composer.addPass(new RenderPass(scene, camera));
   // Motion blur where the device can afford it (the same devices that get the glow).
   if (options.bloom) composer.addPass(new MotionBlurPass());
-  if (options.bloom) composer.addPass(createGlow(0.35, 0.5, 1.2));
+  if (options.bloom) composer.addPass(createGlow(0.5, 0.5));
   composer.addPass(new OutputPass());
 
   const resize = () => {
@@ -215,7 +215,10 @@ export function createSignatureScene(
     tilt.y += (pointer.x * 0.35 * live - tilt.y) * (1 - Math.exp(-4 * dt));
     wire.rotation.set(tilt.x + Math.sin(time * 0.5) * 0.04 * live, tilt.y + Math.sin(time * 0.3) * 0.12 * live, 0);
     wire.position.y = Math.sin(time * 0.9) * 0.04 * live;
-    scene.environmentRotation.set(0.3 + Math.sin(time * 0.2) * 0.1 * live, 0.4 + tilt.y * 1.5 + time * 0.15 * live, 0, "XYZ");
+    // The wire faces the viewer, so its crest reflects the studio at the tilt's
+    // own elevation: kept a few degrees over the horizon line, where the sky is
+    // brightest, with the black under the line on the wire's lower flank.
+    turnStudio(scene, 0.12 + Math.sin(time * 0.2) * 0.03 * live, 0.4 + tilt.y * 1.5 + time * 0.15 * live);
 
     composer.render();
   };
