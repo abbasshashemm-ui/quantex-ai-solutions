@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { canAffordDepthOfField, canRunScene } from "@/components/story/gpu";
 import type { HelixScene } from "./helix-scene";
 import { isIncoming, whenLanded } from "@/components/stage/travel";
@@ -79,19 +79,42 @@ export function HelixIndex({
     }
   }, []);
   useEffect(() => () => unland.current(), []);
+  const keep = useRef<{ node: HTMLElement; top: number } | null>(null);
+  /** No spine to show, so the station windows go: note the section the reader is looking at, to hold it in place. */
+  const goFlat = useCallback(() => {
+    keep.current = null;
+    let passed = false;
+    for (const node of root.current?.closest("article")?.querySelectorAll<HTMLElement>(".ai-page__section") ?? []) {
+      const box = node.getBoundingClientRect();
+      if (box.bottom <= 0) {
+        passed = true;
+        continue;
+      }
+      // Still in the opening, before any section: nothing the reader sees moves.
+      if (passed || box.top < window.innerHeight) keep.current = { node, top: box.top };
+      break;
+    }
+    setFlat(true);
+  }, []);
+  useLayoutEffect(() => {
+    const kept = keep.current;
+    if (!flat || !kept) return;
+    keep.current = null;
+    window.scrollBy({ top: kept.node.getBoundingClientRect().top - kept.top, behavior: "instant" });
+  }, [flat]);
   const onFail = useCallback(() => {
     scene.current = null;
     setReady(false);
     setWebgl(false);
-    setFlat(true);
-  }, []);
+    goFlat();
+  }, [goFlat]);
 
   useEffect(() => {
     const start = () => {
       setCalm(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
       setBloom(canAffordDepthOfField());
       if (canRunScene()) setWebgl(true);
-      else setFlat(true);
+      else goFlat();
     };
     if ("requestIdleCallback" in window) {
       const id = window.requestIdleCallback(start, { timeout: 1500 });
@@ -99,7 +122,35 @@ export function HelixIndex({
     }
     const id = globalThis.setTimeout(start, 400);
     return () => globalThis.clearTimeout(id);
-  }, []);
+  }, [goFlat]);
+
+  // Without the spine the index still follows the page: it marks the section being read.
+  useEffect(() => {
+    const el = root.current;
+    if (!el || !flat) return;
+    const nodes = sections.map((s) => document.getElementById(s.id));
+    let raf = 0;
+    const read = () => {
+      raf = 0;
+      const line = window.innerHeight * 0.45;
+      let i = 0;
+      nodes.forEach((node, n) => {
+        if (node && node.getBoundingClientRect().top <= line) i = n;
+      });
+      setFocus(i);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(read);
+    };
+    read();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [flat, sections]);
 
   useEffect(() => {
     const el = root.current;
@@ -180,6 +231,12 @@ export function HelixIndex({
     let visible = false;
     let drew = false;
     let wasGone = false;
+    /** Ask for a frame, unless one is coming or the stage is off screen. */
+    const wake = () => {
+      if (!visible || raf) return;
+      last = 0;
+      raf = requestAnimationFrame(frame);
+    };
 
     const frame = (now: number) => {
       raf = 0;
@@ -196,12 +253,15 @@ export function HelixIndex({
         stage.style.visibility = gone ? "hidden" : "";
       }
       const narrow = wide ? null : readingNarrow(h);
-      // Behind a section that fills a narrow screen there is nothing to draw.
-      if (s && !gone && (!narrow || narrow.open > 40 || !drew)) {
+      // Behind a section that fills a narrow screen, or under the footer, there is nothing to draw:
+      // the loop rests until the page moves.
+      const idle = gone || (narrow !== null && narrow.open <= 40 && drew);
+      if (s && !idle) {
         // At the top of a wide screen the spine turns on its own; from there the page drives it.
         // On a narrow one the title lies over its foot, so the first section stays at the front, up clear of it.
         const reading = narrow ? narrow.reading : readingWide(h);
-        s.setTrack(narrow || window.scrollY > h * 0.04 ? (calm ? Math.round(reading) : reading) : null);
+        // With reduced motion the spine never turns on its own, so the page drives it from the top.
+        s.setTrack(narrow || calm || window.scrollY > h * 0.04 ? (calm ? Math.round(reading) : reading) : null);
         s.setClear(clear[0], clear[1]);
         s.setAxis(wide || besideQuery.matches ? (clear[0] + clear[1]) / 2 : null);
         const box = s.render(time, pointer);
@@ -243,16 +303,15 @@ export function HelixIndex({
           setReady(true);
         }
       }
-      if (visible) raf = requestAnimationFrame(frame);
+      if (visible && !idle) raf = requestAnimationFrame(frame);
     };
     const io = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
-      if (visible && !raf) {
-        last = 0;
-        raf = requestAnimationFrame(frame);
-      }
+      wake();
     });
     io.observe(stage);
+    window.addEventListener("scroll", wake, { passive: true });
+    window.addEventListener("resize", wake, { passive: true });
 
     const at = (event: PointerEvent | MouseEvent) => {
       const rect = stage.getBoundingClientRect();
@@ -277,13 +336,22 @@ export function HelixIndex({
       slow(false);
       stage.style.cursor = "";
     };
+    // A held section lets go as soon as the page moves.
+    const release = () => {
+      window.removeEventListener("scroll", release);
+      hold(-1);
+    };
     const onClick = (event: MouseEvent) => {
       const i = at(event);
-      if (i < 0) return;
-      // A tap on a phone first stops the section at the front; a second tap goes.
       const touch = (event as PointerEvent).pointerType !== "mouse";
+      if (i < 0) {
+        if (touch) release();
+        return;
+      }
+      // A tap on a phone first stops the section at the front; a second tap goes.
       if (touch && i !== focusRef.current) {
         hold(i);
+        window.addEventListener("scroll", release, { passive: true });
         return;
       }
       document.getElementById(sections[i].id)?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
@@ -297,6 +365,9 @@ export function HelixIndex({
       io.disconnect();
       resized.disconnect();
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("scroll", wake);
+      window.removeEventListener("resize", wake);
+      window.removeEventListener("scroll", release);
       wideQuery.removeEventListener("change", measure);
       stage.style.visibility = "";
       stage.removeEventListener("pointermove", onHover);
@@ -341,7 +412,7 @@ export function HelixIndex({
                 href={`#${s.id}`}
                 data-row={i}
                 data-interactive
-                aria-current={ready && i === focus ? "true" : undefined}
+                aria-current={(ready || flat) && i === focus ? "true" : undefined}
                 onPointerEnter={() => hold(i)}
                 onPointerLeave={() => hold(-1)}
                 onFocus={() => hold(i)}

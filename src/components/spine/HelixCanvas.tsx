@@ -41,6 +41,8 @@ export default function HelixCanvas({ sections, labels, calm, bloom, rtl, onScen
       observer.disconnect();
       canvas.removeEventListener("webglcontextlost", onLost);
       scene.dispose();
+      // renderer.dispose() keeps the context; a canvas that has left the page hands it back.
+      if (!canvas.isConnected) canvas.getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext();
     };
   }, [sections, labels, calm, bloom, rtl, onScene, onFail]);
 

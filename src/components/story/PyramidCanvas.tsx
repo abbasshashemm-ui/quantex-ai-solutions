@@ -44,6 +44,8 @@ export default function PyramidCanvas({ rtl, calm, depthOfField, framing = "stor
       observer.disconnect();
       canvas.removeEventListener("webglcontextlost", onLost);
       scene.dispose();
+      // renderer.dispose() keeps the context; a canvas that has left the page hands it back.
+      if (!canvas.isConnected) canvas.getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext();
     };
   }, [rtl, calm, depthOfField, framing, onScene, onFail]);
 
