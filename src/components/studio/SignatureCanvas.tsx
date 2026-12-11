@@ -24,7 +24,11 @@ export default function SignatureCanvas({ calm, bloom, onScene, onFail }: Props)
       onFail(error);
       return;
     }
-    const observer = new ResizeObserver(() => scene.resize());
+    // A resize empties the canvas; with motion reduced nothing else would draw it again.
+    const observer = new ResizeObserver(() => {
+      scene.resize();
+      if (calm) scene.render(0, { x: 0, y: 0 });
+    });
     observer.observe(canvas);
     const onLost = (event: Event) => {
       event.preventDefault();
