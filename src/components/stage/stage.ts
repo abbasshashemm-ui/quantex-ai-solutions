@@ -236,6 +236,9 @@ function createStage(): Stage {
     // A dialog over the page: draw nothing under it.
     const modal = document.querySelector('[aria-modal="true"]');
 
+    // While an object flies the canvas is raised over the header: the views stay under it.
+    const roof = flights.length ? Math.max(0, document.querySelector(".site-header")?.getBoundingClientRect().bottom ?? 0) : 0;
+
     let live = false;
     if (!modal) {
       for (const entry of entries) {
@@ -270,7 +273,9 @@ function createStage(): Stage {
         const y = height - rect.bottom;
         const sx = Math.max(0, rect.left);
         const sy = Math.max(0, y);
-        box(rect.left, y, rect.width, rect.height, [sx, sy, Math.min(width, rect.right) - sx, Math.min(height, height - rect.top) - sy]);
+        const sh = Math.min(height, height - Math.max(rect.top, roof)) - sy;
+        if (sh <= 0) continue;
+        box(rect.left, y, rect.width, rect.height, [sx, sy, Math.min(width, rect.right) - sx, sh]);
         renderer.render(view.scene, view.camera);
       }
     }

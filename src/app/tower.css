@@ -196,6 +196,19 @@
   text-decoration: none;
 }
 
+/* A short window held sideways: the card reaches down to the controls' height, so the link
+   goes to the middle of the foot, between the sound switch and the chat button. */
+@media (max-height: 480px) and (min-width: 701px) and (min-aspect-ratio: 1/1) {
+  .tower__skip {
+    inset-inline-start: 50%;
+    bottom: calc(1.25rem + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+  }
+  [dir="rtl"] .tower__skip {
+    transform: translateX(50%);
+  }
+}
+
 .tower__skip:hover {
   color: #ebebeb;
 }

@@ -53,7 +53,9 @@ const remember = (on: boolean) => {
   } catch {
     // Storage is blocked: the place is not held next time.
   }
-  if (!on) document.documentElement.classList.remove("gl");
+  // The head script lets go of the held place unless the tower says it is coming.
+  if (on) document.documentElement.dataset.tower = "1";
+  else document.documentElement.classList.remove("gl");
 };
 
 /**
@@ -68,7 +70,8 @@ export function GuideTower({ guides, rtl, labels, pace = 70 }: Props) {
   const scene = useRef<TowerScene | null>(null);
   const [on, setOn] = useState(() => verdict?.on ?? false);
   const [ready, setReady] = useState(false);
-  const [calm, setCalm] = useState(() => verdict?.calm ?? false);
+  // Reduced motion is read again at every visit: the visitor can change it between two.
+  const [calm, setCalm] = useState(() => (verdict ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : false));
   const [depthOfField, setDepthOfField] = useState(() => verdict?.depthOfField ?? true);
 
   const specs = useMemo<TabletSpec[]>(
@@ -106,7 +109,10 @@ export function GuideTower({ guides, rtl, labels, pace = 70 }: Props) {
   }, [on, labels.skipTo]);
 
   useEffect(() => {
-    if (verdict) return;
+    if (verdict) {
+      if (verdict.on) remember(true);
+      return;
+    }
     const start = () => {
       verdict = {
         on: canRunScene(),
@@ -229,14 +235,13 @@ export function GuideTower({ guides, rtl, labels, pace = 70 }: Props) {
       hovered = -1;
       stage.style.cursor = "";
     };
-    // The cartridge is read at the click itself: a mouse opens whichever it is on, a tap only the locked one.
+    // A click opens the locked guide, the one the card names, and only where its cartridge is.
     const onClick = (event: MouseEvent) => {
       const s = scene.current;
       if ((event.target as HTMLElement).closest("a, button") || !s) return;
       const r = stage.getBoundingClientRect();
       const hit = s.pick(event.clientX - r.left, event.clientY - r.top);
-      const mouse = (event as PointerEvent).pointerType === "mouse";
-      if (hit >= 0 && (mouse || hit === lock)) router.push(guides[hit].href);
+      if (hit >= 0 && hit === lock) router.push(guides[hit].href);
     };
     stage.addEventListener("pointermove", onMove);
     stage.addEventListener("pointerleave", onLeave);
