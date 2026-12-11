@@ -123,37 +123,6 @@
 .helix.is-ready .helix__lock {
   opacity: 1;
 }
-/* The section's name under its object, where there is no index beside it. */
-.helix__tag {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: none;
-  align-items: baseline;
-  gap: 0.6rem;
-  margin: 0;
-  white-space: nowrap;
-  pointer-events: none;
-}
-.helix.is-ready .helix__tag {
-  display: flex;
-}
-.helix__tag-n {
-  font: 500 0.7rem/1 var(--font-mono), monospace;
-  letter-spacing: 0.14em;
-  color: var(--muted);
-}
-.helix__tag-label {
-  font: italic 400 1.35rem/1 var(--font-serif), serif;
-  background-image: var(--chrome-y2k);
-  background-size: 100% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-.rtl-page .helix__tag-label {
-  font: 700 1.1rem/1.2 var(--font-arabic), sans-serif;
-}
 .helix__leader {
   display: none;
 }
@@ -384,10 +353,6 @@
   }
   .helix__lock {
     z-index: 2;
-  }
-  .helix__tag,
-  .helix.is-ready .helix__tag {
-    display: none;
   }
   .helix.is-ready .helix__leader {
     position: fixed;

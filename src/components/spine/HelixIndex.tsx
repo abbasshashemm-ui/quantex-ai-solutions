@@ -106,7 +106,6 @@ export function HelixIndex({
     if (!el || !webgl) return;
     const stage = el.querySelector<HTMLElement>(".helix__stage");
     const brackets = el.querySelector<HTMLElement>("[data-lock]");
-    const tag = el.querySelector<HTMLElement>("[data-tag]");
     const leader = el.querySelector<HTMLElement>("[data-leader]");
     if (!stage) return;
     const article = el.closest("article");
@@ -218,11 +217,6 @@ export function HelixIndex({
           brackets.style.width = `${to - from}px`;
           brackets.style.height = `${box.h + pad * 2}px`;
         }
-        if (tag && !wide) {
-          // Narrow screens: the section's name under its object.
-          const x = MathClamp(box.x + box.w / 2 - tag.offsetWidth / 2, 8, stage.clientWidth - tag.offsetWidth - 8);
-          tag.style.transform = `translate(${x}px, ${box.y + box.h + pad + 8}px)`;
-        }
         if (leader && wide) {
           // Wide screens: a hairline from the section's name in the index, level with it, to the
           // brackets; where the name is above or below them, it turns a corner to reach them.
@@ -308,8 +302,6 @@ export function HelixIndex({
     };
   }, [webgl, calm, sections, hold, slow, rtl]);
 
-  const current = sections[focus];
-
   return (
     <div ref={root} className={`helix${webgl ? " has-3d" : ""}${ready ? " is-ready" : ""}${flat ? " is-flat" : ""}`}>
       <div className="helix__copy">{children}</div>
@@ -329,10 +321,6 @@ export function HelixIndex({
         />
         {webgl ? <HelixCanvas sections={sections.length} labels={labels} rtl={rtl} calm={calm} bloom={bloom} onScene={onScene} onFail={onFail} /> : null}
         <div className="helix__lock" data-lock data-land={ready ? "mark" : undefined} />
-        <p className="helix__tag" data-tag>
-          <span className="helix__tag-n">{String(focus + 1).padStart(2, "0")}</span>
-          <span className="helix__tag-label">{current.label}</span>
-        </p>
       </div>
 
       <span className="helix__leader" data-leader aria-hidden />
