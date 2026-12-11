@@ -8,5 +8,5 @@ import { GUIDE_OBJECT } from "./objects-map";
 export function ArticleObject({ slug }: { slug: string }) {
   const kind = GUIDE_OBJECT[slug] ?? "mark";
   const load = useCallback(() => import("./object-view").then((m) => m.objectView(kind)), [kind]);
-  return <StageView className="article-object" load={load} land={kind} />;
+  return <StageView className="article-object" load={load} land={kind} landFill={0.69} />;
 }

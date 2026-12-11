@@ -70,7 +70,8 @@ export type Stage = {
     factory: ViewFactory,
     calm: boolean,
   ) => { view: View; remove: () => void; setHidden: (hidden: boolean) => void };
-  fly: (kind: ObjectKind, from: DOMRect) => void;
+  /** Lift an object off `from` and fly it to its place on the next page; `path` is the page being left. */
+  fly: (kind: ObjectKind, from: DOMRect, path?: string) => void;
   onFail: (fn: () => void) => () => void;
 };
 
@@ -291,7 +292,8 @@ function createStage(): Stage {
     if (target && blender && output) {
       // The canvas is fixed and the views ride the page, so while the page scrolls the
       // last frame holds every object where it was: blending it in would leave an echo.
-      if (window.scrollX !== scrolled.x || window.scrollY !== scrolled.y) {
+      // The same goes for the frame that empties the stage: it is the last one drawn, and must be clean.
+      if (!live || window.scrollX !== scrolled.x || window.scrollY !== scrolled.y) {
         scrolled.x = window.scrollX;
         scrolled.y = window.scrollY;
         blender.reset();
@@ -323,7 +325,11 @@ function createStage(): Stage {
     const k = worldPerPixel();
     for (let i = flights.length - 1; i >= 0; i -= 1) {
       const f = flights[i];
-      if (f.target && !f.target.isConnected) f.target = null;
+      // Its landing place has gone (the visitor moved on again): so does the object.
+      if (f.target && !f.target.isConnected) {
+        land(i);
+        continue;
+      }
       // Look for the landing place only once the next page is in (the one being left may have its own).
       if (!f.target && window.location.pathname !== f.path) {
         f.target = document.querySelector<HTMLElement>(`[data-land="${f.kind}"]`);
@@ -336,7 +342,9 @@ function createStage(): Stage {
       let spin = 0;
       if (f.target && now >= f.leave) {
         const rect = f.target.getBoundingClientRect();
-        const to = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, size: Math.min(rect.width, rect.height) * 0.62 };
+        // The landing place says how much of its short side its own object fills, so the two match at the hand-over.
+        const fill = Number(f.target.dataset.landFill) || 0.62;
+        const to = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, size: Math.min(rect.width, rect.height) * fill };
         const t = Math.min(1, (now - f.leave) / TRAVEL);
         const e = ease(t);
         x = MathUtils.lerp(f.from.x, to.x, e);
@@ -368,6 +376,7 @@ function createStage(): Stage {
     flightScene.remove(f.mesh);
     f.mesh.geometry.dispose();
     (f.mesh.material as MeshStandardMaterial).dispose();
+    canvas.toggleAttribute("data-flying", flights.length > 0);
     if (!flights.length) setIncoming(null);
   };
 
@@ -401,11 +410,8 @@ function createStage(): Stage {
         },
       };
     },
-    fly: (kind, from) => {
-      flights.splice(0).forEach((f) => {
-        flightScene.remove(f.mesh);
-        f.mesh.geometry.dispose();
-      });
+    fly: (kind, from, path = window.location.pathname) => {
+      while (flights.length) land(flights.length - 1);
       // The same finish as the view it lands in.
       const mesh = new Mesh(buildObject(kind), tools.chrome());
       flightScene.add(mesh);
@@ -415,11 +421,13 @@ function createStage(): Stage {
         mesh,
         from: { x: from.left + from.width / 2, y: from.top + from.height / 2, size },
         start: performance.now(),
-        path: window.location.pathname,
+        path,
         leave: Infinity,
         target: null,
       });
       setIncoming(kind);
+      // Over the header while it flies: most flights lift off a link in it.
+      canvas.toggleAttribute("data-flying", true);
       cue("lift");
       wake();
     },

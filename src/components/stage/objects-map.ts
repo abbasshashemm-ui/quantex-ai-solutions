@@ -42,7 +42,6 @@ export const GUIDE_OBJECT: Record<string, ObjectKind> = {
 const PAGE_OBJECT: Record<string, ObjectKind> = {
   "/contact": "bubble",
   "/pricing": "stairs",
-  "/site-check": "screen",
   "/ai-solutions": "mark",
   "/ai-solutions-lebanon": "cedar",
   "/work/eacml-copilot": "layers",

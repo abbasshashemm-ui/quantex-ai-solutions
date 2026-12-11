@@ -14,6 +14,8 @@ type Props = {
   onView?: (view: View | null) => void;
   /** This element is where a flying object of this kind lands; the view waits, unseen, until it has. */
   land?: string;
+  /** How much of this element's short side the view's object fills (0.62 unless said), so a flying object lands at that size. */
+  landFill?: number;
   children?: ReactNode;
 };
 
@@ -21,7 +23,7 @@ type Props = {
  * A box on the page that the site's shared stage draws a 3D view into.
  * Nothing loads until the browser is idle, and only where hardware WebGL runs.
  */
-export function StageView({ load, className, poster, onView, land, children }: Props) {
+export function StageView({ load, className, poster, onView, land, landFill, children }: Props) {
   const el = useRef<HTMLDivElement>(null);
   const [live, setLive] = useState(false);
   // Known not to run here (no hardware WebGL, or the context was lost).
@@ -87,7 +89,7 @@ export function StageView({ load, className, poster, onView, land, children }: P
   }, []);
 
   return (
-    <div ref={el} className={`stage-view${className ? ` ${className}` : ""}`} data-live={live || undefined} data-off={off || undefined} data-land={land}>
+    <div ref={el} className={`stage-view${className ? ` ${className}` : ""}`} data-live={live || undefined} data-off={off || undefined} data-land={land} data-land-fill={landFill}>
       {poster ? (
         <div className="stage-view__poster" aria-hidden>
           {poster}
