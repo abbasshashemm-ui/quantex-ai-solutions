@@ -112,6 +112,8 @@ export function HelixIndex({
     const pointer = { x: 0, y: 0 };
     // Wide screens: copy, spine and index side by side. Narrow ones: the spine alone between the sections.
     const wideQuery = window.matchMedia("(min-width: 1024px)");
+    // A phone on its side is too short to stand the spine over the title: it stands beside it.
+    const besideQuery = window.matchMedia("(max-width: 1023.98px) and (max-height: 520px) and (min-aspect-ratio: 3/2)");
     const nodes = sections.map((s) => document.getElementById(s.id));
     const lead = el.querySelector<HTMLElement>(".helix__lead");
     const copy = el.querySelector<HTMLElement>(".helix__copy");
@@ -161,7 +163,8 @@ export function HelixIndex({
     // window's size alone.
     let clear: [number, number] = [0, Infinity];
     const measure = () => {
-      clear = [0, window.innerWidth];
+      const w = window.innerWidth;
+      clear = besideQuery.matches ? (rtl ? [0, w * 0.44] : [w * 0.56, w]) : [0, w];
       if (!wideQuery.matches) return;
       const a = copy?.getBoundingClientRect();
       const b = index?.getBoundingClientRect();
@@ -200,7 +203,7 @@ export function HelixIndex({
         const reading = narrow ? narrow.reading : readingWide(h);
         s.setTrack(narrow || window.scrollY > h * 0.04 ? (calm ? Math.round(reading) : reading) : null);
         s.setClear(clear[0], clear[1]);
-        s.setAxis(wide ? (clear[0] + clear[1]) / 2 : null);
+        s.setAxis(wide || besideQuery.matches ? (clear[0] + clear[1]) / 2 : null);
         const box = s.render(time, pointer);
         // Follow whichever object the spine brings to the front.
         if (box.focus !== focusRef.current) {
