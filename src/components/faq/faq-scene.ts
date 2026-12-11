@@ -20,7 +20,7 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { createStudioEnvironment } from "@/components/hero/chrome-environment";
-import { chromeMaterial, inkMaterial, turnStudio } from "@/components/hero/chrome-material";
+import { SHINE, chromeMaterial, inkMaterial, turnStudio } from "@/components/hero/chrome-material";
 import { MotionBlurPass } from "@/components/story/motion-blur";
 import { createGlow } from "@/components/story/glow";
 import { untoned } from "@/components/story/pyramid-scene";
@@ -54,6 +54,8 @@ export type FaqScene = {
   render: (time: number, pointer: { x: number; y: number }) => void;
   /** True if the point (CSS pixels on the canvas) is on the loaded cartridge. */
   hit: (x: number, y: number) => boolean;
+  /** Light and lift the cartridge while the pointer is on it. */
+  setHover: (on: boolean) => void;
   resize: () => void;
   dispose: () => void;
 };
@@ -100,7 +102,8 @@ export function createFaqScene(
       roughness: 0.82,
       alphaTest: 0.5,
       envMap: studio,
-      envMapIntensity: PAPER_LIGHT,
+      // Under this scene's turning studio the full paper light crosses the glow's threshold.
+      envMapIntensity: PAPER_LIGHT * 0.75,
     });
     const stamp = new MeshBasicMaterial({ map: serialMap, transparent: true, depthWrite: false, toneMapped: false });
     const group = new Group();
@@ -118,14 +121,20 @@ export function createFaqScene(
   });
 
   const composer = new EffectComposer(renderer, new WebGLRenderTarget(1, 1, { samples: 4, type: HalfFloatType }));
-  composer.addPass(new RenderPass(scene, camera));
-  // Motion blur where the device can afford it (the same devices that get the glow).
-  if (options.bloom) composer.addPass(new MotionBlurPass());
-  if (options.bloom) composer.addPass(createGlow(0.3, 0.55));
-  composer.addPass(new OutputPass());
+  // Motion blur where the device can afford it (the same devices that get the glow),
+  // and only while things move: a still picture is drawn once, with no frame before it to blend.
+  const passes = [
+    new RenderPass(scene, camera),
+    ...(options.bloom && !options.calm ? [new MotionBlurPass()] : []),
+    ...(options.bloom ? [createGlow(0.3, 0.55)] : []),
+    new OutputPass(),
+  ];
+  for (const pass of passes) composer.addPass(pass);
 
   let width = 1;
   let height = 1;
+  // With motion reduced the picture only changes when something is done to it: draw then, not every frame.
+  let stale = true;
   const resize = () => {
     width = Math.max(1, canvas.clientWidth);
     height = Math.max(1, canvas.clientHeight);
@@ -135,20 +144,30 @@ export function createFaqScene(
     composer.setSize(width, height);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
+    stale = true;
   };
   resize();
+  // The labels are drawn again when their fonts arrive.
+  document.fonts?.ready.then(() => {
+    stale = true;
+  }).catch(() => {});
 
   let current = 0;
   let previous = -1;
   let swapAt = Number.NaN;
   let lastTime = -1;
   const tilt = { x: 0, y: 0 };
+  // Lit and lifted under the pointer: 0 at rest, 1 pointed at.
+  let hot = 0;
+  let hotTarget = 0;
 
   const load = (i: number) => {
     const next = MathUtils.clamp(i, 0, carts.length - 1);
     if (next === current) return;
-    previous = current;
+    // A cartridge nobody saw is not ejected.
+    previous = lastTime < 0 ? -1 : current;
     current = next;
+    stale = true;
     swapAt = lastTime < 0 ? Number.NaN : lastTime;
     if (!options.calm) carts[current].spin = 8;
   };
@@ -177,6 +196,8 @@ export function createFaqScene(
     const t = options.calm ? 1 : MathUtils.clamp((time - swapAt) / SWAP, 0, 1);
     const inEase = 1 - Math.pow(1 - t, 3);
     const outEase = t * t;
+    hot = options.calm ? hotTarget : hot + (hotTarget - hot) * (1 - Math.exp(-10 * dt));
+    top.envMapIntensity = edge.envMapIntensity = chrome.envMapIntensity = MathUtils.lerp(SHINE.rest, SHINE.lit, hot);
 
     carts.forEach((cart, i) => {
       const loaded = i === current;
@@ -186,7 +207,7 @@ export function createFaqScene(
       const float = Math.sin(time * 1.1 + i) * 0.05 * live;
       if (loaded) {
         // In from behind and above, turning as it lands.
-        cart.group.position.set(0, float + (1 - inEase) * 0.9, -(1 - inEase) * 4.5);
+        cart.group.position.set(0, float + hot * 0.04 + (1 - inEase) * 0.9, -(1 - inEase) * 4.5);
         cart.group.rotation.set(
           tilt.x - (1 - inEase) * 0.5,
           Math.sin(time * 0.35) * 0.35 * live + tilt.y + (1 - inEase) * 1.4,
@@ -203,6 +224,8 @@ export function createFaqScene(
     });
 
     turnStudio(scene, Math.PI / 2 + Math.sin(time * 0.17) * 0.1 * live, 0.6 + time * 0.1 * live);
+    if (options.calm && !stale) return;
+    stale = false;
     composer.render();
   };
 
@@ -216,6 +239,10 @@ export function createFaqScene(
     load,
     render,
     hit,
+    setHover: (on: boolean) => {
+      hotTarget = on ? 1 : 0;
+      stale = true;
+    },
     resize,
     dispose: () => {
       [body, floor, rotor, hardware, details, labelPlane, serialPlane].forEach((geometry) => geometry.dispose());
@@ -227,6 +254,7 @@ export function createFaqScene(
         c.serialMap.dispose();
       });
       environment.dispose();
+      for (const pass of passes) pass.dispose();
       composer.dispose();
       renderer.dispose();
     },
