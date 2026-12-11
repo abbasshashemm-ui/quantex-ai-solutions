@@ -140,11 +140,12 @@ const COPY: Record<"en" | "ar", PageCopy> = {
 const IDS = ["ai-intro", "ai-answer", "ai-uses", "ai-payoff", "ai-lebanon", "ai-worldwide", "ai-steps", "ai-faq", "ai-next"];
 
 /**
- * The AI solutions page, English or Arabic. It opens on a chrome spine in
- * the middle of the screen with one object per section spiralling round it:
- * the page's index, turning to show each section in turn. Little text
- * shows by default: the definition lights up in chrome, the capabilities are
- * the pyramid's layers, and the detail opens on request.
+ * The AI solutions page, English or Arabic. The page is a chrome spine that
+ * fills the screen from the first line to the last, one object per section
+ * spiralling round it; reading the page rides down it, each section's object
+ * turning to the front as its section arrives. Little text shows by default:
+ * the definition lights up in chrome, the capabilities are the pyramid's
+ * layers, and the detail opens on request.
  */
 export function AiSolutionsPage({ lang }: { lang: "en" | "ar" }) {
   const c = COPY[lang];
@@ -161,36 +162,40 @@ export function AiSolutionsPage({ lang }: { lang: "en" | "ar" }) {
     >
       <header id="ai-intro" className="ai-page__hero">
         <HelixIndex sections={sections} label={c.ui.spine} go={c.ui.go} rtl={rtl}>
-          <div className="flex items-center justify-between gap-4">
-            <Link href="/" data-interactive className="page-back">
-              {c.ui.back}
-            </Link>
-            <Link
-              href={c.ui.other.href}
-              hrefLang={rtl ? "en" : "ar"}
-              lang={rtl ? "en" : "ar"}
-              dir={rtl ? "ltr" : "rtl"}
-              data-interactive
-              className="text-link"
-            >
-              {c.ui.other.label}
-            </Link>
-          </div>
-          <PageEyebrow>{c.hero.eyebrow}</PageEyebrow>
-          <h1 className="alu-display page-title page-title--sm mt-4">{c.hero.title}</h1>
-          <p className="alu-lede">{c.hero.lead}</p>
-          <ul className="aeo-links mt-8">
-            <li>
-              <Link href="/contact" data-interactive className="aeo-link">
-                {c.ui.start} <span aria-hidden>{arrow}</span>
+          <div className="helix__top">
+            <div className="helix__ways">
+              <Link href="/" data-interactive className="page-back">
+                {c.ui.back}
               </Link>
-            </li>
-            <li>
-              <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer" data-interactive className="aeo-link">
-                {c.ui.whatsapp} <span aria-hidden>{arrow}</span>
-              </a>
-            </li>
-          </ul>
+              <Link
+                href={c.ui.other.href}
+                hrefLang={rtl ? "en" : "ar"}
+                lang={rtl ? "en" : "ar"}
+                dir={rtl ? "ltr" : "rtl"}
+                data-interactive
+                className="text-link"
+              >
+                {c.ui.other.label}
+              </Link>
+            </div>
+            <div className="helix__title">
+              <PageEyebrow>{c.hero.eyebrow}</PageEyebrow>
+              <h1 className="alu-display page-title page-title--sm mt-4">{c.hero.title}</h1>
+              <ul className="aeo-links helix__calls">
+                <li>
+                  <Link href="/contact" data-interactive className="aeo-link">
+                    {c.ui.start} <span aria-hidden>{arrow}</span>
+                  </Link>
+                </li>
+                <li>
+                  <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer" data-interactive className="aeo-link">
+                    {c.ui.whatsapp} <span aria-hidden>{arrow}</span>
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <p className="alu-lede helix__lead">{c.hero.lead}</p>
         </HelixIndex>
       </header>
 

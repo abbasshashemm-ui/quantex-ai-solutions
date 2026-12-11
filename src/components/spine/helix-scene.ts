@@ -83,8 +83,8 @@ export type HelixScene = {
    * turn on its own again.
    */
   setTrack: (reading: number | null) => void;
-  /** 0: the spine in the middle of the canvas; 1: moved aside (away from the copy) while the page is read. */
-  setDock: (dock: number) => void;
+  /** Where across the canvas the spine stands, in CSS pixels from its left edge (null: the middle). */
+  setAxis: (x: number | null) => void;
   /**
    * The part of the canvas the page leaves clear, from `left` to `right` in CSS
    * pixels: the arms are out only where they fit inside it.
@@ -111,8 +111,8 @@ const STEP = GAP / PER;
 const ARCH_Z = -0.27;
 /** Where a section's rod leaves its vertebra, along the arm. */
 const ROD_FROM = 0.6;
-/** Moved aside, the spine stands this far from the middle of the canvas, as a share of its width. */
-const DOCK_SHIFT = 0.3;
+/** The width of the scene a narrow screen frames, in world units. */
+const NARROW = 2.1;
 /** Half the width an object in focus and its panel take up, in world units. */
 const HALF_OBJECT = 0.5;
 /**
@@ -463,7 +463,7 @@ export function createHelixScene(
   // Down the spine (1) or back up it (-1): the reading runs to the end and turns back.
   let way = 1;
   let track: number | null = null;
-  let dock = 0;
+  let axisAt: number | null = null;
   let lastTime = -1;
   let ride = 0;
   // Frame time, smoothed, and frames since the last change of sharpness.
@@ -491,13 +491,14 @@ export function createHelixScene(
     }
 
     const half = Math.tan(MathUtils.degToRad(camera.fov / 2));
-    // On a narrow screen the objects may swing out past the edges: the spine is what has to read big.
-    const wide = camera.aspect < 1 ? REACH * 1.15 + 0.8 : REACH * 2 + 0.8;
+    // On a narrow screen the spine fills the width and the object in front of it reads big:
+    // the arms to either side stay drawn in.
+    const wide = camera.aspect < 1 ? NARROW : REACH * 2 + 0.8;
     const distance = Math.max(FRAME / 2 / half, wide / 2 / half / camera.aspect);
     const mirror = options.rtl ? -1 : 1;
     // The clear space to either side of the spine, in world units at its depth.
     const unit = height / (2 * half * distance);
-    const axis = width * (0.5 + dock * DOCK_SHIFT * mirror);
+    const axis = axisAt ?? width / 2;
     const roomLeft = (axis - Math.max(0, clear.left)) / unit;
     const roomRight = (Math.min(width, clear.right) - axis) / unit;
     // Which edge of the clear space an object crosses on an arm at `angle` from
@@ -524,12 +525,10 @@ export function createHelixScene(
     // The camera leans towards the pointer.
     orbit.x += (pointer.x * 0.25 * live - orbit.x) * (1 - Math.exp(-3 * dt));
     orbit.y += (pointer.y * 0.2 * live - orbit.y) * (1 - Math.exp(-3 * dt));
-    // The front: facing the camera, just off the spine's line (towards the index), so the
-    // object passing it crosses the clear middle of the screen. With the spine moved aside,
-    // it swings round towards the page instead, into the space between the two. From there
-    // it turns back as far as it must for the object to clear the copy, seen from where
-    // the camera has leant to.
-    let side = mirror * MathUtils.lerp(0.12, -0.43, dock);
+    // The front: facing the camera, just off the spine's line (towards the index). From
+    // there it turns back as far as it must for the object to stay in the clear, seen
+    // from where the camera has leant to.
+    let side = mirror * 0.12;
     for (let n = 0; n < 40; n += 1) {
       const crowded = crowds(side - orbit.x, 1);
       if (!crowded) break;
@@ -563,7 +562,11 @@ export function createHelixScene(
     const centre = MathUtils.lerp(levelOf(0), levelOf(sections - 1), 0.5);
     const seen = distance * half * 2;
     const slack = Math.max(0, (reach - seen) / 2 + 0.3);
-    const goalY = MathUtils.clamp(levelOf(reading), centre - slack, centre + slack);
+    // The last sections ride higher than the first ride low: their objects hang towards the
+    // camera and below its eye, and would otherwise run off the foot of the screen. On a
+    // narrow screen they ride all the way: there the page slides up over the spine from below.
+    const low = camera.aspect < 1 ? Infinity : slack + 0.35;
+    const goalY = MathUtils.clamp(levelOf(reading), centre - low, centre + slack);
     ride = firstFrame || !live ? goalY : ride + (goalY - ride) * (1 - Math.exp(-2.2 * dt));
     camera.position.set(
       Math.sin(orbit.x) * distance,
@@ -571,9 +574,9 @@ export function createHelixScene(
       Math.cos(orbit.x) * distance,
     );
     camera.lookAt(0, ride, 0);
-    // Moved aside while the page is read: shift the picture, not the camera, so the spine keeps its angle.
-    const shift = dock * DOCK_SHIFT * mirror;
-    if (shift !== 0) camera.setViewOffset(width, height, -shift * width, 0, width, height);
+    // Off the middle of the canvas: shift the picture, not the camera, so the spine keeps its angle.
+    const shift = Math.round(width / 2 - axis);
+    if (shift !== 0) camera.setViewOffset(width, height, shift, 0, width, height);
     else if (camera.view?.enabled) camera.clearViewOffset();
 
     items.forEach((item, i) => {
@@ -665,8 +668,8 @@ export function createHelixScene(
     setTrack: (reading: number | null) => {
       track = reading;
     },
-    setDock: (value: number) => {
-      dock = MathUtils.clamp(value, 0, 1);
+    setAxis: (x: number | null) => {
+      axisAt = x;
     },
     setPace: (value: number) => {
       pace = value;
