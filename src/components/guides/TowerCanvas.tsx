@@ -39,6 +39,9 @@ export default function TowerCanvas({ specs, rtl, calm, depthOfField, onScene, o
       observer.disconnect();
       canvas.removeEventListener("webglcontextlost", onLost);
       scene.dispose();
+      // Gone for good: hand the context back. A browser keeps only so many
+      // alive, and the oldest one it would drop is the shared stage's.
+      if (!canvas.isConnected) canvas.getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext();
     };
   }, [specs, rtl, calm, depthOfField, onScene, onFail]);
 

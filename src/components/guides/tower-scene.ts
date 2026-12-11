@@ -55,6 +55,8 @@ export type TabletSpec = {
 export type LockFrame = {
   /** The locked cartridge's three top corners on screen, in CSS pixels. */
   corners: [number, number][];
+  /** For each corner, whether another cartridge is not in front of it. */
+  seen: boolean[];
   center: [number, number];
   readout: string;
 };
@@ -335,7 +337,8 @@ export function serialTexture(spec: TabletSpec, rtl: boolean) {
 }
 
 export function createTowerScene(canvas: HTMLCanvasElement, specs: TabletSpec[], options: Options): TowerScene {
-  const small = () => canvas.clientWidth <= 700;
+  /** Stacked: the card under the tower, on phones and on any window no wider than it is tall. */
+  const small = () => canvas.clientWidth <= 700 || canvas.clientWidth / Math.max(1, canvas.clientHeight) <= 1;
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   renderer.toneMapping = ACESFilmicToneMapping;
 
@@ -402,15 +405,29 @@ export function createTowerScene(canvas: HTMLCanvasElement, specs: TabletSpec[],
 
   const composer = new EffectComposer(renderer, new WebGLRenderTarget(1, 1, { samples: 4, type: HalfFloatType }));
   composer.addPass(new RenderPass(scene, camera));
-  // Motion blur where the device can afford it (the same devices that get the glow).
-  if (options.depthOfField) composer.addPass(new MotionBlurPass());
+  // Motion blur where the device can afford it (the same devices that get the
+  // glow), and only while things move: it blends each frame with the one before.
+  if (options.depthOfField && !options.calm) composer.addPass(new MotionBlurPass());
   // A soft glow on the brightest highlights (low-power devices skip it).
   if (options.depthOfField) composer.addPass(createGlow(0.3, 0.55));
   composer.addPass(new OutputPass());
 
+  // With motion reduced the picture only changes when the scroll, the lock,
+  // the size or a label does: the last frame is kept until then.
+  let dirty = true;
+  let lastF = -1;
+  let lastOut: LockFrame | null = null;
+  // The label textures are painted again when the webfonts arrive.
+  document.fonts?.ready
+    .then(() => {
+      dirty = true;
+    })
+    .catch(() => {});
+
   let width = 1;
   let height = 1;
   const resize = () => {
+    dirty = true;
     width = Math.max(1, canvas.clientWidth);
     height = Math.max(1, canvas.clientHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small() ? 1.5 : 1.75));
@@ -438,6 +455,7 @@ export function createTowerScene(canvas: HTMLCanvasElement, specs: TabletSpec[],
     const dt = lastTime < 0 ? 0 : MathUtils.clamp(time - lastTime, 0, 0.05);
     lastTime = time;
     const f = MathUtils.clamp(focus, 0, last);
+    if (options.calm && !dirty && lastOut && f === lastF && lock === lastLock) return lastOut;
     const k0 = Math.floor(f);
     const k1 = Math.min(last, k0 + 1);
     const t = f - k0;
@@ -501,13 +519,28 @@ export function createTowerScene(canvas: HTMLCanvasElement, specs: TabletSpec[],
     point.set(0, TOP, 0);
     locked.localToWorld(point).project(camera);
     const center: [number, number] = [(point.x * 0.5 + 0.5) * width, (-point.y * 0.5 + 0.5) * height];
+    // A corner behind the cartridge above is not marked: its figure would be printed on that label.
+    const lockedShell = tablets[MathUtils.clamp(lock, 0, last)].shell;
+    const seen = CORNER_ANGLES.map((a) => {
+      point.set(Math.cos(a) * 0.96, TOP, -Math.sin(a) * 0.96);
+      locked.localToWorld(point);
+      const reach = point.distanceTo(camera.position);
+      raycaster.set(camera.position, point.sub(camera.position).normalize());
+      raycaster.far = reach - 0.05;
+      const hit = raycaster.intersectObjects(shells, false)[0];
+      return !hit || hit.object === lockedShell;
+    });
+    raycaster.far = Infinity;
 
     const readout = `GUIDE ${String(lock + 1).padStart(2, "0")} / ${String(specs.length).padStart(2, "0")}  ELEV ${MathUtils.radToDeg(el)
       .toFixed(1)
       .padStart(4, "0")}°  AZ ${MathUtils.radToDeg(az).toFixed(0).padStart(3, "0")}°  FOCUS ${camera.position
       .distanceTo(target)
       .toFixed(2)} M`;
-    return { corners, center, readout };
+    dirty = false;
+    lastF = f;
+    lastOut = { corners, seen, center, readout };
+    return lastOut;
   };
 
   const pick = (x: number, y: number) => {
@@ -535,6 +568,7 @@ export function createTowerScene(canvas: HTMLCanvasElement, specs: TabletSpec[],
         t.serialMap.dispose();
       });
       environment.dispose();
+      composer.passes.forEach((pass) => pass.dispose());
       composer.dispose();
       renderer.dispose();
     },
