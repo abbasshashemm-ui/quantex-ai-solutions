@@ -100,6 +100,20 @@ export const PROJECTS: Project[] = [
     imageHeight: 1800,
   },
   {
+    id: "qloyalty",
+    slug: "qloyalty",
+    title: "Q Loyalty",
+    description:
+      "Digital stamp cards that live in Apple Wallet and Google Wallet, in Arabic and English, for cafés, shops and salons.",
+    url: "getqloyalty.com",
+    href: "https://www.getqloyalty.com",
+    tags: ["Web app", "Loyalty"],
+    imageSrc: "/projects/qloyalty.webp",
+    imageAlt: "Q Loyalty website: the headline \"Every visit counts\" beside a phone showing a café stamp card with seven of ten stamps",
+    imageWidth: 2880,
+    imageHeight: 1800,
+  },
+  {
     id: "shop-pro",
     slug: "shop-pro",
     title: "Shop Pro",
@@ -153,7 +167,7 @@ export function getGalleryProjects(): Project[] {
  * order. The reel repeats them until the band is full, so a new project only
  * needs adding here (with a 16:10 screenshot, 2880x1800, in public/projects).
  */
-export const REEL_PROJECT_IDS = ["bahira", "almanya", "chandelier-solderie", "hmayed"] as const;
+export const REEL_PROJECT_IDS = ["bahira", "almanya", "qloyalty", "chandelier-solderie", "hmayed"] as const;
 
 export function getReelProjects(): Project[] {
   return REEL_PROJECT_IDS.flatMap((id) => PROJECTS.filter((project) => project.id === id && project.imageSrc));
