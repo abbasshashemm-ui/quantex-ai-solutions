@@ -38,6 +38,7 @@ export const GALLERY_PROJECT_IDS = [
   "chandelier-solderie",
   "hmayed",
   "qloyalty",
+  "azzi-osta",
   "trago",
   "shop-pro",
 ] as const;
@@ -116,6 +117,19 @@ export const PROJECTS: Project[] = [
     imageHeight: 1800,
   },
   {
+    id: "azzi-osta",
+    slug: "azzi-osta",
+    title: "Azzi & Osta",
+    description:
+      "A private collection archive for the couture house, behind a staff sign-in.",
+    url: "Azzi & Osta · internal",
+    tags: ["Web app", "Couture"],
+    imageSrc: "/projects/azzi-osta.webp",
+    imageAlt: "Azzi & Osta archive sign-in: a dark card reading \"Private collection access\" with username and password fields, beside a model in a coral gown",
+    imageWidth: 1624,
+    imageHeight: 1015,
+  },
+  {
     id: "shop-pro",
     slug: "shop-pro",
     title: "Shop Pro",
@@ -167,9 +181,17 @@ export function getGalleryProjects(): Project[] {
 /**
  * Websites shown in the moving reel at the top of the websites page, in this
  * order. The reel repeats them until the band is full, so a new project only
- * needs adding here (with a 16:10 screenshot, 2880x1800, in public/projects).
+ * needs adding here (with a 16:10 screenshot in public/projects, 2880x1800
+ * when the source is that large).
  */
-export const REEL_PROJECT_IDS = ["bahira", "almanya", "qloyalty", "chandelier-solderie", "hmayed"] as const;
+export const REEL_PROJECT_IDS = [
+  "bahira",
+  "almanya",
+  "azzi-osta",
+  "qloyalty",
+  "chandelier-solderie",
+  "hmayed",
+] as const;
 
 export function getReelProjects(): Project[] {
   return REEL_PROJECT_IDS.flatMap((id) => PROJECTS.filter((project) => project.id === id && project.imageSrc));
@@ -177,6 +199,6 @@ export function getReelProjects(): Project[] {
 
 /** Client work shown on a service page, by service slug. */
 export const SERVICE_PROJECT_IDS: Record<string, readonly string[]> = {
-  "high-converting-websites": ["bahira", "almanya", "qloyalty", "chandelier-solderie"],
+  "high-converting-websites": ["bahira", "almanya", "qloyalty", "chandelier-solderie", "azzi-osta"],
   "custom-software-development": ["shop-pro"],
 };
