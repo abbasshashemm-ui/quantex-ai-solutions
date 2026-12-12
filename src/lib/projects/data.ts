@@ -29,14 +29,13 @@ export type Project = {
 
 /**
  * Client work shown on the home page, in this order. The first one is shown
- * full width, so it should have a screenshot at least 1900px wide. Hmayed is left out while
- * its site is being redesigned: add "hmayed" back here once the new screenshot
- * is in public/projects.
+ * full width, so it should have a screenshot at least 1900px wide.
  */
 export const GALLERY_PROJECT_IDS = [
   "bahira",
   "almanya",
   "chandelier-solderie",
+  "hmayed",
   "trago",
   "shop-pro",
 ] as const;
@@ -69,8 +68,8 @@ export const PROJECTS: Project[] = [
     tags: ["Website", "Interactive 3D"],
     imageSrc: "/projects/bahira.webp",
     imageAlt: "Bahira Expeditions website: a 3D mountain landscape with the trip summary and an altitude gauge",
-    imageWidth: 1902,
-    imageHeight: 867,
+    imageWidth: 2880,
+    imageHeight: 1800,
   },
   {
     id: "chandelier-solderie",
@@ -83,22 +82,22 @@ export const PROJECTS: Project[] = [
     tags: ["Website", "Luxury"],
     imageSrc: "/projects/chandelier-solderie.webp",
     imageAlt: "Chandelier Solderie website: a chandelier behind the headline and collection buttons",
-    imageWidth: 1920,
-    imageHeight: 914,
+    imageWidth: 2880,
+    imageHeight: 1800,
   },
   {
     id: "hmayed",
     slug: "hmayed",
     title: "Hmayed",
     description:
-      "Portfolio for a content creator—cinema, restaurant work, and brand presence in one immersive site.",
+      "Portfolio for a Lebanon-based cinematographer and camera crew—film, television, documentary and commercial work.",
     url: "hmayed.online",
     href: "https://hmayed.online",
     tags: ["Portfolio", "Web"],
-    imageSrc: "/projects/hmayed.png",
-    imageAlt: "Hmayed portfolio website preview",
-    imageWidth: 1024,
-    imageHeight: 487,
+    imageSrc: "/projects/hmayed.webp",
+    imageAlt: "Hmayed website: the headline \"The frame serves the story\" over a dark page, with a mountain film still below",
+    imageWidth: 2880,
+    imageHeight: 1800,
   },
   {
     id: "shop-pro",
@@ -125,8 +124,8 @@ export const PROJECTS: Project[] = [
     tags: ["Website", "Industrial"],
     imageSrc: "/projects/almanya.webp",
     imageAlt: "Almanya Lubricants Factory website: a product hero with the headline and quote buttons",
-    imageWidth: 1920,
-    imageHeight: 914,
+    imageWidth: 2880,
+    imageHeight: 1800,
   },
   {
     id: "trago",
@@ -147,6 +146,17 @@ export function getGalleryProjects(): Project[] {
   return GALLERY_PROJECT_IDS.flatMap((id) =>
     PROJECTS.filter((project) => project.id === id),
   );
+}
+
+/**
+ * Websites shown in the moving reel at the top of the websites page, in this
+ * order. The reel repeats them until the band is full, so a new project only
+ * needs adding here (with a 16:10 screenshot, 2880x1800, in public/projects).
+ */
+export const REEL_PROJECT_IDS = ["bahira", "almanya", "chandelier-solderie", "hmayed"] as const;
+
+export function getReelProjects(): Project[] {
+  return REEL_PROJECT_IDS.flatMap((id) => PROJECTS.filter((project) => project.id === id && project.imageSrc));
 }
 
 /** Client work shown on a service page, by service slug. */

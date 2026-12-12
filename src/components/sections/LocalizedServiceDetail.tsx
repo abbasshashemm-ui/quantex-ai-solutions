@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ServiceNavIcon } from "@/components/layout/ServiceNavIcon";
 import { ProjectGallery } from "@/components/work/ProjectGallery";
-import { SERVICE_PROJECT_IDS } from "@/lib/projects/data";
+import { SERVICE_PROJECT_IDS, getReelProjects } from "@/lib/projects/data";
+import { ProjectReel } from "@/components/work/ProjectReel";
 import { AnswerNote } from "@/components/visitor/AnswerNote";
 import { PricingPlans } from "@/components/sections/PricingPlans";
 import { PageEyebrow } from "@/components/ui/PageEyebrow";
@@ -46,6 +47,8 @@ export function LocalizedServiceDetail({
   const priceGroup = groups.find((g) => g.serviceSlug === service.slug);
   const related = getRelatedNavServices(service.slug);
   const workIds = SERVICE_PROJECT_IDS[service.slug];
+  // The websites page opens on the sites themselves, moving past, in place of its object.
+  const reel = service.slug === "high-converting-websites";
   const unpriced = !priceGroup;
   const arrow = rtl ? "←" : "→";
   const other = locale === "ar" ? { href: `/services/${service.slug}`, label: c.switcher.en, lang: "en" } : { href: `/services/${service.slug}`, label: c.switcher.en, lang: "en" };
@@ -94,7 +97,7 @@ export function LocalizedServiceDetail({
             </div>
 
             <div className="grid gap-6">
-              <ServiceObject slug={service.slug} name={t.label} rtl={rtl} />
+              {reel ? null : <ServiceObject slug={service.slug} name={t.label} rtl={rtl} />}
               <aside className="service-page__aside alu-glass page-panel">
               <div className="flex items-start gap-4">
                 <div className="page-icon h-12 w-12">
@@ -123,6 +126,7 @@ export function LocalizedServiceDetail({
               </aside>
             </div>
           </header>
+          {reel ? <ProjectReel projects={getReelProjects()} locale={locale} /> : null}
         </div>
 
         <section className="rule-item mt-10 sm:mt-14">

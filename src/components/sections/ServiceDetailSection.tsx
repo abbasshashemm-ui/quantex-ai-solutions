@@ -7,7 +7,8 @@ import {
   getRelatedNavServices,
 } from "@/lib/services/nav";
 import { ProjectGallery } from "@/components/work/ProjectGallery";
-import { SERVICE_PROJECT_IDS } from "@/lib/projects/data";
+import { SERVICE_PROJECT_IDS, getReelProjects } from "@/lib/projects/data";
+import { ProjectReel } from "@/components/work/ProjectReel";
 import { AnswerNote } from "@/components/visitor/AnswerNote";
 import { PricingPlans } from "@/components/sections/PricingPlans";
 import { CUSTOM_SCOPES, PRICE_GROUPS } from "@/lib/pricing/data";
@@ -51,6 +52,8 @@ export function ServiceDetailSection({ service }: ServiceDetailSectionProps) {
   const related = getRelatedNavServices(service.slug);
   const priceGroup = PRICE_GROUPS.find((g) => g.serviceSlug === service.slug);
   const workIds = SERVICE_PROJECT_IDS[service.slug];
+  // The websites page opens on the sites themselves, moving past, in place of its object.
+  const reel = service.slug === "high-converting-websites";
   const customScope = CUSTOM_SCOPES.find((c) => c.slug === service.slug);
   const spokePages = [
     { href: "/about", label: "About the studio", tagline: "Who builds this" },
@@ -103,7 +106,7 @@ export function ServiceDetailSection({ service }: ServiceDetailSectionProps) {
             </div>
 
             <div className="grid gap-6">
-              <ServiceObject slug={service.slug} name={navMeta?.label ?? service.title} />
+              {reel ? null : <ServiceObject slug={service.slug} name={navMeta?.label ?? service.title} />}
               <aside className="service-page__aside alu-glass page-panel">
               {navMeta ? (
                 <div className="flex items-start gap-4">
@@ -140,6 +143,7 @@ export function ServiceDetailSection({ service }: ServiceDetailSectionProps) {
               </aside>
             </div>
           </header>
+          {reel ? <ProjectReel projects={getReelProjects()} /> : null}
         </div>
 
         <section className="service-page__overview rule-item mt-10 sm:mt-14">

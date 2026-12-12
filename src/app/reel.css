@@ -1,0 +1,169 @@
+/* ——— The websites page's reel: screenshots on a concave band, drifting past ——— */
+.reel {
+  --reel-w: clamp(15rem, 27vw, 27rem);
+  --reel-gap: clamp(1.25rem, 3vw, 3rem);
+  position: relative;
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  margin-block: clamp(2.5rem, 6vw, 4.5rem) 0;
+}
+
+/* The two lights of the gate the band runs through, one at each side. */
+.reel::before,
+.reel::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -12%;
+  bottom: -18%;
+  width: clamp(3rem, 9vw, 9rem);
+  pointer-events: none;
+  background: radial-gradient(50% 50% at 50% 50%, rgb(255 255 255 / 0.07), transparent 100%);
+}
+.reel::before {
+  left: 0;
+}
+.reel::after {
+  right: 0;
+}
+
+.reel__stage {
+  /* Room above for the panels that come nearer at the sides, then the label over
+     each panel, the panel, and room below for its reflection: the mask that fades
+     the sides hides whatever falls outside this box. */
+  --reel-above: calc(var(--reel-w) * 0.14);
+  position: relative;
+  height: calc(var(--reel-above) + 2rem + var(--reel-w) * 0.625 + var(--reel-w) * 0.3);
+  margin-top: calc(var(--reel-above) * -1);
+  overflow-x: clip;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+}
+.reel.is-live .reel__stage {
+  cursor: grab;
+}
+.reel.is-dragging .reel__stage {
+  cursor: grabbing;
+}
+
+.reel__track {
+  position: absolute;
+  inset: var(--reel-above) 0 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transform-style: preserve-3d;
+}
+
+.reel__panel {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--reel-w);
+  margin-left: calc(var(--reel-w) / -2);
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+.reel__caption {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  min-width: 0;
+  margin: 0 0 0.7rem;
+  font: 500 0.6875rem/1.4 var(--font-text), system-ui, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--story-mute, #8a8a86);
+}
+.reel__index,
+.reel__title {
+  color: var(--foreground, #ececea);
+}
+.reel__url {
+  margin-inline-start: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: 0.08em;
+  text-transform: none;
+}
+
+.reel__frame {
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  background: #0e0e0e;
+  /* The floor the band stands on, where the browser can draw it. */
+  -webkit-box-reflect: below 0.75rem linear-gradient(transparent 70%, rgb(255 255 255 / 0.14));
+  transition: border-color 0.3s;
+}
+.reel__frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  -webkit-user-drag: none;
+}
+a.reel__frame:hover {
+  border-color: rgb(255 255 255 / 0.45);
+}
+a.reel__frame:focus-visible {
+  outline: 2px solid var(--foreground, #ececea);
+  outline-offset: 4px;
+}
+
+.reel__toggle {
+  position: absolute;
+  z-index: 2;
+  right: clamp(1.25rem, 6vw, 5.5rem);
+  bottom: calc(var(--reel-w) * 0.08);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.4rem 0;
+  border: 0;
+  border-bottom: 1px solid rgb(255 255 255 / 0.2);
+  background: none;
+  color: var(--foreground, #ececea);
+  font: 500 0.6875rem/1 var(--font-text), system-ui, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.reel__toggle:hover {
+  border-color: currentColor;
+}
+.reel__toggle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+[dir="rtl"] .reel__toggle {
+  right: auto;
+  left: clamp(1.25rem, 6vw, 5.5rem);
+}
+
+/* Two bars, or a triangle once stopped. */
+.reel__toggle-icon {
+  width: 0.5rem;
+  height: 0.6rem;
+  border-inline: 2px solid currentColor;
+}
+.reel__toggle-icon.is-play {
+  width: 0;
+  height: 0;
+  border: 0;
+  border-block: 0.32rem solid transparent;
+  border-left: 0.5rem solid currentColor;
+}
+
+@media (max-width: 700px) {
+  .reel {
+    --reel-w: 70vw;
+    --reel-gap: 1rem;
+  }
+}
