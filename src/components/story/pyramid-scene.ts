@@ -1,3 +1,4 @@
+import { warmUp } from "@/components/story/warm";
 import {
   ACESFilmicToneMapping,
   AdditiveBlending,
@@ -39,12 +40,10 @@ import {
   layerRadius,
   layerY,
   lerp,
-  meltAt,
   placeIn,
   poseAt,
   ringY,
 } from "./story-script";
-import { createMeltRing, type MeltRing } from "./melt";
 import { steadyResolution } from "./gpu";
 
 /** The page background. The scene solves for it through the tone mapper. */
@@ -62,8 +61,6 @@ const REFLECTION_OFFSET = 0.9;
 const LABEL_INSET = 56;
 /** How far the lock's brackets stand off what they enclose (the overlay's own padding). */
 const LOCK_PAD = 14;
-/** How far the drips' own turn of the studio leans it over. */
-const MELT_STUDIO = Math.PI * 0.2;
 
 export type LabelSlot = { x: number; y: number; opacity: number; blur: number; active: boolean };
 
@@ -99,6 +96,8 @@ export type PyramidScene = {
   render: (p: number, time: number, emphasis?: Emphasis) => SceneFrame;
   /** The pointer, -1 to 1 on each axis: the sculpture leans towards it. */
   setPointer: (x: number, y: number) => void;
+  /** A turn the visitor gives it by hand, in degrees: round the stack (yaw) and over it (pitch). */
+  setSpin: (yaw: number, pitch: number) => void;
   /** Width of each layer's label in CSS pixels, so the labels can be kept on the stage. */
   setLabelWidths: (widths: number[]) => void;
   /**
@@ -106,6 +105,8 @@ export type PyramidScene = {
    * stands above the copy (`stacked`) or beside it. The story framing only.
    */
   setRoom: (room: Room, stacked: boolean) => void;
+  /** Compiles the shaders before the first frame, without blocking the page where the driver allows. */
+  warm: () => Promise<void>;
   resize: () => void;
   dispose: () => void;
 };
@@ -251,26 +252,6 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
   });
   scene.add(pyramid);
 
-  // The melted chrome at the end of the story, built when the reader gets close to it.
-  const FLOOR = -0.03;
-  const topRingY = ringY(RING_SPECS.length - 1, 1, 0);
-  const melting: (MeltRing | undefined)[] = RING_SPECS.map(() => undefined);
-  const meltDetail = small();
-  /** How far each ring has run, 0 to 1. */
-  const running = new Float32Array(RING_SPECS.length);
-  let meltBuilt = 0;
-  let meltCompiled = false;
-  /** Build the next ring of the melt; false once there is nothing left to build. */
-  const buildMeltRing = () => {
-    if (meltBuilt >= RING_SPECS.length) return false;
-    melting[meltBuilt] = createMeltRing(RING_SPECS[meltBuilt], meltBuilt, meltDetail, environment.texture);
-    meltBuilt++;
-    return true;
-  };
-  const prepareMelt = () => {
-    while (buildMeltRing());
-  };
-
   const dot = softDot();
   const dust = new Points(
     specks(110, 11),
@@ -360,6 +341,7 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
   const point = new Vector3();
   const right = new Vector3();
   const pointer = { x: 0, y: 0 };
+  const spin = { yaw: 0, pitch: 0 };
   let labelWidths: number[] = [];
   let lastFrame = 0;
   let slow = 0;
@@ -372,44 +354,7 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
   const chosen = (k: number, emphasis: Emphasis | undefined) =>
     emphasis ? clamp(1 - Math.abs(k - emphasis.layer), 0, 1) : 0;
 
-  // The melt's shader, built ahead of the frame that first needs it. It is
-  // compiled for the composer's target, which is where the scene is drawn.
-  const compileMelt = () => {
-    meltCompiled = true;
-    const first = melting[0];
-    if (!first) return;
-    const probe = new Mesh(first.geometry, first.material);
-    probe.frustumCulled = false;
-    scene.add(probe);
-    renderer.setRenderTarget(composer.writeBuffer);
-    renderer.compile(scene, camera);
-    renderer.setRenderTarget(null);
-    scene.remove(probe);
-  };
-  // The melt's rings are built one at a time while the page is idle, so the
-  // reader never scrolls into the work.
-  let cancelIdle: (() => void) | null = null;
-  const idleBuild = () => {
-    cancelIdle = null;
-    if (buildMeltRing()) schedule();
-  };
-  const schedule = () => {
-    if ("requestIdleCallback" in window) {
-      const id = window.requestIdleCallback(idleBuild, { timeout: 4000 });
-      cancelIdle = () => window.cancelIdleCallback(id);
-    } else {
-      const id = globalThis.setTimeout(idleBuild, 200);
-      cancelIdle = () => globalThis.clearTimeout(id);
-    }
-  };
-  // Only the story reaches the melt: a frame that shows the stack alone never builds it.
-  let scheduled = options.framing === "centred";
-
   const render = (p: number, time: number, emphasis?: Emphasis): SceneFrame => {
-    if (!scheduled) {
-      scheduled = true;
-      schedule();
-    }
     // Lower the resolution after a run of frames slower than 25 a second (a
     // display held to 30 is not slow). A gap of a second is the loop waking
     // up. Where there is one device pixel to a CSS pixel there is nothing to give.
@@ -427,35 +372,16 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
 
     const pose = poseAt(p);
     const { open, split, mix, focus } = pose;
-    const melt = meltAt(p);
-    if (p > 0.8) prepareMelt();
 
     // Alive: each ring turns and floats a hair, out of step with its
     // neighbours, so the spiral breathes.
-    const life = (options.calm ? 0 : 1) * (1 - melt);
+    const life = options.calm ? 0 : 1;
     rings.forEach((mesh, i) => {
       mesh.position.y =
         ringY(i, open, split) +
         Math.sin(time * 0.9 + i * 0.5) * 0.012 * open * life +
         chosen(layerOf(i), emphasis) * 0.08;
       mesh.rotation.z = Math.sin(time * 0.55 + i * 0.37) * 0.02 * life;
-      const m = melting[i];
-      // The top has run furthest, down over the layers below.
-      const delay = 0.42 * (1 - ringY(i, 1, 0) / topRingY);
-      const own = clamp((melt - delay) / (1 - 0.42), 0, 1);
-      running[i] = own;
-      // A ring changes to its melting form only once it starts to run.
-      if (m && own > 0) {
-        m.uniforms.uMelt.value = own;
-        m.uniforms.uLift.value = mesh.position.y;
-        m.uniforms.uFloor.value = FLOOR;
-        m.material.color.copy(materials[layerOf(i)].color);
-        mesh.geometry = m.geometry;
-        mesh.material = m.material;
-      } else {
-        mesh.geometry = geometries[i];
-        mesh.material = materials[layerOf(i)];
-      }
     });
     // From straight above, a turn of the pyramid is a roll of the logo: the
     // mark stays close to upright until it has risen.
@@ -485,22 +411,6 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
       0.12 - MathUtils.degToRad(pose.elevation) + Math.sin(time * 0.17) * 0.07 * ambient,
       REFLECTION_OFFSET + time * 0.1 * ambient + p * 2.4,
     );
-    // The drips are near vertical: they get their own turn of the studio, so
-    // they catch the edge of its horizon (light against dark) as the flat
-    // tops do from above, instead of one flat sheet of white. Each ring eases
-    // over from the scene's turn as it starts to run, so it does not change look.
-    melting.forEach((m, i) => {
-      m?.material.envMapRotation.set(
-        lerp(
-          scene.environmentRotation.x,
-          MELT_STUDIO + Math.sin(time * 0.17) * 0.1 * ambient,
-          ease(clamp(running[i] / 0.35, 0, 1)),
-        ),
-        scene.environmentRotation.y,
-        0,
-        "XYZ",
-      );
-    });
 
     target.set(0, pose.targetY, 0);
 
@@ -509,8 +419,8 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
     // lies flat the camera moves over it instead, which tilts the mark without
     // rolling it.
     const flat = (1 - open) * life;
-    const el = MathUtils.degToRad(Math.min(89.5, pose.elevation - pointer.y * 3 * life * open));
-    const az = MathUtils.degToRad(pose.azimuth + pointer.x * 4 * life * risen + (emphasis?.turn ?? 0));
+    const el = MathUtils.degToRad(clamp(pose.elevation - pointer.y * 3 * life * open - spin.pitch, 2, 89.5));
+    const az = MathUtils.degToRad(pose.azimuth + pointer.x * 4 * life * risen + (emphasis?.turn ?? 0) + spin.yaw);
     camera.position
       .set(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az))
       .multiplyScalar(distance);
@@ -533,7 +443,6 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
 
     const focusDistance = camera.position.distanceTo(target);
     composer.render();
-    if (!meltCompiled && meltBuilt === RING_SPECS.length) compileMelt();
 
     // The lock: the layer in focus, or the whole mark before the layers part.
     const lockId = mix > 0.5 ? Math.round(focus) : -1;
@@ -596,12 +505,13 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
       labels.push({ x, y, opacity, blur: 0, active: mix > 0.5 && d < 0.5 });
     }
 
-    const bearing = pose.azimuth + (emphasis?.turn ?? 0);
+    // The turn given by hand shows in the readout, folded into -180..180.
+    const bearing = ((((pose.azimuth + (emphasis?.turn ?? 0) + spin.yaw + 180) % 360) + 360) % 360) - 180;
     const sign = bearing >= 0 ? "+" : "−";
     const readout = `ELEV ${pose.elevation.toFixed(1).padStart(4, "0")}°  AZ ${sign}${Math.abs(bearing)
       .toFixed(0)
       .padStart(2, "0")}°  FOCUS ${focusDistance.toFixed(2)} M  ${
-      melt > 0 ? `MELT ${String(Math.round(melt * 100)).padStart(3, "0")}%` : open < 0.02 ? "VIEW: TOP" : "VIEW: SIDE"
+      open < 0.02 ? "VIEW: TOP" : "VIEW: SIDE"
     }`;
 
     return { labels, readout, lock: { id: lockId, corners, bounds, center } };
@@ -613,6 +523,10 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
       pointer.x = x;
       pointer.y = y;
     },
+    setSpin: (yaw: number, pitch: number) => {
+      spin.yaw = yaw;
+      spin.pitch = pitch;
+    },
     setLabelWidths: (widths: number[]) => {
       labelWidths = widths;
     },
@@ -621,14 +535,10 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
       stacked = above;
       place();
     },
+    warm: () => warmUp(renderer, scene, camera),
     resize,
     dispose: () => {
-      cancelIdle?.();
       geometries.forEach((geometry) => geometry.dispose());
-      for (const m of melting) {
-        m?.geometry.dispose();
-        m?.material.dispose();
-      }
       materials.forEach((material) => material.dispose());
       dust.geometry.dispose();
       glints.geometry.dispose();

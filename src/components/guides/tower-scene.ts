@@ -1,3 +1,4 @@
+import { warmUp } from "@/components/story/warm";
 import {
   ACESFilmicToneMapping,
   BoxGeometry,
@@ -66,6 +67,8 @@ export type TowerScene = {
   render: (focus: number, time: number, lock: number) => LockFrame;
   /** The cartridge under a point in CSS pixels on the canvas, or -1. */
   pick: (x: number, y: number) => number;
+  /** Compiles the shaders before the first frame, without blocking the page where the driver allows. */
+  warm: () => Promise<void>;
   resize: () => void;
   dispose: () => void;
 };
@@ -553,6 +556,7 @@ export function createTowerScene(canvas: HTMLCanvasElement, specs: TabletSpec[],
   return {
     render,
     pick,
+    warm: () => warmUp(renderer, scene, camera),
     resize,
     dispose: () => {
       [body, floor, rotor, hardware, details, labelPlane, serialPlane].forEach((geometry) => geometry.dispose());

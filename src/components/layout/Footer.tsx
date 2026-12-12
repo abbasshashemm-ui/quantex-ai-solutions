@@ -2,7 +2,7 @@
 
 import { LocalLink as Link } from "@/components/ui/LocalLink";
 import { useChrome } from "@/lib/i18n/use-chrome";
-import { COMPANY, CONTACT, FOOTER_LEGAL, FOOTER_NAV } from "@/lib/site/contact";
+import { ASK_AI, COMPANY, CONTACT, FOOTER_LEGAL, FOOTER_NAV } from "@/lib/site/contact";
 
 const FOOTER_KEY: Record<string, "solutions" | "aiSolutions" | "guides" | "about" | "contact" | "pricing" | "siteCheck" | "aiLebanon"> = {
   "/#solutions": "solutions",
@@ -83,6 +83,20 @@ export function Footer() {
               ))}
             </ul>
           </nav>
+        </div>
+
+        {/* The same question, put to the assistants people now ask before they buy. */}
+        <div className="footer-ask">
+          <h2 className="page-eyebrow-plain">{t.footer.askAi}</h2>
+          <ul>
+            {ASK_AI.map((ai) => (
+              <li key={ai.name}>
+                <a href={ai.url(t.footer.askPrompt)} {...external} data-interactive>
+                  <bdi dir="ltr">{ai.name}</bdi> <span aria-hidden>↗</span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
 
         <div className="footer-base">

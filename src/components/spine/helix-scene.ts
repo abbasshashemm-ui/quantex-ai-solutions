@@ -1,3 +1,4 @@
+import { warmUp } from "@/components/story/warm";
 import {
   ACESFilmicToneMapping,
   Box3,
@@ -94,6 +95,8 @@ export type HelixScene = {
   setAway: (i: number) => void;
   /** The section whose object (or vertebra) is under the point (CSS pixels), or -1. */
   hit: (x: number, y: number) => number;
+  /** Compiles the shaders before the first frame, without blocking the page where the driver allows. */
+  warm: () => Promise<void>;
   resize: () => void;
   dispose: () => void;
 };
@@ -675,6 +678,7 @@ export function createHelixScene(
       pace = value;
     },
     hit,
+    warm: () => warmUp(renderer, scene, camera),
     resize,
     dispose: () => {
       [vertebra, disc, nerveGeometry, rodGeometry, panel.glass, panel.rim, panel.face, ...items.map((item) => item.geometry)].forEach(

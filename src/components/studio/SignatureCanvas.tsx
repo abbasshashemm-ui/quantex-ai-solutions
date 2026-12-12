@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useRef } from "react";
+import { useCanvasScene } from "@/components/story/use-canvas-scene";
 import { createSignatureScene, type SignatureScene } from "./signature-scene";
 
 type Props = {
@@ -13,36 +14,14 @@ type Props = {
 /** Mounts the chrome signature on a canvas. Loaded with next/dynamic, so three.js is not in the first bundle. */
 export default function SignatureCanvas({ calm, bloom, onScene, onFail }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    const canvas = ref.current;
-    if (!canvas) return;
-    let scene: SignatureScene;
-    try {
-      scene = createSignatureScene(canvas, { calm, bloom });
-    } catch (error) {
-      onFail(error);
-      return;
-    }
-    // A resize empties the canvas; with motion reduced nothing else would draw it again.
-    const observer = new ResizeObserver(() => {
-      scene.resize();
+  const build = useCallback((canvas: HTMLCanvasElement) => createSignatureScene(canvas, { calm, bloom }), [calm, bloom]);
+  // A resize empties the canvas; with motion reduced nothing else would draw it again.
+  const afterResize = useCallback(
+    (scene: SignatureScene) => {
       if (calm) scene.render(0, { x: 0, y: 0 });
-    });
-    observer.observe(canvas);
-    const onLost = (event: Event) => {
-      event.preventDefault();
-      onFail("The graphics context was lost.");
-    };
-    canvas.addEventListener("webglcontextlost", onLost);
-    onScene(scene);
-    return () => {
-      onScene(null);
-      observer.disconnect();
-      canvas.removeEventListener("webglcontextlost", onLost);
-      scene.dispose();
-    };
-  }, [calm, bloom, onScene, onFail]);
-
+    },
+    [calm],
+  );
+  useCanvasScene(ref, build, onScene, onFail, afterResize);
   return <canvas ref={ref} className="sig__canvas" aria-hidden />;
 }

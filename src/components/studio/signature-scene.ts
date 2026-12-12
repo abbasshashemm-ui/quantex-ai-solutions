@@ -1,3 +1,4 @@
+import { warmUp } from "@/components/story/warm";
 import {
   ACESFilmicToneMapping,
   AdditiveBlending,
@@ -41,6 +42,8 @@ export type SignatureScene = {
   /** Draw it from scratch (when it comes into view). */
   restart: () => void;
   render: (time: number, pointer: { x: number; y: number }) => void;
+  /** Compiles the shaders before the first frame, without blocking the page where the driver allows. */
+  warm: () => Promise<void>;
   resize: () => void;
   dispose: () => void;
 };
@@ -241,6 +244,7 @@ export function createSignatureScene(
       startAt = lastTime < 0 ? Number.NaN : lastTime;
     },
     render,
+    warm: () => warmUp(renderer, scene, camera),
     resize,
     dispose: () => {
       parts.forEach((p) => p.geometry.dispose());

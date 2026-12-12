@@ -27,6 +27,9 @@ class SceneBoundary extends Component<{ onError: (e: unknown) => void; children:
 type Props = {
   rtl: boolean;
   sculptureLabel: string;
+  /** Shown while the sculpture can be turned by hand, and read out for the keyboard. */
+  turnHint: string;
+  turnKeys: string;
   /** The copy, labels and rail, rendered on the server. */
   children: ReactNode;
 };
@@ -49,7 +52,7 @@ const CHAPTER_WINDOWS: Record<string, readonly number[]> = {
  * camera, the copy and the labels from one animation loop. Without JavaScript
  * the same copy reads as an ordinary page (see the .js rules in story.css).
  */
-export function StoryStage({ rtl, sculptureLabel, children }: Props) {
+export function StoryStage({ rtl, sculptureLabel, turnHint, turnKeys, children }: Props) {
   const root = useRef<HTMLElement>(null);
   const scene = useRef<PyramidScene | null>(null);
   const [mode, setMode] = useState<"poster" | "webgl">("poster");
@@ -164,6 +167,8 @@ export function StoryStage({ rtl, sculptureLabel, children }: Props) {
     const sizes = new ResizeObserver(measure);
     sizes.observe(stage);
     if (copy) sizes.observe(copy);
+    // A chapter can grow after the first paint (its live evidence line): its top moves with it.
+    for (const { node } of chapters) sizes.observe(node);
     document.fonts?.ready.then(measure).catch(() => {});
     const shown = chapters.map(() => "");
     let lastReadout = "";
@@ -176,6 +181,105 @@ export function StoryStage({ rtl, sculptureLabel, children }: Props) {
     };
     window.addEventListener("pointermove", onPointer, { passive: true });
     let lastSheen = "";
+
+    // The sculpture can be turned by hand: dragged (a sideways drag on a touch
+    // screen, so the page still scrolls), flung, or turned with the arrow keys.
+    // Let go, it keeps turning, slows, and after a moment settles back into the
+    // story's own pose.
+    const visual = el.querySelector<HTMLElement>(".story__visual");
+    const hint = el.querySelector<HTMLElement>("[data-hint]");
+    const spin = { yaw: 0, pitch: 0, speed: 0, rest: 0 };
+    let grab: { id: number; x: number; y: number; at: number; decided: boolean } | null = null;
+    let turned = false;
+    const YAW_PER_PX = 0.45;
+    const PITCH_PER_PX = 0.12;
+    const onDown = (event: PointerEvent) => {
+      if (!scene.current || event.button !== 0) return;
+      if ((event.target as HTMLElement).closest("a, button")) return;
+      grab = { id: event.pointerId, x: event.clientX, y: event.clientY, at: event.timeStamp, decided: event.pointerType !== "touch" };
+      spin.speed = 0;
+      if (grab.decided) {
+        visual?.setPointerCapture(event.pointerId);
+        stage.classList.add("is-turning");
+      }
+    };
+    const onMove = (event: PointerEvent) => {
+      if (!grab || event.pointerId !== grab.id) return;
+      const dx = event.clientX - grab.x;
+      const dy = event.clientY - grab.y;
+      if (!grab.decided) {
+        // A touch decides after a few pixels: sideways turns, up or down scrolls the page.
+        if (Math.hypot(dx, dy) < 8) return;
+        if (Math.abs(dy) > Math.abs(dx)) {
+          grab = null;
+          return;
+        }
+        grab.decided = true;
+        visual?.setPointerCapture(event.pointerId);
+        stage.classList.add("is-turning");
+      }
+      // Event times, not handler times: a busy page delivers moves late, but stamps them when they happened.
+      const now = event.timeStamp;
+      const step = dx * YAW_PER_PX;
+      spin.yaw += step;
+      spin.pitch = clamp(spin.pitch + dy * PITCH_PER_PX, -20, 20);
+      spin.speed = step / Math.max(0.008, (now - grab.at) / 1000);
+      spin.rest = 0;
+      grab.x = event.clientX;
+      grab.y = event.clientY;
+      grab.at = now;
+      if (!turned) {
+        turned = true;
+        hint?.classList.add("is-done");
+      }
+      wake();
+    };
+    const onUp = (event: PointerEvent) => {
+      if (!grab || event.pointerId !== grab.id) return;
+      // A pause before letting go is not a fling.
+      if (reduce || event.timeStamp - grab.at > 80) spin.speed = 0;
+      grab = null;
+      stage.classList.remove("is-turning");
+      wake();
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (!scene.current || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
+      event.preventDefault();
+      const way = event.key === "ArrowRight" ? 1 : -1;
+      if (reduce) spin.yaw += way * 15;
+      else spin.speed += way * 90;
+      spin.rest = 0;
+      turned = true;
+      hint?.classList.add("is-done");
+      wake();
+    };
+    visual?.addEventListener("pointerdown", onDown);
+    visual?.addEventListener("pointermove", onMove);
+    visual?.addEventListener("pointerup", onUp);
+    visual?.addEventListener("pointercancel", onUp);
+    visual?.addEventListener("keydown", onKey);
+    /** Advance the hand-given turn by dt seconds. */
+    const turn = (dt: number) => {
+      if (grab?.decided) return;
+      if (Math.abs(spin.speed) > 4) {
+        spin.yaw += spin.speed * dt;
+        spin.speed *= Math.exp(-2.2 * dt);
+        spin.rest = 0;
+        return;
+      }
+      spin.speed = 0;
+      // Held a moment where it stopped, then back to the story's pose by the shortest way round.
+      spin.rest += dt;
+      if (spin.rest < 1.6) return;
+      const home = Math.round(spin.yaw / 360) * 360;
+      const k = reduce ? 1 : 1 - Math.exp(-2.4 * dt);
+      spin.yaw += (home - spin.yaw) * k;
+      spin.pitch += (0 - spin.pitch) * k;
+      if (Math.abs(home - spin.yaw) < 0.05 && Math.abs(spin.pitch) < 0.05) {
+        spin.yaw = 0;
+        spin.pitch = 0;
+      }
+    };
 
     const progress = () => {
       const r = el.getBoundingClientRect();
@@ -234,6 +338,9 @@ export function StoryStage({ rtl, sculptureLabel, children }: Props) {
         aim.x += (aim.gx - aim.x) * (1 - Math.exp(-3 * dt));
         aim.y += (aim.gy - aim.y) * (1 - Math.exp(-3 * dt));
         s.setPointer(reduce ? 0 : aim.x, reduce ? 0 : aim.y);
+        turn(dt);
+        s.setSpin(spin.yaw, spin.pitch);
+        if (hint) hint.classList.toggle("is-on", !turned && chapterOpacity(p, CHAPTERS.turn) > 0.6);
         const out = s.render(p, time);
         // Above the copy on a short phone, the sculpture's foot runs down
         // behind the copy: the brackets go rather than cross the text. They
@@ -301,6 +408,11 @@ export function StoryStage({ rtl, sculptureLabel, children }: Props) {
       cancelAnimationFrame(raf);
       overlay.destroy();
       window.removeEventListener("pointermove", onPointer);
+      visual?.removeEventListener("pointerdown", onDown);
+      visual?.removeEventListener("pointermove", onMove);
+      visual?.removeEventListener("pointerup", onUp);
+      visual?.removeEventListener("pointercancel", onUp);
+      visual?.removeEventListener("keydown", onKey);
       sizes.disconnect();
       io.disconnect();
       window.removeEventListener("scroll", wake);
@@ -316,7 +428,12 @@ export function StoryStage({ rtl, sculptureLabel, children }: Props) {
       data-force-dark
     >
       <div className="story__stage">
-        <div className="story__visual" role="img" aria-label={sculptureLabel}>
+        <div
+          className="story__visual"
+          role="img"
+          aria-label={ready ? `${sculptureLabel} ${turnKeys}` : sculptureLabel}
+          tabIndex={ready ? 0 : undefined}
+        >
           <Image
             src="/hero/chrome-mark.webp"
             alt=""
@@ -334,6 +451,9 @@ export function StoryStage({ rtl, sculptureLabel, children }: Props) {
             </SceneBoundary>
           )}
         </div>
+        <p className="story__hint" aria-hidden data-hint>
+          {turnHint} <span>← →</span>
+        </p>
         {children}
       </div>
     </section>

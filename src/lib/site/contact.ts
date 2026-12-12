@@ -84,3 +84,14 @@ export const FOOTER_LEGAL = [
   { label: "Privacy Policy", href: "/privacy" },
   { label: "Terms of Use", href: "/terms" },
 ] as const;
+
+/**
+ * AI assistants that take a question in the address, for the footer's "ask an
+ * AI about Quantex" row. Each opens with the question already asked.
+ */
+export const ASK_AI = [
+  { name: "ChatGPT", url: (q: string) => `https://chatgpt.com/?q=${encodeURIComponent(q)}` },
+  { name: "Claude", url: (q: string) => `https://claude.ai/new?q=${encodeURIComponent(q)}` },
+  { name: "Perplexity", url: (q: string) => `https://www.perplexity.ai/search?q=${encodeURIComponent(q)}` },
+  { name: "Google AI Mode", url: (q: string) => `https://www.google.com/search?udm=50&q=${encodeURIComponent(q)}` },
+] as const;
