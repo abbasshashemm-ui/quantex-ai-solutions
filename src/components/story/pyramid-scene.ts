@@ -6,6 +6,7 @@ import {
   CanvasTexture,
   Color,
   Float32BufferAttribute,
+  Fog,
   Group,
   HalfFloatType,
   LinearSRGBColorSpace,
@@ -28,6 +29,7 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { createStudioEnvironment } from "@/components/hero/chrome-environment";
 import { POLISH, chromeMaterial, turnStudio } from "@/components/hero/chrome-material";
 import { buildRingGeometry } from "@/components/hero/chrome-geometry";
+import { createFarMarks, createFloor, createHaze, createReflection } from "@/components/hero/depth";
 import {
   HEADER,
   LAYER_COUNT,
@@ -61,6 +63,8 @@ const REFLECTION_OFFSET = 0.9;
 const LABEL_INSET = 56;
 /** How far the lock's brackets stand off what they enclose (the overlay's own padding). */
 const LOCK_PAD = 14;
+/** The floor, just under the outer ring's tube. */
+const FLOOR_Y = -0.032;
 
 export type LabelSlot = { x: number; y: number; opacity: number; blur: number; active: boolean };
 
@@ -156,19 +160,6 @@ export function untoned(css: string): [number, number, number] {
   return [x[0], x[1], x[2]];
 }
 
-function softDot() {
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 64;
-  const ctx = canvas.getContext("2d")!;
-  const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-  g.addColorStop(0, "rgba(255,255,255,1)");
-  g.addColorStop(0.5, "rgba(255,255,255,.5)");
-  g.addColorStop(1, "rgba(255,255,255,0)");
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 64, 64);
-  return new CanvasTexture(canvas);
-}
-
 /** A four-point star with a soft core: the Y2K glint. */
 function starSprite() {
   const size = 128;
@@ -213,20 +204,6 @@ const STAR_CORNERS = Array.from({ length: LAYER_COUNT }, (_, k) => k * 3).flatMa
   }),
 );
 
-function specks(count: number, seed: number) {
-  let s = seed;
-  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  const positions: number[] = [];
-  for (let i = 0; i < count; i++) {
-    const r = 2.2 + rnd() * 7;
-    const a = rnd() * Math.PI * 2;
-    positions.push(Math.cos(a) * r, (rnd() - 0.3) * 6, Math.sin(a) * r);
-  }
-  const geometry = new BufferGeometry();
-  geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
-  return geometry;
-}
-
 export function createPyramidScene(canvas: HTMLCanvasElement, options: Options): PyramidScene {
   const small = () => canvas.clientWidth <= 700;
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
@@ -252,16 +229,47 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
   });
   scene.add(pyramid);
 
-  const dot = softDot();
-  const dust = new Points(
-    specks(110, 11),
-    new PointsMaterial({ size: 0.05, map: dot, transparent: true, depthWrite: false, opacity: 0.5, color: "#ebebeb" }),
-  );
-  const glints = new Points(
-    specks(26, 29),
-    new PointsMaterial({ size: 0.08, map: dot, transparent: true, depthWrite: false, opacity: 0.7, color: "#d9d9d6" }),
-  );
-  scene.add(dust, glints);
+  // The floor the mark stands on: its shadow, its reflection, and the light on it.
+  const background = scene.background as Color;
+  const reflection = createReflection(rings, FLOOR_Y, { fade: 0.9, strength: 0.3 });
+  scene.add(reflection.group);
+  const floor = createFloor({
+    y: FLOOR_Y,
+    radius: 16,
+    shadow: { kind: "triangle", radius: RING_SPECS[0].scale * 0.955, rotation: RING_SPECS[0].rotation },
+    shade: 0.75,
+    pool: 1.1,
+    poolRadius: 2.6,
+    background,
+    reveal: 0.75,
+  });
+  scene.add(floor.mesh);
+  // The spiral carried on outwards across the floor, and once more standing far behind.
+  const floorMarks = createFarMarks([
+    { step: 9, opacity: 0.2 },
+    { step: 14, opacity: 0.14 },
+    { step: 19, opacity: 0.09 },
+  ]);
+  floorMarks.group.rotation.x = -Math.PI / 2;
+  floorMarks.group.position.y = FLOOR_Y + 0.002;
+  scene.add(floorMarks.group);
+  const backMark = createFarMarks([{ step: 15, opacity: 0.05 }], { fog: false });
+  backMark.group.position.set(0, 3.2, -18);
+  scene.add(backMark.group);
+  // Dust at every distance: sharp where the camera is focused, soft discs nearer and further.
+  const haze = createHaze({
+    count: small() ? 170 : 320,
+    centre: new Vector3(0, 0, 0),
+    inner: 1.4,
+    outer: 13,
+    low: 0.05,
+    high: 5.5,
+    seed: 11,
+    background,
+  });
+  scene.add(haze.points);
+  // Far dust and the far reaches of the floor's lines sink into the charcoal.
+  scene.fog = new Fog(background.clone(), 12, 30);
 
   // Star glints on the corners of each layer, flashing one at a time.
   const star = starSprite();
@@ -442,6 +450,13 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
     });
 
     const focusDistance = camera.position.distanceTo(target);
+    reflection.sync();
+    // From straight above the floor is no floor yet: its lines come in as the camera comes down.
+    floorMarks.setFade(clamp((80 - pose.elevation) / 40, 0, 1));
+    const fog = scene.fog as Fog;
+    fog.near = focusDistance + 2;
+    fog.far = focusDistance + 18;
+    haze.update(time, focusDistance, height * renderer.getPixelRatio(), camera.fov, !!options.calm);
     composer.render();
 
     // The lock: the layer in focus, or the whole mark before the layers part.
@@ -540,11 +555,11 @@ export function createPyramidScene(canvas: HTMLCanvasElement, options: Options):
     dispose: () => {
       geometries.forEach((geometry) => geometry.dispose());
       materials.forEach((material) => material.dispose());
-      dust.geometry.dispose();
-      glints.geometry.dispose();
-      (dust.material as PointsMaterial).dispose();
-      (glints.material as PointsMaterial).dispose();
-      dot.dispose();
+      reflection.dispose();
+      floor.dispose();
+      floorMarks.dispose();
+      backMark.dispose();
+      haze.dispose();
       starGeometry.dispose();
       (stars.material as PointsMaterial).dispose();
       star.dispose();
