@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ServiceDetailSection } from "@/components/sections/ServiceDetailSection";
+import { ServicePage as ServiceBody } from "@/components/services/ServicePage";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { absoluteUrl, createPageMetadata } from "@/lib/seo/metadata";
 import {
@@ -74,7 +74,7 @@ export default async function ServicePage({ params }: ServicePageProps) {
           ]),
         ]}
       />
-      <ServiceDetailSection service={service} />
+      <ServiceBody locale="en" service={service} />
     </>
   );
 }

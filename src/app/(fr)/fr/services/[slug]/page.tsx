@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { LocalizedServiceDetail } from "@/components/sections/LocalizedServiceDetail";
+import { ServicePage } from "@/components/services/ServicePage";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getLocaleContent } from "@/lib/i18n";
 import { absoluteUrl, createPageMetadata } from "@/lib/seo/metadata";
@@ -52,7 +52,7 @@ export default async function Page({ params }: Props) {
           ]),
         ]}
       />
-      <LocalizedServiceDetail locale={LOCALE} service={service} />
+      <ServicePage locale={LOCALE} service={service} />
     </>
   );
 }

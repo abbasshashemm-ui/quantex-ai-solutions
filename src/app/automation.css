@@ -1,0 +1,806 @@
+/* ——— Business automation: the page as a production line ——— */
+.line-page {
+  --line-pad: clamp(1rem, 5vw, 5rem);
+  --hair: rgb(255 255 255 / 0.14);
+  --hair-strong: rgb(255 255 255 / 0.32);
+  /* The words keep to one side of a wide screen; the line has the other. */
+  --col: min(100%, 34rem);
+  --ground: #161616;
+  position: relative;
+  color: var(--foreground);
+}
+
+.line-code,
+:root .line-page h2.line-code.line-code {
+  font: 500 0.6875rem/1.5 var(--font-plex-mono), ui-monospace, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.line-h2 {
+  margin-top: 0.75rem;
+  font-size: clamp(2.4rem, 4.6vw, 4.25rem);
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.line-col {
+  width: var(--col);
+}
+
+/* The line: one scene held behind the whole page. The site's stage draws it, and on this page the
+   page itself is lifted over the stage: the gates' names and the shade under the words sit over the
+   scene, and the page's words over those. */
+:root main:has(.line-page) {
+  z-index: 21;
+}
+.line-world {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 100lvh;
+  margin-bottom: -100lvh;
+  overflow: hidden;
+  pointer-events: none;
+}
+.line-world .line-world__stage {
+  position: absolute;
+  inset: 0;
+}
+.line-world__stage .stage-view__poster {
+  place-items: center end;
+  padding-inline: var(--line-pad);
+}
+.line-world__poster {
+  width: min(58%, 44rem);
+  color: var(--foreground);
+  opacity: 0.55;
+}
+.line-world__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to var(--words-side, right), transparent 44%, rgb(22 22 22 / 0.55) 72%, rgb(22 22 22 / 0.88));
+  transition: opacity 0.6s ease;
+}
+.line-world__scrim::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 42%, rgb(22 22 22 / 0.8) 70%, rgb(22 22 22 / 0.94));
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.line-page:not(.rtl-page) .line-world__scrim {
+  --words-side: left;
+}
+/* At the end of the line the view is from straight ahead, and the words stand under it. */
+.line-world[data-centred] .line-world__scrim {
+  background: none;
+}
+.line-world[data-centred] .line-world__scrim::after {
+  opacity: 1;
+}
+.line-page > :is(section, nav) {
+  position: relative;
+  z-index: 2;
+}
+
+/* The gates' numbers, and their tools' names, carried by the gates as they move. */
+.line-world__gates {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.line-world__stage:not([data-live]) ~ .line-world__gates {
+  display: none;
+}
+.line-world__gates li {
+  --lit: 0;
+  position: absolute;
+  top: 0;
+  left: 0;
+  translate: -50% calc(-100% - 0.5rem);
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  opacity: 0;
+  font: 500 0.625rem/1.3 var(--font-plex-mono), ui-monospace, monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgb(255 255 255 / calc(0.55 + var(--lit) * 0.45));
+  transition: opacity 0.3s ease;
+  will-change: transform;
+}
+.line-world__gate-index {
+  color: var(--muted);
+}
+.line-world__gates li[data-small] .line-world__gate-name,
+.line-world[data-plain] .line-world__gate-name {
+  display: none;
+}
+
+/* The hero: held on screen while the scroll through it pulls the heap straight. */
+.line-hero {
+  height: 230vh;
+}
+.line-hero__pin {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100svh;
+  padding: calc(5.5rem + env(safe-area-inset-top)) var(--line-pad) 0;
+}
+.line-hero__copy {
+  align-self: center;
+  width: var(--col);
+}
+.line-hero__system {
+  margin-top: 1.25rem;
+}
+.line-hero__title {
+  margin-top: 0.5rem;
+  font-size: clamp(3.4rem, 8.4vw, 8rem);
+  line-height: 0.9;
+}
+/* A longer word for it, in French: smaller, so it stays clear of the heap. */
+.line-page:lang(fr) .line-hero__title {
+  font-size: clamp(3rem, 6.4vw, 6.25rem);
+}
+.line-hero__lede {
+  max-width: 28rem;
+  margin-top: 1.5rem;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  color: rgb(255 255 255 / 0.86);
+}
+.line-hero__copy > .answer-note {
+  margin-top: 0.75rem;
+}
+.line-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+.line-hero__hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  /* Clear of the sound switch and the Ask button, which sit in the bottom corners. */
+  padding-block: 0.9rem calc(3.75rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--hair);
+}
+.line-hero__hud dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2.5rem;
+  margin: 0;
+}
+.line-hero__hud dl div {
+  display: flex;
+  gap: 0.6rem;
+}
+.line-hero__hud dt,
+.line-hero__hud dd,
+.line-hero__hint {
+  margin: 0;
+  font: 500 0.6875rem/1.5 var(--font-plex-mono), ui-monospace, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.line-hero__hud dt,
+.line-hero__hint {
+  color: var(--muted);
+}
+.line-hero__hud dd {
+  font-variant-numeric: tabular-nums;
+}
+.line-hero__hint {
+  transition: opacity 0.4s ease;
+}
+.line-hero[data-phase="2"] .line-hero__hint {
+  opacity: 0;
+}
+
+/* The readout that follows the page under the menu. */
+.line-rail {
+  position: sticky;
+  top: var(--below, 4.6rem);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding: 0.55rem var(--line-pad);
+  font: 500 0.625rem/1.4 var(--font-plex-mono), ui-monospace, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--muted);
+  background: rgb(19 19 19 / 0.84);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-block: 1px solid rgb(255 255 255 / 0.08);
+}
+.line-rail p {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  min-width: 0;
+  margin: 0;
+}
+/* On a narrow screen the name of the part on screen gives way first; the button never does. */
+.line-rail__where {
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+.line-rail__section {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.line-rail__count,
+.line-rail__toggle {
+  flex: none;
+}
+.line-rail b {
+  font-weight: 500;
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+.line-rail__section {
+  color: var(--foreground);
+}
+.line-rail__lamp {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0.6rem rgb(255 255 255 / 0.7);
+  animation: line-lamp 2.4s ease-in-out infinite;
+}
+.line-rail[data-stopped] .line-rail__lamp {
+  background: rgb(255 255 255 / 0.3);
+  box-shadow: none;
+  animation: none;
+}
+@keyframes line-lamp {
+  50% {
+    opacity: 0.35;
+  }
+}
+.line-rail__toggle {
+  min-height: 2rem;
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: var(--foreground);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--hair-strong);
+  cursor: pointer;
+}
+.line-rail__toggle:hover {
+  border-color: #fff;
+}
+@media (max-width: 899px) {
+  .line-rail__where > span:first-child,
+  .line-rail__count > span:last-child {
+    display: none;
+  }
+  .line-rail p {
+    gap: 0.9rem;
+  }
+}
+@media (max-width: 520px) {
+  .line-rail {
+    gap: 0.75rem;
+    letter-spacing: 0.08em;
+  }
+  .line-rail__label {
+    display: none;
+  }
+  .line-rail p {
+    gap: 0.7rem;
+  }
+  .line-rail__count > span:nth-child(2) {
+    display: none;
+  }
+}
+
+/* The parts of the page after the hero: each a screen tall, its words in the column. */
+.line-words,
+.line-phases,
+.line-order {
+  display: flex;
+  align-items: center;
+  min-height: 100svh;
+  padding: clamp(6rem, 12vh, 9rem) var(--line-pad) clamp(4rem, 9vh, 6rem);
+}
+
+/* In plain words. */
+.line-words__text {
+  margin-top: 1.25rem;
+  font-family: var(--font-serif), serif;
+  font-size: clamp(1.5rem, 2.25vw, 2.15rem);
+  line-height: 1.22;
+  text-wrap: pretty;
+}
+.rtl-page .line-words__text {
+  font-family: inherit;
+  font-size: clamp(1.2rem, 1.7vw, 1.6rem);
+  line-height: 1.65;
+}
+.line-words__log {
+  display: grid;
+  gap: 0.35rem;
+  margin: 2.25rem 0 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--hair);
+  font: 500 0.6875rem/1.5 var(--font-plex-mono), ui-monospace, monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.line-words__log div {
+  display: flex;
+  gap: 0.75rem;
+}
+.line-words__log dt {
+  color: var(--muted);
+}
+.line-words__log dd {
+  margin: 0;
+}
+
+/* What you get: the page holds while the camera goes from gate to gate, one thing delivered at each. */
+.line-stations {
+  height: calc(100svh + (var(--count) - 1) * 72vh);
+}
+.line-stations__pin {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  height: 100svh;
+  padding: clamp(6rem, 12vh, 9rem) var(--line-pad) clamp(4rem, 9vh, 6rem);
+}
+.line-stations__count {
+  display: flex;
+  align-items: baseline;
+  gap: 0.9rem;
+  margin: clamp(1.5rem, 4vh, 3rem) 0 0;
+}
+.line-stations__count .alu-display {
+  font-size: clamp(5.5rem, 12vw, 11rem);
+  line-height: 0.8;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.line-stations__list {
+  display: grid;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.line-stations__station {
+  grid-area: 1 / 1;
+  opacity: 0;
+  translate: 0 1.1rem;
+  transition:
+    opacity 0.45s ease,
+    translate 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.line-stations__station[data-past] {
+  translate: 0 -1.1rem;
+}
+.line-stations__station[data-on] {
+  opacity: 1;
+  translate: 0 0;
+}
+.line-stations__id {
+  display: block;
+  font: 500 0.6875rem/1.5 var(--font-plex-mono), ui-monospace, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.line-stations__text {
+  margin-top: 0.6rem;
+  font-family: var(--font-serif), serif;
+  font-size: clamp(1.7rem, 2.7vw, 2.6rem);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.rtl-page .line-stations__text {
+  font-family: inherit;
+  font-size: clamp(1.3rem, 2vw, 1.85rem);
+  line-height: 1.5;
+}
+.line-stations__ticks {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 2.25rem;
+}
+.line-stations__ticks span {
+  width: 2.25rem;
+  height: 2px;
+  background: var(--hair);
+  transition: background-color 0.3s ease;
+}
+.line-stations__ticks span[data-on] {
+  background: #fff;
+}
+
+/* How it works: a timing chart with a playhead. */
+.line-phases {
+  --play: 0;
+}
+.line-phases__chart {
+  --start: 0;
+  margin-top: clamp(1.5rem, 4vh, 2.5rem);
+  border-top: 1px solid var(--hair);
+}
+.line-phases__rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.line-phases__row {
+  --start: calc(var(--i) / var(--count) * 0.85);
+  --len: calc(1.25 / var(--count));
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  grid-template-areas:
+    "id label"
+    "lane lane"
+    "detail detail";
+  align-items: baseline;
+  gap: 0.35rem 1rem;
+  padding-block: 1.1rem;
+  border-bottom: 1px solid var(--hair);
+}
+.line-phases__id {
+  grid-area: id;
+  font: 500 0.6875rem/1.5 var(--font-plex-mono), ui-monospace, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.line-phases__label {
+  grid-area: label;
+  font-family: var(--font-serif), serif;
+  font-size: 1.75rem;
+  line-height: 1;
+  transition: color 0.3s ease;
+  color: rgb(255 255 255 / 0.55);
+}
+.rtl-page .line-phases__label {
+  font-family: inherit;
+  font-size: 1.25rem;
+}
+.line-phases__lane {
+  grid-area: lane;
+  position: relative;
+  height: 1.5rem;
+}
+/* The lane's track, and the playhead's part of the line that crosses every lane. */
+.line-phases__lane::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 1px;
+  background: var(--hair);
+}
+.line-phases__lane::after {
+  content: "";
+  position: absolute;
+  top: -0.6rem;
+  bottom: -0.6rem;
+  inset-inline-start: calc(var(--play) * 100%);
+  width: 1px;
+  background: rgb(255 255 255 / 0.75);
+}
+.line-phases__bar {
+  position: absolute;
+  top: calc(50% - 3px);
+  inset-inline-start: calc(var(--start) * 100%);
+  width: calc(var(--len) * 100%);
+  height: 6px;
+  border: 1px solid var(--hair-strong);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.line-phases__bar::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: calc(clamp(0, (var(--play) - var(--start)) / var(--len), 1) * 100%);
+  background: #fff;
+}
+.line-phases__detail {
+  grid-area: detail;
+  max-width: 34rem;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--muted);
+  transition: color 0.3s ease;
+}
+.line-phases__row[data-on] .line-phases__label,
+.line-phases__row[data-on] .line-phases__detail {
+  color: var(--foreground);
+}
+
+/* The price: a work order. */
+.line-order__sheet {
+  position: relative;
+  padding: clamp(1.25rem, 2.5vw, 2rem);
+}
+/* HUD brackets at the corners of the order. */
+.line-order__sheet::before,
+.line-order__sheet::after {
+  content: "";
+  position: absolute;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 1px solid var(--hair-strong);
+  pointer-events: none;
+}
+.line-order__sheet::before {
+  top: 0;
+  left: 0;
+  border-right: 0;
+  border-bottom: 0;
+}
+.line-order__sheet::after {
+  right: 0;
+  bottom: 0;
+  border-left: 0;
+  border-top: 0;
+}
+.line-order__head {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 1rem;
+  border-bottom: 1px dashed var(--hair-strong);
+}
+.line-order .line-h2 {
+  margin-top: 1.75rem;
+}
+.line-order__fields {
+  margin: 2rem 0 0;
+}
+.line-order__fields div {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: 1rem;
+  padding-block: 0.9rem;
+  border-bottom: 1px solid var(--hair);
+}
+.line-order__fields dt {
+  font: 500 0.6875rem/1.9 var(--font-plex-mono), ui-monospace, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.line-order__fields dd {
+  margin: 0;
+  line-height: 1.55;
+}
+.line-order__go {
+  display: inline-flex;
+  margin-top: 2rem;
+}
+@media (max-width: 520px) {
+  .line-order__fields div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+}
+
+/* The end of the line: looking back down it, the words underneath. */
+.line-end {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 100svh;
+  padding: 56svh var(--line-pad) clamp(4.5rem, 9vh, 6rem);
+  text-align: center;
+}
+.line-end__title {
+  margin-top: 0.75rem;
+  font-size: clamp(2.9rem, 7.6vw, 7rem);
+  line-height: 0.95;
+  text-wrap: balance;
+}
+.line-end__lead {
+  max-width: 34rem;
+  margin-top: 1.1rem;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: rgb(255 255 255 / 0.84);
+}
+.line-end__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+
+/* The other services: a sheet that closes over the line. */
+.line-others {
+  padding: clamp(4rem, 9vw, 7rem) var(--line-pad) clamp(4rem, 8vw, 6rem);
+  background: var(--ground);
+  border-top: 1px solid var(--hair);
+}
+.line-others ol {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--hair);
+}
+.line-others__link {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, auto) minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.5rem 1.5rem;
+  padding-block: 1.1rem;
+  border-bottom: 1px solid var(--hair);
+  color: inherit;
+  text-decoration: none;
+}
+.line-others__name {
+  font-family: var(--font-serif), serif;
+  font-size: clamp(1.5rem, 2.4vw, 2.1rem);
+  line-height: 1.1;
+}
+.rtl-page .line-others__name {
+  font-family: inherit;
+  font-size: 1.3rem;
+}
+.line-others__tagline {
+  color: var(--muted);
+}
+.line-others__arrow {
+  transition: translate 0.3s ease;
+}
+.line-others__link:hover .line-others__arrow {
+  translate: 0.35rem 0;
+}
+.rtl-page .line-others__link:hover .line-others__arrow {
+  translate: -0.35rem 0;
+}
+@media (max-width: 699px) {
+  .line-others__link {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .line-others__link > .line-code {
+    grid-column: 1 / -1;
+  }
+  .line-others__tagline {
+    grid-column: 1;
+  }
+  .line-others__arrow {
+    grid-row: 2;
+    grid-column: 2;
+  }
+}
+
+/* Narrow screens: the line has the top of the screen, the words the bottom. */
+@media (max-width: 899px) {
+  .line-world__scrim {
+    background: linear-gradient(transparent 28%, rgb(22 22 22 / 0.82) 48%, rgb(22 22 22 / 0.96) 70%);
+  }
+  .line-world[data-centred] .line-world__scrim::after {
+    opacity: 0;
+  }
+  .line-world[data-centred] .line-world__scrim {
+    background: linear-gradient(transparent 28%, rgb(22 22 22 / 0.82) 48%, rgb(22 22 22 / 0.96) 70%);
+  }
+  .line-hero__copy {
+    align-self: end;
+    padding-bottom: 1.25rem;
+  }
+  .line-hero__lede {
+    margin-top: 1rem;
+    font-size: 1rem;
+  }
+  .line-words,
+  .line-phases,
+  .line-order,
+  .line-stations__pin {
+    align-items: flex-end;
+  }
+  .line-words,
+  .line-phases,
+  .line-order {
+    padding-top: 46svh;
+  }
+  .line-stations__count .alu-display {
+    font-size: 4.5rem;
+  }
+  .line-stations__count {
+    margin-top: 1rem;
+  }
+  .line-stations__text {
+    min-height: 3.3em;
+    font-size: 1.5rem;
+  }
+  .line-stations__ticks {
+    margin-top: 1.25rem;
+  }
+  .line-end {
+    padding-top: 46svh;
+  }
+}
+
+/* Without the scene there is no line to travel: the page is its words, and the drawing of the line stays with the hero. */
+.line-page:has(.line-world__stage[data-off]) .line-world {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100svh;
+  margin: 0;
+}
+.line-page:has(.line-world__stage[data-off]) .line-world__scrim {
+  display: none;
+}
+.line-page:has(.line-world__stage[data-off]) .line-hero,
+.line-page:has(.line-world__stage[data-off]) .line-stations {
+  height: auto;
+}
+.line-page:has(.line-world__stage[data-off]) :is(.line-hero__pin, .line-stations__pin) {
+  position: relative;
+}
+.line-page:has(.line-world__stage[data-off]) .line-stations__pin {
+  height: auto;
+}
+.line-page:has(.line-world__stage[data-off]) :is(.line-words, .line-phases, .line-order, .line-end) {
+  min-height: 0;
+  padding-top: clamp(4rem, 9vw, 7rem);
+}
+.line-page:has(.line-world__stage[data-off]) .line-hero__hud,
+.line-page:has(.line-world__stage[data-off]) :is(.line-stations__count, .line-stations__ticks) {
+  display: none;
+}
+.line-page:has(.line-world__stage[data-off]) .line-stations__list {
+  gap: 1.75rem;
+}
+.line-page:has(.line-world__stage[data-off]) .line-stations__station {
+  grid-area: auto;
+  opacity: 1;
+  translate: none;
+}
+
+/* Motion reduced: the line is straight from the start, so the hero is one screen, and nothing eases. */
+@media (prefers-reduced-motion: reduce) {
+  .line-hero {
+    height: auto;
+  }
+  .line-hero__pin {
+    position: relative;
+    min-height: 100svh;
+  }
+  .line-rail__lamp {
+    animation: none;
+  }
+  .line-stations__station,
+  .line-world__scrim,
+  .line-world__scrim::after {
+    transition: none;
+  }
+}
+
+/* Arabic letters join: spacing them out breaks the words apart. */
+.rtl-page :is(.line-code, .line-world__gates li, .line-hero__hud dt, .line-hero__hud dd, .line-hero__hint, .line-rail, .line-words__log, .line-stations__id, .line-phases__id, .line-order__fields dt),
+:root .rtl-page h2.line-code.line-code {
+  letter-spacing: 0;
+}
