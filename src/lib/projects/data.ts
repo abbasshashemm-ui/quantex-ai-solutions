@@ -28,14 +28,16 @@ export type Project = {
 };
 
 /**
- * Client work shown on the home page, in this order. The first one is shown
- * full width, so it should have a screenshot at least 1900px wide.
+ * Client work that service pages can show under "Recent work", in this order.
+ * With an odd count the first one is shown full width, so it should have a
+ * screenshot at least 1900px wide.
  */
 export const GALLERY_PROJECT_IDS = [
   "bahira",
   "almanya",
   "chandelier-solderie",
   "hmayed",
+  "qloyalty",
   "trago",
   "shop-pro",
 ] as const;
@@ -175,6 +177,6 @@ export function getReelProjects(): Project[] {
 
 /** Client work shown on a service page, by service slug. */
 export const SERVICE_PROJECT_IDS: Record<string, readonly string[]> = {
-  "high-converting-websites": ["bahira", "almanya", "chandelier-solderie"],
+  "high-converting-websites": ["bahira", "almanya", "qloyalty", "chandelier-solderie"],
   "custom-software-development": ["shop-pro"],
 };
