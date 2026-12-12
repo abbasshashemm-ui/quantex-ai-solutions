@@ -49,6 +49,13 @@ export type View = {
    * stage adds its own slow drift and the pointer's lean to it.
    */
   studio?: [number, number];
+  /**
+   * Whether the view moved its own camera a long way this frame. Motion blur
+   * blends each frame with the last, which is right for an object moving in a
+   * still picture; when the whole picture moves it leaves an echo of every
+   * edge, so such a frame is drawn sharp.
+   */
+  travelling?: () => boolean;
 };
 
 export type ViewFactory = (tools: StageTools) => View;
@@ -240,6 +247,7 @@ function createStage(): Stage {
     const roof = flights.length ? Math.max(0, document.querySelector(".site-header")?.getBoundingClientRect().bottom ?? 0) : 0;
 
     let live = false;
+    let travelling = false;
     if (!modal) {
       for (const entry of entries) {
         if (!entry.visible || entry.hidden) continue;
@@ -259,6 +267,7 @@ function createStage(): Stage {
             y: -(((pointer.y - rect.top) / rect.height) * 2 - 1),
           },
         });
+        travelling ||= !!view.travelling?.();
         // The studio drifts a little and leans with the pointer, so its horizon
         // line and strips travel across flat faces. Still where motion is reduced.
         const drift = entry.calm ? 0 : 1;
@@ -298,7 +307,8 @@ function createStage(): Stage {
       // The canvas is fixed and the views ride the page, so while the page scrolls the
       // last frame holds every object where it was: blending it in would leave an echo.
       // The same goes for the frame that empties the stage: it is the last one drawn, and must be clean.
-      if (!live || window.scrollX !== scrolled.x || window.scrollY !== scrolled.y) {
+      // A view whose camera is travelling moves everything in it the same way.
+      if (!live || travelling || window.scrollX !== scrolled.x || window.scrollY !== scrolled.y) {
         scrolled.x = window.scrollX;
         scrolled.y = window.scrollY;
         blender.reset();

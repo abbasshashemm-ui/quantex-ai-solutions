@@ -4,10 +4,12 @@ import { CONVERSION_EVENTS } from "@/lib/analytics/events";
 import { getRelatedNavServices } from "@/lib/services/nav";
 import { BOOK_MESSAGE, type ServiceCopy } from "@/lib/services/copy";
 import { bookCallHref, CONTACT } from "@/lib/site/contact";
+import { BEAT } from "@/components/stage/line-constants";
 import { LineHero } from "./LineHero";
 import { LinePhases } from "./LinePhases";
 import { LineRail } from "./LineRail";
 import { LineStations } from "./LineStations";
+import { LineWorld } from "./LineWorld";
 
 const SLUG = "business-process-automation";
 
@@ -103,10 +105,12 @@ const COPY = {
 } as const;
 
 /**
- * Business automation, as a production line: the hero straightens a tangle of
- * hand-made copies into one line, a readout follows the page, what you get
- * passes as stations, the steps run as a timing chart, the price is a work
- * order, and the page ends where the line does.
+ * Business automation, as a production line. One scene runs behind the whole
+ * page: a heap of pipes and tools that the hero pulls straight into a line of
+ * gates, which the camera then travels from end to end. What you get is one
+ * gate each, the steps switch the line on gate by gate, the price is a work
+ * order beside what leaves the last gate, and the page ends looking back down
+ * the line. A readout follows the page.
  */
 export function AutomationPage({ copy }: { copy: ServiceCopy }) {
   const { t, ui, locale, path } = copy;
@@ -122,15 +126,14 @@ export function AutomationPage({ copy }: { copy: ServiceCopy }) {
 
   return (
     <article lang={copy.htmlLang} dir={copy.dir} className={`line-page${rtl ? " rtl-page" : ""}`}>
+      <LineWorld rtl={rtl} gates={[...words.gates]} />
       <LineHero
-        rtl={rtl}
         labels={{
           state: words.state,
           states: [...words.states] as [string, string, string],
           byHand: words.byHand,
           connected: words.connected,
           hint: words.hint,
-          gates: [...words.gates],
         }}
       >
         <Link href={path("/#solutions")} data-interactive className="page-back">
@@ -164,24 +167,24 @@ export function AutomationPage({ copy }: { copy: ServiceCopy }) {
         }}
       />
 
-      <section className="line-state" aria-labelledby="line-state" data-line-section="1">
-        <dl className="line-state__log">
-          <div>
-            <dt>--{words.sections[1]}:</dt>
-            <dd>{t.tagline}</dd>
-          </div>
-          {t.highlights.map((item, i) => (
-            <div key={item}>
-              <dt>--{String(i + 1).padStart(3, "0")}:</dt>
-              <dd>{item}</dd>
-            </div>
-          ))}
-        </dl>
-        <div>
-          <h2 id="line-state" className="line-code">
+      <section className="line-words" aria-labelledby="line-words" data-line-section="1" data-beat={BEAT.words}>
+        <div className="line-col">
+          <h2 id="line-words" className="line-code">
             01 / {ui.inPlainWords}
           </h2>
-          <p className="line-state__text">{t.overview}</p>
+          <p className="line-words__text">{t.overview}</p>
+          <dl className="line-words__log">
+            <div>
+              <dt>--{words.sections[1]}:</dt>
+              <dd>{t.tagline}</dd>
+            </div>
+            {t.highlights.map((item, i) => (
+              <div key={item}>
+                <dt>--{String(i + 1).padStart(3, "0")}:</dt>
+                <dd>{item}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
@@ -191,47 +194,45 @@ export function AutomationPage({ copy }: { copy: ServiceCopy }) {
         code={`02 / ${words.sections[2]}`}
         station={words.station}
         items={t.deliverables}
-        rtl={rtl}
       />
 
       <LinePhases id="line-phases" title={ui.howItWorks} code={`03 / ${words.sections[3]}`} phase={words.phase} steps={t.steps} />
 
-      <section className="line-order" aria-labelledby="line-order" data-line-section="4">
-        <header className="line-order__head">
-          <p className="line-code">04 / {words.workOrder}</p>
-          <p className="line-code">{words.number}</p>
-        </header>
-        <h2 id="line-order" className="alu-display line-h2">
-          {ui.scopedTitle}
-        </h2>
-        <dl className="line-order__fields">
-          <div>
-            <dt>{words.scope}</dt>
-            <dd>{t.label}</dd>
-          </div>
-          <div>
-            <dt>{words.price}</dt>
-            <dd>{words.scopeText}</dd>
-          </div>
-          <div>
-            <dt>{words.reply}</dt>
-            <dd>{ui.facts[1]?.value}</dd>
-          </div>
-          <div>
-            <dt>{words.owner}</dt>
-            <dd>{ui.facts[0]?.value}</dd>
-          </div>
-        </dl>
-        <Link href={path("/contact")} data-interactive className="btn-primary line-order__go">
-          {ui.getQuote}
-        </Link>
+      <section className="line-order" aria-labelledby="line-order" data-line-section="4" data-beat={BEAT.order}>
+        <div className="line-col line-order__sheet">
+          <header className="line-order__head">
+            <p className="line-code">04 / {words.workOrder}</p>
+            <p className="line-code">{words.number}</p>
+          </header>
+          <h2 id="line-order" className="alu-display line-h2">
+            {ui.scopedTitle}
+          </h2>
+          <dl className="line-order__fields">
+            <div>
+              <dt>{words.scope}</dt>
+              <dd>{t.label}</dd>
+            </div>
+            <div>
+              <dt>{words.price}</dt>
+              <dd>{words.scopeText}</dd>
+            </div>
+            <div>
+              <dt>{words.reply}</dt>
+              <dd>{ui.facts[1]?.value}</dd>
+            </div>
+            <div>
+              <dt>{words.owner}</dt>
+              <dd>{ui.facts[0]?.value}</dd>
+            </div>
+          </dl>
+          <Link href={path("/contact")} data-interactive className="btn-primary line-order__go">
+            {ui.getQuote}
+          </Link>
+        </div>
       </section>
 
-      <section className="line-end" aria-labelledby="line-end" data-line-section="5">
-        <div className="line-end__belt" aria-hidden>
-          <span className="line-end__gate" />
-          <span className="line-code">05 / {words.output}</span>
-        </div>
+      <section className="line-end" aria-labelledby="line-end" data-line-section="5" data-beat={BEAT.output}>
+        <p className="line-code">05 / {words.output}</p>
         <h2 id="line-end" className="alu-display line-end__title">
           {ui.readyTitle}
         </h2>
@@ -255,29 +256,29 @@ export function AutomationPage({ copy }: { copy: ServiceCopy }) {
             {ui.bookCall}
           </a>
         </div>
-
-        <nav className="line-others" aria-labelledby="line-others">
-          <h2 id="line-others" className="line-code">
-            {words.lines}
-          </h2>
-          <ol>
-            {others.map((item, i) => (
-              <li key={item.href}>
-                <Link href={item.href} data-interactive className="line-others__link">
-                  <span className="line-code">
-                    {words.line} {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <span className="line-others__name">{item.label}</span>
-                  <span className="line-others__tagline">{item.tagline}</span>
-                  <span aria-hidden className="line-others__arrow">
-                    {arrow}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ol>
-        </nav>
       </section>
+
+      <nav className="line-others" aria-labelledby="line-others">
+        <h2 id="line-others" className="line-code">
+          {words.lines}
+        </h2>
+        <ol>
+          {others.map((item, i) => (
+            <li key={item.href}>
+              <Link href={item.href} data-interactive className="line-others__link">
+                <span className="line-code">
+                  {words.line} {String(i + 1).padStart(2, "0")}
+                </span>
+                <span className="line-others__name">{item.label}</span>
+                <span className="line-others__tagline">{item.tagline}</span>
+                <span aria-hidden className="line-others__arrow">
+                  {arrow}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ol>
+      </nav>
     </article>
   );
 }

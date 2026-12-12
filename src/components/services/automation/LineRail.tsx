@@ -27,7 +27,7 @@ export function LineRail({ labels }: { labels: LineRailLabels }) {
   const [orders, setOrders] = useState(0);
   const [section, setSection] = useState(0);
 
-  // An order through every time the bead in the hero completes the line.
+  // An order through every time one leaves the line.
   useEffect(() => {
     if (stopped) return;
     const tick = window.setInterval(() => {
