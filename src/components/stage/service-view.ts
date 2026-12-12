@@ -1,4 +1,5 @@
 import {
+  Box3,
   type Camera,
   Color,
   CustomBlending,
@@ -20,6 +21,7 @@ import {
   type WebGLRenderer,
 } from "three";
 import { SHINE } from "@/components/hero/chrome-material";
+import { createFloor, createReflection } from "@/components/hero/depth";
 import { canAffordDepthOfField } from "@/components/story/gpu";
 import { buildParts, type ObjectKind, partTravel } from "./objects";
 import { GEAR_RATIOS } from "./objects/service";
@@ -205,6 +207,30 @@ export function serviceView(kind: ObjectKind, { rtl = false }: { rtl?: boolean }
       return { mesh, material, origin: part.origin!, dir: travel[i], shine: part.material === "glass" ? GLASS_SHINE : 1, on: 0 };
     });
 
+    // The floor it hovers over: a soft shadow and its reflection, gone while it comes apart.
+    const bounds = new Box3();
+    built.forEach((part) => {
+      part.geometry.computeBoundingBox();
+      const box = part.geometry.boundingBox!.clone().translate(part.origin!);
+      bounds.union(box);
+    });
+    const size = bounds.getSize(new Vector3());
+    // Just under its lowest point, with room for its tilt towards the pointer.
+    const floorY = bounds.min.y - 0.04 - size.z * 0.2 - size.y * 0.04;
+    const chromeParts = parts.filter((part) => part.material !== glass?.material).map((part) => part.mesh);
+    const reflection = createReflection(chromeParts, floorY, { fade: 0.3, strength: 0.28 });
+    scene.add(reflection.group);
+    const floor = createFloor({
+      y: floorY,
+      radius: 1.4,
+      shadow: { kind: "oval", x: Math.max(0.25, size.x * 0.42), z: Math.max(0.2, size.z * 0.42) },
+      shade: 0.85,
+      pool: 0.5,
+      poolRadius: 0.7,
+      background: null,
+    });
+    scene.add(floor.mesh);
+
     let apart = 0;
     let apartNow = 0;
     let step = -1;
@@ -260,6 +286,13 @@ export function serviceView(kind: ObjectKind, { rtl = false }: { rtl?: boolean }
         const rest = step >= 0 && apartNow > 0.2 ? SHINE.dim : SHINE.rest;
         part.material.envMapIntensity = MathUtils.lerp(rest, SHINE.lit, part.on) * part.shine;
       });
+
+      const grounded = (1 - Math.min(1, apartNow * 2.5)) * shown;
+      reflection.setStrength(0.28 * grounded);
+      reflection.group.visible = grounded > 0.01;
+      floor.setContact(grounded);
+      floor.mesh.visible = grounded > 0.01;
+      reflection.sync();
     };
 
     return {
@@ -283,6 +316,8 @@ export function serviceView(kind: ObjectKind, { rtl = false }: { rtl?: boolean }
           if (part.material !== glass?.material) part.material.dispose();
         });
         glass?.dispose();
+        reflection.dispose();
+        floor.dispose();
       },
     } satisfies ServiceView;
   };

@@ -9,6 +9,7 @@ import {
   Color,
   CylinderGeometry,
   ExtrudeGeometry,
+  Fog,
   Group,
   HalfFloatType,
   LatheGeometry,
@@ -36,6 +37,7 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { createStudioEnvironment } from "@/components/hero/chrome-environment";
+import { createFarMarks, createFloor, createHaze, type FarMarks } from "@/components/hero/depth";
 import {
   SHINE,
   chromeMaterial,
@@ -426,6 +428,51 @@ export function createHelixScene(
     items.push({ arm, rod, phase: i * 1.3, holder, mesh, material, geometry, face, board, on: i === 0 ? 1 : 0 });
   }
 
+  // Depth behind the spine: dust at every distance, and the mark at the size of a
+  // building, standing far back at its own heights, so that it moves against the
+  // spine as the camera rides up and down.
+  const background = scene.background as Color;
+  const bottom = levelOf(sections - 1);
+  const haze = createHaze({
+    count: window.innerWidth <= 700 ? 180 : 340,
+    centre: new Vector3(0, 0, 0),
+    inner: 2.6,
+    outer: 15,
+    low: bottom - 3,
+    high: top + 3,
+    seed: 5,
+    background,
+  });
+  scene.add(haze.points);
+  const farMarks: FarMarks[] = [
+    { step: 12, opacity: 0.14, at: [-2.6, top - 0.5, -9], turn: 0.4 },
+    { step: 16, opacity: 0.1, at: [3.4, (top + bottom) / 2, -15], turn: -0.25 },
+    { step: 13, opacity: 0.12, at: [-1.8, bottom + 0.4, -11], turn: 1.1 },
+  ].map(({ step, opacity, at, turn }) => {
+    const marks = createFarMarks([{ step, opacity }], { fog: false });
+    marks.group.position.set(at[0], at[1], at[2]);
+    marks.group.rotation.set(0, 0, turn);
+    scene.add(marks.group);
+    return marks;
+  });
+  // A light far behind the spine, beyond the marks: it rides at half the camera's pace.
+  const backlight = createFloor({
+    y: 0,
+    radius: 26,
+    shadow: { kind: "oval", x: 1, z: 1 },
+    shade: 0,
+    pool: 0.8,
+    poolRadius: 10,
+    background,
+    reveal: 0,
+  });
+  backlight.mesh.rotation.set(0, 0, 0);
+  backlight.mesh.position.set(0, 0, -24);
+  backlight.mesh.renderOrder = -1;
+  (backlight.mesh.material as ShaderMaterial).fog = false;
+  scene.add(backlight.mesh);
+  scene.fog = new Fog(background.clone(), 9, 30);
+
   const composer = new EffectComposer(renderer, new WebGLRenderTarget(1, 1, { samples: 4, type: HalfFloatType }));
   composer.addPass(new RenderPass(scene, camera));
   // Motion blur where the device can afford it (the same devices that get the glow).
@@ -612,6 +659,11 @@ export function createHelixScene(
     nerveMaterial.uniforms.uHead.value = levelOf(focus);
     nerveMaterial.uniforms.uTime.value = time;
     turnStudio(scene, 0.3, 0.6 + time * 0.04 * live);
+    backlight.mesh.position.y = ride * 0.5;
+    const fog = scene.fog as Fog;
+    fog.near = distance + 2.6;
+    fog.far = distance + 20;
+    haze.update(time, distance, height * renderer.getPixelRatio(), camera.fov, !live);
     composer.render();
 
     // The focused object's box on the canvas.
@@ -688,6 +740,9 @@ export function createHelixScene(
       [plain, cushion, glass, frameChrome, nerveMaterial, ...items.flatMap((item) => [item.material, item.face])].forEach(
         (material) => material.dispose(),
       );
+      haze.dispose();
+      backlight.dispose();
+      farMarks.forEach((marks) => marks.dispose());
       environment.dispose();
       composer.dispose();
       renderer.dispose();
