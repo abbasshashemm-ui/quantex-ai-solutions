@@ -2,29 +2,56 @@
 .reel {
   --reel-w: clamp(15rem, 27vw, 27rem);
   --reel-gap: clamp(1.25rem, 3vw, 3rem);
+  /* The haze's colour, as an RGB triple. */
+  --reel-haze: 225 227 232;
   position: relative;
   width: 100vw;
   margin-inline: calc(50% - 50vw);
   margin-block: clamp(2.5rem, 6vw, 4.5rem) 0;
 }
 
-/* The two lights of the gate the band runs through, one at each side. */
+/* The two lights of the gate the band runs through: a white haze at each side,
+   full height, that the panels run into and are lit by on their way out. */
 .reel::before,
 .reel::after {
   content: "";
   position: absolute;
-  z-index: 1;
-  top: -12%;
-  bottom: -18%;
-  width: clamp(3rem, 9vw, 9rem);
+  z-index: 2;
+  top: -45%;
+  bottom: -25%;
+  width: clamp(5rem, 12vw, 12rem);
   pointer-events: none;
-  background: radial-gradient(50% 50% at 50% 50%, rgb(255 255 255 / 0.07), transparent 100%);
+  mix-blend-mode: screen;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 22%, #000 78%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 22%, #000 78%, transparent);
+  animation: reel-haze 7s ease-in-out infinite alternate;
 }
 .reel::before {
   left: 0;
+  background:
+    linear-gradient(90deg, rgb(var(--reel-haze) / 0.18), transparent 12%),
+    radial-gradient(95% 50% at 0% 50%, rgb(var(--reel-haze) / 0.95), rgb(var(--reel-haze) / 0.4) 38%, rgb(var(--reel-haze) / 0.1) 68%, transparent);
 }
 .reel::after {
   right: 0;
+  background:
+    linear-gradient(270deg, rgb(var(--reel-haze) / 0.18), transparent 12%),
+    radial-gradient(95% 50% at 100% 50%, rgb(var(--reel-haze) / 0.95), rgb(var(--reel-haze) / 0.4) 38%, rgb(var(--reel-haze) / 0.1) 68%, transparent);
+  animation-delay: -3.5s;
+}
+@keyframes reel-haze {
+  from {
+    opacity: 0.82;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reel::before,
+  .reel::after {
+    animation: none;
+  }
 }
 
 .reel__stage {
@@ -165,5 +192,9 @@ a.reel__frame:focus-visible {
   .reel {
     --reel-w: 70vw;
     --reel-gap: 1rem;
+  }
+  .reel::before,
+  .reel::after {
+    width: 3.5rem;
   }
 }
