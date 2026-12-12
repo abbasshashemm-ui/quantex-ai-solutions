@@ -3,14 +3,14 @@
   --reel-w: clamp(15rem, 27vw, 27rem);
   --reel-gap: clamp(1.25rem, 3vw, 3rem);
   /* The haze's colour, as an RGB triple. */
-  --reel-haze: 150 12 14;
+  --reel-haze: 225 227 232;
   position: relative;
   width: 100vw;
   margin-inline: calc(50% - 50vw);
   margin-block: clamp(2.5rem, 6vw, 4.5rem) 0;
 }
 
-/* The two lights of the gate the band runs through: a haze of red at each side,
+/* The two lights of the gate the band runs through: a white haze at each side,
    full height, that the panels run into and are lit by on their way out. */
 .reel::before,
 .reel::after {
@@ -192,5 +192,9 @@ a.reel__frame:focus-visible {
   .reel {
     --reel-w: 70vw;
     --reel-gap: 1rem;
+  }
+  .reel::before,
+  .reel::after {
+    width: 3.5rem;
   }
 }
