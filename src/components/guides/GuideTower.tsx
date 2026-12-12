@@ -3,9 +3,10 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { canAffordDepthOfField, canRunScene } from "@/components/story/gpu";
 import { createLockOverlay } from "@/components/hud/lock-overlay";
+import { GL_MEMO } from "@/lib/theme/theme";
 import type { TabletSpec, TowerScene } from "./tower-scene";
 
 const TowerCanvas = dynamic(() => import("./TowerCanvas"), { ssr: false });
@@ -38,19 +39,40 @@ const settle = (x: number) => {
 };
 
 /**
+ * Whether this browser gets the tower, decided once per page load. Coming back
+ * to the page then builds the tower in the first render, at its full height,
+ * so the browser can put the scroll back where it was.
+ */
+let verdict: { on: boolean; calm: boolean; depthOfField: boolean } | null = null;
+
+/** Remembers across visits whether the tower ran, for the head script that holds its place. */
+const remember = (on: boolean) => {
+  try {
+    if (on) localStorage.setItem(GL_MEMO, "1");
+    else localStorage.removeItem(GL_MEMO);
+  } catch {
+    // Storage is blocked: the place is not held next time.
+  }
+  // The head script lets go of the held place unless the tower says it is coming.
+  if (on) document.documentElement.dataset.tower = "1";
+  else document.documentElement.classList.remove("gl");
+};
+
+/**
  * The guides as a tower of chrome cartridges, one per guide. Scrolling
  * descends the tower; a tracking overlay locks on to the guide in focus (or
  * the one under the pointer) and names it. Only with hardware WebGL: without
- * it this renders nothing and the ordinary list below is the page.
+ * it this is an empty, hidden section and the ordinary list below is the page.
  */
 export function GuideTower({ guides, rtl, labels, pace = 70 }: Props) {
   const router = useRouter();
   const root = useRef<HTMLElement>(null);
   const scene = useRef<TowerScene | null>(null);
-  const [on, setOn] = useState(false);
+  const [on, setOn] = useState(() => verdict?.on ?? false);
   const [ready, setReady] = useState(false);
-  const [calm, setCalm] = useState(false);
-  const [depthOfField, setDepthOfField] = useState(true);
+  // Reduced motion is read again at every visit: the visitor can change it between two.
+  const [calm, setCalm] = useState(() => (verdict ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : false));
+  const [depthOfField, setDepthOfField] = useState(() => verdict?.depthOfField ?? true);
 
   const specs = useMemo<TabletSpec[]>(
     () =>
@@ -68,17 +90,39 @@ export function GuideTower({ guides, rtl, labels, pace = 70 }: Props) {
   const onScene = useCallback((s: TowerScene | null) => {
     scene.current = s;
   }, []);
+  /** Set when the tower fails under a visitor who is inside it. */
+  const toList = useRef(false);
   const onFail = useCallback(() => {
+    const box = root.current?.getBoundingClientRect();
+    toList.current = !!box && box.top <= 0 && box.bottom > 0;
+    if (verdict) verdict = { ...verdict, on: false };
+    remember(false);
     scene.current = null;
     setReady(false);
     setOn(false);
   }, []);
+  // The tower's height goes with it: once it is gone, that visitor is put at the list.
+  useLayoutEffect(() => {
+    if (on || !toList.current) return;
+    toList.current = false;
+    document.querySelector(labels.skipTo)?.scrollIntoView({ block: "start" });
+  }, [on, labels.skipTo]);
 
   useEffect(() => {
+    if (verdict) {
+      if (verdict.on) remember(true);
+      return;
+    }
     const start = () => {
-      setCalm(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-      setDepthOfField(canAffordDepthOfField());
-      if (canRunScene()) setOn(true);
+      verdict = {
+        on: canRunScene(),
+        calm: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+        depthOfField: canAffordDepthOfField(),
+      };
+      remember(verdict.on);
+      setCalm(verdict.calm);
+      setDepthOfField(verdict.depthOfField);
+      setOn(verdict.on);
     };
     if ("requestIdleCallback" in window) {
       const id = window.requestIdleCallback(start, { timeout: 1200 });
@@ -104,6 +148,7 @@ export function GuideTower({ guides, rtl, labels, pace = 70 }: Props) {
     let time = 0;
     let focus = -1;
     let hovered = -1;
+    let lastGoal = -1;
     let lock = -1;
     let drew = false;
     const overlay = createLockOverlay(stage);
@@ -119,6 +164,14 @@ export function GuideTower({ guides, rtl, labels, pace = 70 }: Props) {
       lastNow = now;
       time += dt;
       const goal = settle(progress() * last);
+      // A scroll takes the lock back: the cartridge the pointer was on has moved away.
+      if (goal !== lastGoal) {
+        if (lastGoal >= 0 && hovered >= 0) {
+          hovered = -1;
+          stage.style.cursor = "";
+        }
+        lastGoal = goal;
+      }
       focus = focus < 0 || reduce ? goal : focus + (goal - focus) * (1 - Math.exp(-6 * dt));
       const next = hovered >= 0 ? hovered : Math.round(focus);
 
@@ -137,16 +190,17 @@ export function GuideTower({ guides, rtl, labels, pace = 70 }: Props) {
         if (card) {
           const cr = card.getBoundingClientRect();
           const sr = stage.getBoundingClientRect();
-          const phone = sr.width <= 700;
-          leaderFrom = phone
-            ? [cr.left - sr.left + 24, cr.top - sr.top]
+          const stacked = sr.width <= 700 || sr.width / sr.height <= 1;
+          leaderFrom = stacked
+            ? [rtl ? cr.right - sr.left - 24 : cr.left - sr.left + 24, cr.top - sr.top]
             : [rtl ? cr.left - sr.left : cr.right - sr.left, cr.top - sr.top + 18];
         }
-        overlay.update({ id: lock, corners: out.corners, bounds: out.corners, center: out.center }, dt, time, {
+        const corners = out.corners.filter((_, i) => out.seen[i]);
+        overlay.update({ id: lock, corners, bounds: out.corners, center: out.center }, dt, time, {
           reduce,
           leaderFrom,
         });
-        readout.textContent = out.readout;
+        if (readout.textContent !== out.readout) readout.textContent = out.readout;
         if (!drew) {
           drew = true;
           setReady(true);
@@ -181,9 +235,13 @@ export function GuideTower({ guides, rtl, labels, pace = 70 }: Props) {
       hovered = -1;
       stage.style.cursor = "";
     };
+    // A click opens the locked guide, the one the card names, and only where its cartridge is.
     const onClick = (event: MouseEvent) => {
-      if ((event.target as HTMLElement).closest("a, button")) return;
-      if (hovered >= 0) router.push(guides[hovered].href);
+      const s = scene.current;
+      if ((event.target as HTMLElement).closest("a, button") || !s) return;
+      const r = stage.getBoundingClientRect();
+      const hit = s.pick(event.clientX - r.left, event.clientY - r.top);
+      if (hit >= 0 && hit === lock) router.push(guides[hit].href);
     };
     stage.addEventListener("pointermove", onMove);
     stage.addEventListener("pointerleave", onLeave);
@@ -205,18 +263,21 @@ export function GuideTower({ guides, rtl, labels, pace = 70 }: Props) {
     if (!el) return;
     const top = el.getBoundingClientRect().top + window.scrollY;
     const span = el.offsetHeight - window.innerHeight;
-    window.scrollTo({ top: top + (span * i) / Math.max(1, guides.length - 1), behavior: "smooth" });
+    window.scrollTo({ top: top + (span * i) / Math.max(1, guides.length - 1), behavior: calm ? "auto" : "smooth" });
   };
 
-  if (!on) return null;
+  const size = { "--count": guides.length, "--pace": `${pace}vh` } as React.CSSProperties;
+  // Not switched on (yet): the section alone, hidden unless the head script holds its place.
+  if (!on) {
+    return (
+      <section ref={root} className="tower tower--pending" style={size} aria-hidden>
+        <div className="tower__stage" data-force-dark />
+      </section>
+    );
+  }
 
   return (
-    <section
-      ref={root}
-      className={`tower${ready ? " is-ready" : ""}`}
-      style={{ "--count": guides.length, "--pace": `${pace}vh` } as React.CSSProperties}
-      aria-label={labels.index}
-    >
+    <section ref={root} className={`tower${ready ? " is-ready" : ""}`} style={size} aria-label={labels.index}>
       <div className="tower__stage" data-force-dark>
         <TowerCanvas specs={specs} rtl={rtl} calm={calm} depthOfField={depthOfField} onScene={onScene} onFail={onFail} />
 

@@ -34,6 +34,10 @@ export type StoryCopy = {
   };
   /** Read by screen readers in place of the moving sculpture. */
   sculptureLabel: string;
+  /** Shown by the sculpture while it can be turned by hand. */
+  turnHint: string;
+  /** Read by screen readers once the sculpture can be turned from the keyboard. */
+  turnKeys: string;
 };
 
 const en: StoryCopy = {
@@ -101,7 +105,9 @@ const en: StoryCopy = {
     whatsapp: "WhatsApp",
   },
   sculptureLabel:
-    "The Quantex mark, seventeen nested chrome triangles, seen from above and then from the side as a pyramid of six layers, which at the end turns to dripping, melted chrome.",
+    "The Quantex mark, seventeen nested chrome triangles, seen from above and then from the side as a pyramid of six layers, which closes back into one pyramid.",
+  turnHint: "Drag to turn it",
+  turnKeys: "Turn it with the left and right arrow keys.",
 };
 
 const ar: StoryCopy = {
@@ -169,7 +175,9 @@ const ar: StoryCopy = {
     whatsapp: "واتساب",
   },
   sculptureLabel:
-    "شعار كوانتكس: سبعة عشر مثلثاً من الكروم، يُرى من الأعلى ثم من الجانب كهرم من ست طبقات، يتحول في النهاية إلى كروم ذائب يقطر.",
+    "شعار كوانتكس: سبعة عشر مثلثاً من الكروم، يُرى من الأعلى ثم من الجانب كهرم من ست طبقات، تعود في النهاية هرماً واحداً.",
+  turnHint: "اسحبه لتدويره",
+  turnKeys: "أدِره بمفتاحَي السهم الأيمن والأيسر.",
 };
 
 const fr: StoryCopy = {
@@ -237,7 +245,9 @@ const fr: StoryCopy = {
     whatsapp: "WhatsApp",
   },
   sculptureLabel:
-    "Le logo Quantex, dix-sept triangles de chrome imbriqués, vu de dessus puis de côté comme une pyramide de six couches, qui devient à la fin du chrome fondu qui coule.",
+    "Le logo Quantex, dix-sept triangles de chrome imbriqués, vu de dessus puis de côté comme une pyramide de six couches, qui se referme à la fin en une seule pyramide.",
+  turnHint: "Faites-le tourner",
+  turnKeys: "Faites-le tourner avec les flèches gauche et droite.",
 };
 
 const STORY: Record<"en" | Locale, StoryCopy> = { en, ar, fr };

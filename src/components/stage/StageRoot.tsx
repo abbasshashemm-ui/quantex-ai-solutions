@@ -6,8 +6,8 @@ import { prefersCalm, setIncoming, stageAllowed } from "./travel";
 
 /**
  * Lets an object travel with the visitor: following a link to a page that has
- * a chrome object (a service, a guide, contact, pricing, the site check, the
- * AI pages, the case study) lifts that object off the link and flies it to
+ * a chrome object (a service, a guide, contact, pricing, the AI pages, the
+ * case study) lifts that object off the link and flies it to
  * where it stands on the next page. Three.js loads only when that happens.
  */
 export function StageRoot() {
@@ -22,14 +22,20 @@ export function StageRoot() {
       if (!kind || prefersCalm() || !stageAllowed()) return;
       // From the element the link stands for, when it says so, else the link itself.
       const from = (link.closest("[data-travel-from]") ?? link).getBoundingClientRect();
+      // A link that is not on screen has nowhere to lift from.
+      if (from.width < 2 || from.height < 2) return;
+      // The page being left: by the time the stage has loaded, the router has moved on.
+      const path = window.location.pathname;
       setIncoming(kind);
       void import("./stage").then(({ getStage }) => {
         const stage = getStage();
-        if (stage) stage.fly(kind, from);
+        if (stage) stage.fly(kind, from, path);
         else setIncoming(null);
       });
     };
-    document.addEventListener("click", onClick);
+    // In the capture phase: a menu closes on the same click and takes its link off the page,
+    // and the link has to be measured before that.
+    document.addEventListener("click", onClick, true);
 
     // Chrome words marked data-glint catch a highlight where the pointer is.
     let raf = 0;
@@ -50,7 +56,7 @@ export function StageRoot() {
     };
     if (!prefersCalm()) window.addEventListener("pointermove", onMove, { passive: true });
     return () => {
-      document.removeEventListener("click", onClick);
+      document.removeEventListener("click", onClick, true);
       window.removeEventListener("pointermove", onMove);
       cancelAnimationFrame(raf);
     };

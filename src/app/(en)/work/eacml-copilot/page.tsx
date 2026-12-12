@@ -50,7 +50,6 @@ export default function EacmlCopilotPage() {
           },
           buildBreadcrumbSchema([
             { name: "Home", path: "/" },
-            { name: "Work", path: "/#work" },
             { name: EACML.title, path: EACML_PATH },
           ]),
         ]}
@@ -59,8 +58,8 @@ export default function EacmlCopilotPage() {
         <div className="page-grid-bg absolute inset-0" aria-hidden />
         <div className="relative mx-auto max-w-7xl">
           <div className="page-hero" data-force-dark data-dark-zone>
-            <Link href="/#work" data-interactive className="page-back">
-              ← Work
+            <Link href="/" data-interactive className="page-back">
+              ← Home
             </Link>
 
             <header className="mt-8 sm:mt-10">

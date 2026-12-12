@@ -1,3 +1,4 @@
+import { warmUp } from "@/components/story/warm";
 import {
   ACESFilmicToneMapping,
   AdditiveBlending,
@@ -15,6 +16,7 @@ import {
   Points,
   PointsMaterial,
   Scene,
+  SphereGeometry,
   TubeGeometry,
   Vector3,
   WebGLRenderTarget,
@@ -40,6 +42,8 @@ export type SignatureScene = {
   /** Draw it from scratch (when it comes into view). */
   restart: () => void;
   render: (time: number, pointer: { x: number; y: number }) => void;
+  /** Compiles the shaders before the first frame, without blocking the page where the driver allows. */
+  warm: () => Promise<void>;
   resize: () => void;
   dispose: () => void;
 };
@@ -113,6 +117,8 @@ export function createSignatureScene(
   const strokes = [...SIGNATURE, flourish];
   const depth = (x: number) => Math.sin(x * 0.9) * 0.12;
 
+  // Each stroke ends in a rounded tip, like bent rod, not a sawn-off cut.
+  const cap = new SphereGeometry(RADIUS, RADIAL, 8);
   let total = 0;
   const parts = strokes.map((points) => {
     const curve = new CatmullRomCurve3(
@@ -124,10 +130,14 @@ export function createSignatureScene(
     const segments = Math.max(8, Math.round(length * 60));
     const geometry = new TubeGeometry(curve, segments, RADIUS, RADIAL, false);
     const mesh = new Mesh(geometry, chrome);
-    wire.add(mesh);
+    const head = new Mesh(cap, chrome);
+    head.position.copy(curve.getPointAt(0));
+    const tail = new Mesh(cap, chrome);
+    tail.position.copy(curve.getPointAt(1));
+    wire.add(mesh, head, tail);
     const start = total;
     total += length;
-    return { curve, geometry, mesh, start, length, segments };
+    return { curve, geometry, mesh, head, tail, start, length, segments };
   });
 
   // The pen-tip glint and the glint that runs along the finished wire.
@@ -138,22 +148,24 @@ export function createSignatureScene(
   glintGeo.setAttribute("color", glintColor);
   const glints = new Points(
     glintGeo,
-    new PointsMaterial({ size: 0.5, map: star, vertexColors: true, transparent: true, depthWrite: false, blending: AdditiveBlending }),
+    new PointsMaterial({ map: star, vertexColors: true, transparent: true, depthWrite: false, blending: AdditiveBlending }),
   );
   glints.frustumCulled = false;
   wire.add(glints);
 
   const composer = new EffectComposer(renderer, new WebGLRenderTarget(1, 1, { samples: 4, type: HalfFloatType }));
   composer.addPass(new RenderPass(scene, camera));
-  // Motion blur where the device can afford it (the same devices that get the glow).
-  if (options.bloom) composer.addPass(new MotionBlurPass());
+  // Motion blur where the device can afford it (the same devices that get the glow), and only while things move.
+  if (options.bloom && !options.calm) composer.addPass(new MotionBlurPass());
   if (options.bloom) composer.addPass(createGlow(0.5, 0.5));
   composer.addPass(new OutputPass());
 
   const resize = () => {
     const width = Math.max(1, canvas.clientWidth);
     const height = Math.max(1, canvas.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+    // A budget of about 1.8 megapixels (the widest stage at 1.75), so a phone's
+    // small stage is drawn at its screen's own density and the thin wire stays sharp.
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 3, Math.max(1, Math.sqrt(1.8e6 / (width * height)))));
     renderer.setSize(width, height, false);
     composer.setPixelRatio(renderer.getPixelRatio());
     composer.setSize(width, height);
@@ -164,6 +176,8 @@ export function createSignatureScene(
     camera.position.set(0, 0, distance);
     camera.lookAt(0, -0.08, 0);
     camera.updateProjectionMatrix();
+    // Points are sized against the distance, not the lens: a star a tenth of the stage's height.
+    (glints.material as PointsMaterial).size = distance * 0.2;
   };
   resize();
 
@@ -200,6 +214,8 @@ export function createSignatureScene(
       const shown = Math.round(local * part.segments) * RADIAL * 6;
       part.geometry.setDrawRange(0, Math.min(count, shown));
       part.mesh.visible = shown > 0;
+      part.head.visible = shown > 0;
+      part.tail.visible = local >= 1;
     }
     const writing = written < total;
     setGlint(0, writing ? pointAt(written) : null, writing ? 1 : 0);
@@ -228,9 +244,11 @@ export function createSignatureScene(
       startAt = lastTime < 0 ? Number.NaN : lastTime;
     },
     render,
+    warm: () => warmUp(renderer, scene, camera),
     resize,
     dispose: () => {
       parts.forEach((p) => p.geometry.dispose());
+      cap.dispose();
       chrome.dispose();
       glintGeo.dispose();
       (glints.material as PointsMaterial).dispose();

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useRef } from "react";
+import { useCanvasScene } from "@/components/story/use-canvas-scene";
 import { createHelixScene, type HelixScene } from "./helix-scene";
 
 type Props = {
@@ -17,32 +18,10 @@ type Props = {
 /** Mounts the chrome helix on a canvas. Loaded with next/dynamic, so three.js is not in the first bundle. */
 export default function HelixCanvas({ sections, labels, calm, bloom, rtl, onScene, onFail }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    const canvas = ref.current;
-    if (!canvas) return;
-    let scene: HelixScene;
-    try {
-      scene = createHelixScene(canvas, sections, { calm, bloom, rtl, labels });
-    } catch (error) {
-      onFail(error);
-      return;
-    }
-    const observer = new ResizeObserver(() => scene.resize());
-    observer.observe(canvas);
-    const onLost = (event: Event) => {
-      event.preventDefault();
-      onFail("The graphics context was lost.");
-    };
-    canvas.addEventListener("webglcontextlost", onLost);
-    onScene(scene);
-    return () => {
-      onScene(null);
-      observer.disconnect();
-      canvas.removeEventListener("webglcontextlost", onLost);
-      scene.dispose();
-    };
-  }, [sections, labels, calm, bloom, rtl, onScene, onFail]);
-
+  const build = useCallback(
+    (canvas: HTMLCanvasElement) => createHelixScene(canvas, sections, { calm, bloom, rtl, labels }),
+    [sections, labels, calm, bloom, rtl],
+  );
+  useCanvasScene(ref, build, onScene, onFail);
   return <canvas ref={ref} className="helix__canvas" aria-hidden />;
 }

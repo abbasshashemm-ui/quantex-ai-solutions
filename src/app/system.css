@@ -709,6 +709,51 @@
 .rtl-page .footer-nav a {
   font: 600 0.95rem / 1.4 var(--font-arabic), sans-serif;
 }
+/* One question about the studio, put to the AI assistants: words, middots, no icons. */
+.footer-ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1.5rem;
+  margin-top: 3rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+.site-footer .footer-ask h2.page-eyebrow-plain {
+  margin: 0;
+}
+.footer-ask ul {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.footer-ask li:not(:last-child)::after {
+  content: "·";
+  margin-inline: 0.6rem;
+  color: var(--muted);
+}
+.footer-ask a {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(235 235 235 / 0.78);
+  transition: color 0.2s;
+}
+.footer-ask a:hover {
+  color: #fff;
+}
+.footer-ask a span {
+  margin-inline-start: 0.35em;
+  color: var(--muted);
+}
+.footer-ask + .footer-base {
+  margin-top: 1.5rem;
+}
 .footer-base {
   display: flex;
   flex-direction: column;

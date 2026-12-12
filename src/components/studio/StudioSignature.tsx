@@ -76,7 +76,8 @@ export function StudioSignature({ label, factsLabel }: Props) {
           setReady(true);
         }
       }
-      if (visible) raf = requestAnimationFrame(frame);
+      // With motion reduced the picture is still: one frame is all of it.
+      if (visible && !(calm && drew)) raf = requestAnimationFrame(frame);
     };
     const io = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
@@ -95,17 +96,17 @@ export function StudioSignature({ label, factsLabel }: Props) {
     // Clicking the signature writes it again.
     const onClick = () => scene.current?.restart();
     window.addEventListener("pointermove", onMove, { passive: true });
-    stage.addEventListener("click", onClick);
+    if (!calm) stage.addEventListener("click", onClick);
     return () => {
       cancelAnimationFrame(raf);
       io.disconnect();
       window.removeEventListener("pointermove", onMove);
       stage.removeEventListener("click", onClick);
     };
-  }, [on]);
+  }, [on, calm]);
 
   return (
-    <div ref={root} className={`sig${on ? " is-3d" : ""}${ready ? " is-ready" : ""}`}>
+    <div ref={root} className={`sig${on ? " is-3d" : ""}${ready ? " is-ready" : ""}${calm ? " is-calm" : ""}`}>
       <div className="sig__stage" data-force-dark>
         {on ? <SignatureCanvas calm={calm} bloom={bloom} onScene={onScene} onFail={onFail} /> : null}
         <p className="sig__name" aria-label={label}>

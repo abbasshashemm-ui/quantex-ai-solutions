@@ -33,6 +33,8 @@ export function FaqCartridge({
 }) {
   const root = useRef<HTMLDivElement>(null);
   const scene = useRef<FaqScene | null>(null);
+  // The question the cartridge holds, kept across the scene's arrival.
+  const loaded = useRef(0);
   const [on, setOn] = useState(false);
   const [ready, setReady] = useState(false);
   const [calm, setCalm] = useState(false);
@@ -54,7 +56,11 @@ export function FaqCartridge({
 
   const onScene = useCallback((s: FaqScene | null) => {
     scene.current = s;
-    if (s) setReady(true);
+    if (s) {
+      // A question chosen before the scene arrived is the one it starts on.
+      s.load(loaded.current);
+      setReady(true);
+    }
   }, []);
   const onFail = useCallback(() => {
     scene.current = null;
@@ -87,15 +93,19 @@ export function FaqCartridge({
     let lastNow = 0;
     let time = 0;
     let idleSince = 0;
-    let current = 0;
+    let current = loaded.current;
     let open = -1;
 
     const show = (i: number) => {
       if (i === current) return;
       current = i;
+      loaded.current = i;
       scene.current?.load(i);
       setShown(i);
     };
+    // A question already open when the cartridge turns on is the one it holds.
+    open = items.findIndex((d) => d.open);
+    if (open >= 0) show(open);
 
     const onToggle = (event: Event) => {
       const d = event.target as HTMLDetailsElement;
@@ -105,8 +115,10 @@ export function FaqCartridge({
         open = i;
         show(i);
       } else if (open === i) {
+        // Another question may still be open: the cartridge goes back to it.
         open = items.findIndex((x) => x.open);
-        idleSince = time;
+        if (open >= 0) show(open);
+        else idleSince = time;
       }
     };
     // Hovering a question previews its cartridge (pointer devices).
@@ -115,6 +127,16 @@ export function FaqCartridge({
       const d = (event.target as HTMLElement).closest("details");
       const i = d ? items.indexOf(d as HTMLDetailsElement) : -1;
       if (i >= 0 && open < 0) {
+        show(i);
+        idleSince = time;
+      }
+    };
+    // Tabbing through the questions previews them the same way.
+    const onFocus = (event: FocusEvent) => {
+      const target = event.target as HTMLElement;
+      const d = target.closest("details");
+      const i = d ? items.indexOf(d as HTMLDetailsElement) : -1;
+      if (i >= 0 && open < 0 && target.matches(":focus-visible")) {
         show(i);
         idleSince = time;
       }
@@ -135,11 +157,18 @@ export function FaqCartridge({
       d.querySelector("summary")?.focus({ preventScroll: true });
       d.scrollIntoView({ behavior: "smooth", block: "center" });
     };
+    // The cartridge is a button: it lights and lifts under the pointer.
     const onHover = (event: PointerEvent) => {
       const s = scene.current;
-      if (!s) return;
+      if (!s || event.pointerType !== "mouse") return;
       const rect = stage.getBoundingClientRect();
-      stage.style.cursor = s.hit(event.clientX - rect.left, event.clientY - rect.top) ? "pointer" : "";
+      const over = s.hit(event.clientX - rect.left, event.clientY - rect.top);
+      s.setHover(over);
+      stage.style.cursor = over ? "pointer" : "";
+    };
+    const onLeave = () => {
+      scene.current?.setHover(false);
+      stage.style.cursor = "";
     };
 
     const frame = (now: number) => {
@@ -166,17 +195,21 @@ export function FaqCartridge({
 
     list.addEventListener("toggle", onToggle, true);
     list.addEventListener("pointerover", onOver);
+    list.addEventListener("focusin", onFocus);
     window.addEventListener("pointermove", onMove, { passive: true });
     stage.addEventListener("click", onClick);
     stage.addEventListener("pointermove", onHover);
+    stage.addEventListener("pointerleave", onLeave);
     return () => {
       cancelAnimationFrame(raf);
       io.disconnect();
       list.removeEventListener("toggle", onToggle, true);
       list.removeEventListener("pointerover", onOver);
+      list.removeEventListener("focusin", onFocus);
       window.removeEventListener("pointermove", onMove);
       stage.removeEventListener("click", onClick);
       stage.removeEventListener("pointermove", onHover);
+      stage.removeEventListener("pointerleave", onLeave);
     };
   }, [on, listId, calm]);
 

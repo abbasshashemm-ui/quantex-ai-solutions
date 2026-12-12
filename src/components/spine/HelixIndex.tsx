@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { canAffordDepthOfField, canRunScene } from "@/components/story/gpu";
 import type { HelixScene } from "./helix-scene";
 import { isIncoming, whenLanded } from "@/components/stage/travel";
@@ -15,16 +15,19 @@ const HelixCanvas = dynamic(() => import("./HelixCanvas"), { ssr: false });
 export type HelixSection = { id: string; label: string };
 
 /**
- * The page's opening and its index: the copy on one side, a chrome spine in
- * the middle with one object per section spiralling round it, and the list
- * of sections on the other side. The spine never stops turning, bringing
- * the sections past the front one after another; pointing at it slows it to a
+ * The page's spine and its index. A chrome spine fills the screen behind the
+ * whole page, one object per section spiralling round it. On wide screens the
+ * page keeps three places from top to bottom: the copy on one side, the spine
+ * in the middle and the list of sections on the other. On narrow ones the
+ * page opens on the spine alone, the title over its foot, and every section
+ * is announced by a screen of spine with its object at the front before the
+ * section slides over it. At the top the spine turns on its own, bringing the
+ * sections past the front one after another; pointing at it slows it to a
  * crawl, pointing at a name stops that section at the front, and a click
- * goes to the section. On wide screens the spine then stays with the reader:
- * scrolling out of the opening moves it aside, and from there the page drives
- * it, the camera riding down the vertebrae and each section's object turning
- * to the front while that section is read. Without hardware WebGL the still
- * mark stands in and the list does the work.
+ * goes to the section. From there the page drives it, the camera riding down
+ * the vertebrae and each section's object turning to the front as that
+ * section is read. Without hardware WebGL the still mark stands in and the
+ * list does the work.
  */
 export function HelixIndex({
   sections,
@@ -47,6 +50,8 @@ export function HelixIndex({
   const [webgl, setWebgl] = useState(false);
   const [ready, setReady] = useState(false);
   const [calm, setCalm] = useState(false);
+  // No 3D on this device: the still mark stands in, and no screen is kept clear for the spine.
+  const [flat, setFlat] = useState(false);
   const [bloom, setBloom] = useState(true);
   const [focus, setFocus] = useState(0);
   const focusRef = useRef(0);
@@ -74,17 +79,42 @@ export function HelixIndex({
     }
   }, []);
   useEffect(() => () => unland.current(), []);
+  const keep = useRef<{ node: HTMLElement; top: number } | null>(null);
+  /** No spine to show, so the station windows go: note the section the reader is looking at, to hold it in place. */
+  const goFlat = useCallback(() => {
+    keep.current = null;
+    let passed = false;
+    for (const node of root.current?.closest("article")?.querySelectorAll<HTMLElement>(".ai-page__section") ?? []) {
+      const box = node.getBoundingClientRect();
+      if (box.bottom <= 0) {
+        passed = true;
+        continue;
+      }
+      // Still in the opening, before any section: nothing the reader sees moves.
+      if (passed || box.top < window.innerHeight) keep.current = { node, top: box.top };
+      break;
+    }
+    setFlat(true);
+  }, []);
+  useLayoutEffect(() => {
+    const kept = keep.current;
+    if (!flat || !kept) return;
+    keep.current = null;
+    window.scrollBy({ top: kept.node.getBoundingClientRect().top - kept.top, behavior: "instant" });
+  }, [flat]);
   const onFail = useCallback(() => {
     scene.current = null;
     setReady(false);
     setWebgl(false);
-  }, []);
+    goFlat();
+  }, [goFlat]);
 
   useEffect(() => {
     const start = () => {
       setCalm(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
       setBloom(canAffordDepthOfField());
       if (canRunScene()) setWebgl(true);
+      else goFlat();
     };
     if ("requestIdleCallback" in window) {
       const id = window.requestIdleCallback(start, { timeout: 1500 });
@@ -92,78 +122,121 @@ export function HelixIndex({
     }
     const id = globalThis.setTimeout(start, 400);
     return () => globalThis.clearTimeout(id);
-  }, []);
+  }, [goFlat]);
+
+  // Without the spine the index still follows the page: it marks the section being read.
+  useEffect(() => {
+    const el = root.current;
+    if (!el || !flat) return;
+    const nodes = sections.map((s) => document.getElementById(s.id));
+    let raf = 0;
+    const read = () => {
+      raf = 0;
+      const line = window.innerHeight * 0.45;
+      let i = 0;
+      nodes.forEach((node, n) => {
+        if (node && node.getBoundingClientRect().top <= line) i = n;
+      });
+      setFocus(i);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(read);
+    };
+    read();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [flat, sections]);
 
   useEffect(() => {
     const el = root.current;
     if (!el || !webgl) return;
     const stage = el.querySelector<HTMLElement>(".helix__stage");
     const brackets = el.querySelector<HTMLElement>("[data-lock]");
-    const tag = el.querySelector<HTMLElement>("[data-tag]");
     const leader = el.querySelector<HTMLElement>("[data-leader]");
     if (!stage) return;
     const article = el.closest("article");
     const pointer = { x: 0, y: 0 };
-    // Wide screens, motion allowed: the spine stays on screen and follows the page.
+    // Wide screens: copy, spine and index side by side. Narrow ones: the spine alone between the sections.
     const wideQuery = window.matchMedia("(min-width: 1024px)");
-    let follow = false;
-    let lastDock = -1;
-    const setFollow = () => {
-      follow = wideQuery.matches && !calm;
-      if (follow) el.dataset.follow = "";
-      else {
-        delete el.dataset.follow;
-        el.style.removeProperty("--dock");
-        stage.style.opacity = "";
-        stage.style.visibility = "";
-        lastDock = -1;
-        scene.current?.setDock(0);
-        scene.current?.setTrack(null);
-      }
-    };
-    setFollow();
-    wideQuery.addEventListener("change", setFollow);
-    /** Where the reader is, in sections: within section i it runs from i - 0.5 to i + 0.5. */
-    const readingNow = () => {
-      const line = window.innerHeight * 0.45;
-      const end = article?.getBoundingClientRect().bottom ?? Infinity;
-      let reading = 0;
-      for (let i = 0; i < sections.length; i += 1) {
-        const top = document.getElementById(sections[i].id)?.getBoundingClientRect().top ?? Infinity;
-        if (top > line) break;
-        const next = i + 1 < sections.length ? document.getElementById(sections[i + 1].id)?.getBoundingClientRect().top ?? end : end;
-        reading = i - 0.5 + MathClamp((line - top) / Math.max(1, next - top), 0, 1);
-      }
-      return MathClamp(reading, 0, sections.length - 1);
-    };
-    // The part of the stage the page leaves clear, as [left, right] in its own
-    // pixels: between the copy and the index in the opening, and beside the
-    // page's column once the spine has moved aside. The page only scrolls up
-    // and down, so these change with the window's size alone.
+    // A phone on its side is too short to stand the spine over the title: it stands beside it.
+    const besideQuery = window.matchMedia("(max-width: 1023.98px) and (max-height: 520px) and (min-aspect-ratio: 3/2)");
+    const nodes = sections.map((s) => document.getElementById(s.id));
+    const lead = el.querySelector<HTMLElement>(".helix__lead");
     const copy = el.querySelector<HTMLElement>(".helix__copy");
     const index = el.querySelector<HTMLElement>(".helix__index");
-    const column = article?.querySelector<HTMLElement>(".ai-page__content");
-    let opening: [number, number] = [0, Infinity];
-    let aside: [number, number] = [0, Infinity];
+    // What covers the spine on a narrow screen, down the page: the end of the opening, then each section.
+    const covers = [lead, index, ...nodes.slice(1)].filter((node): node is HTMLElement => node !== null);
+    /** Where the reader is, in sections, on a wide screen: within section i it runs from i - 0.5 to i + 0.5. */
+    const readingWide = (h: number) => {
+      const line = h * 0.45;
+      const end = article?.getBoundingClientRect().bottom ?? Infinity;
+      let reading = 0;
+      for (let i = 0; i < nodes.length; i += 1) {
+        const top = nodes[i]?.getBoundingClientRect().top ?? Infinity;
+        if (top > line) break;
+        const next = i + 1 < nodes.length ? nodes[i + 1]?.getBoundingClientRect().top ?? end : end;
+        reading = i - 0.5 + MathClamp((line - top) / Math.max(1, next - top), 0, 1);
+      }
+      return MathClamp(reading, 0, nodes.length - 1);
+    };
+    /**
+     * On a narrow screen: where the reader is, and how much of the screen shows
+     * the spine. A section's object comes to the front as the screen of spine
+     * before that section opens, so it is there when the reader arrives.
+     */
+    const readingNarrow = (h: number) => {
+      let reading = 0;
+      let edge = 0;
+      let open = 0;
+      let before = index?.getBoundingClientRect().bottom ?? 0;
+      for (let i = 1; i < nodes.length; i += 1) {
+        if (before > h * 0.95) break;
+        reading = i - 1 + MathClamp((h * 0.95 - before) / (h * 0.4), 0, 1);
+        before = nodes[i]?.getBoundingClientRect().bottom ?? before;
+      }
+      for (const cover of covers) {
+        const box = cover.getBoundingClientRect();
+        if (box.bottom <= edge) continue;
+        if (box.top >= h) break;
+        open = Math.max(open, box.top - edge);
+        edge = box.bottom;
+      }
+      return { reading, open: Math.max(open, h - edge) };
+    };
+    // The part of the screen the page leaves clear for the spine, as [left, right]
+    // in pixels: between the copy and the index on a wide screen, all of it on a
+    // narrow one. The page only scrolls up and down, so it changes with the
+    // window's size alone.
+    let clear: [number, number] = [0, Infinity];
     const measure = () => {
-      const st = stage.getBoundingClientRect();
-      opening = aside = [0, st.width];
+      const w = window.innerWidth;
+      clear = besideQuery.matches ? (rtl ? [0, w * 0.44] : [w * 0.56, w]) : [0, w];
       if (!wideQuery.matches) return;
       const a = copy?.getBoundingClientRect();
       const b = index?.getBoundingClientRect();
-      const c = column?.getBoundingClientRect();
-      if (a && b) opening = rtl ? [b.right - st.left, a.left - st.left] : [a.right - st.left, b.left - st.left];
-      if (c) aside = rtl ? [0, c.left - st.left] : [c.right - st.left, st.width];
+      if (a && b) clear = rtl ? [b.right + 16, a.left - 16] : [a.right + 16, b.left - 16];
     };
     measure();
     const resized = new ResizeObserver(measure);
     resized.observe(el);
-    if (column) resized.observe(column);
+    wideQuery.addEventListener("change", measure);
     let raf = 0;
     let last = 0;
     let time = 0;
     let visible = false;
     let drew = false;
+    let wasGone = false;
+    /** Ask for a frame, unless one is coming or the stage is off screen. */
+    const wake = () => {
+      if (!visible || raf) return;
+      last = 0;
+      raf = requestAnimationFrame(frame);
+    };
 
     const frame = (now: number) => {
       raf = 0;
@@ -171,65 +244,58 @@ export function HelixIndex({
       last = now;
       time += dt;
       const s = scene.current;
-      let dock = 0;
-      let gone = 0;
-      if (s && follow) {
-        const h = window.innerHeight;
-        // Out of the opening, the spine moves aside; as the page ends, it fades before the footer.
-        dock = MathClamp(-el.getBoundingClientRect().top / (h * 0.5), 0, 1);
-        const bottom = article?.getBoundingClientRect().bottom ?? Infinity;
-        gone = MathClamp((h * 1.3 - bottom) / (h * 0.3), 0, 1);
-        if (Math.abs(dock - lastDock) > 0.001) {
-          lastDock = dock;
-          el.style.setProperty("--dock", dock.toFixed(3));
-        }
-        stage.style.opacity = gone > 0 ? String(1 - gone) : "";
-        stage.style.visibility = gone >= 1 ? "hidden" : "";
-        s.setDock(dock);
-        s.setTrack(dock > 0.02 ? readingNow() : null);
+      const h = window.innerHeight;
+      const wide = wideQuery.matches;
+      // The footer slides up over the spine; once it fills the screen there is nothing left to draw.
+      const gone = (article?.getBoundingClientRect().bottom ?? Infinity) <= 0;
+      if (gone !== wasGone) {
+        wasGone = gone;
+        stage.style.visibility = gone ? "hidden" : "";
       }
-      if (s && gone < 1) {
-        const clearFrom = opening[0] + (aside[0] - opening[0]) * dock;
-        const clearTo = opening[1] + (aside[1] - opening[1]) * dock;
-        s.setClear(clearFrom, clearTo);
+      const narrow = wide ? null : readingNarrow(h);
+      // Behind a section that fills a narrow screen, or under the footer, there is nothing to draw:
+      // the loop rests until the page moves.
+      const idle = gone || (narrow !== null && narrow.open <= 40 && drew);
+      if (s && !idle) {
+        // At the top of a wide screen the spine turns on its own; from there the page drives it.
+        // On a narrow one the title lies over its foot, so the first section stays at the front, up clear of it.
+        const reading = narrow ? narrow.reading : readingWide(h);
+        // With reduced motion the spine never turns on its own, so the page drives it from the top.
+        s.setTrack(narrow || calm || window.scrollY > h * 0.04 ? (calm ? Math.round(reading) : reading) : null);
+        s.setClear(clear[0], clear[1]);
+        s.setAxis(wide || besideQuery.matches ? (clear[0] + clear[1]) / 2 : null);
         const box = s.render(time, pointer);
-        // The spine is always turning: follow whichever object it brings to the front.
+        // Follow whichever object the spine brings to the front.
         if (box.focus !== focusRef.current) {
           focusRef.current = box.focus;
           cue("tick");
           setFocus(box.focus);
         }
         const pad = 12;
+        // The brackets stand off the object, but not onto the text beside it.
+        const from = Math.max(box.x - pad, clear[0]);
+        const to = Math.max(from, Math.min(box.x + box.w + pad, clear[1]));
         if (brackets) {
-          // The brackets stand off the object, but not onto the text beside it.
-          const from = Math.max(box.x - pad, clearFrom);
-          const to = Math.max(from, Math.min(box.x + box.w + pad, clearTo));
           brackets.style.transform = `translate(${from}px, ${box.y - pad}px)`;
           brackets.style.width = `${to - from}px`;
           brackets.style.height = `${box.h + pad * 2}px`;
         }
-        // Wide screens: a leader to the index in the opening; once the spine is aside, the name beside the object.
-        const wide = window.innerWidth >= 1024 && dock < 0.5;
-        if (tag && !wide) {
-          // Phones: under the object; wide screens (the spine aside): over it, clear of the chat button.
-          const x = MathClamp(box.x + box.w / 2 - tag.offsetWidth / 2, 8, stage.clientWidth - tag.offsetWidth - 8);
-          const y = dock > 0 ? Math.max(88, box.y - pad - 10 - tag.offsetHeight) : box.y + box.h + pad + 8;
-          tag.style.transform = `translate(${x}px, ${y}px)`;
-        }
         if (leader && wide) {
-          // Wide screens: a hairline from the object to its name in the index.
+          // Wide screens: a hairline from the section's name in the index, level with it, to the
+          // brackets; where the name is above or below them, it turns a corner to reach them.
           const row = el.querySelector<HTMLElement>(`[data-row="${focusRef.current}"]`);
           if (row) {
-            const base = el.getBoundingClientRect();
-            const st = stage.getBoundingClientRect();
             const rr = row.getBoundingClientRect();
-            const x1 = st.left - base.left + (rtl ? box.x - pad : box.x + box.w + pad);
-            const y1 = st.top - base.top + box.y + box.h / 2;
-            const x2 = rtl ? rr.right - base.left + 6 : rr.left - base.left - 6;
-            const y2 = rr.top - base.top + rr.height / 2;
-            const length = Math.hypot(x2 - x1, y2 - y1);
-            leader.style.width = `${length}px`;
-            leader.style.transform = `translate(${x1}px, ${y1}px) rotate(${Math.atan2(y2 - y1, x2 - x1)}rad)`;
+            const near = rtl ? from : to;
+            const far = rtl ? rr.right + 6 : rr.left - 6;
+            const level = rr.top + rr.height / 2;
+            const top = box.y - pad;
+            const foot = box.y + box.h + pad;
+            const leg = level < top ? "up" : level > foot ? "down" : "level";
+            if (leader.dataset.leg !== leg) leader.dataset.leg = leg;
+            leader.style.width = `${Math.abs(far - near)}px`;
+            leader.style.height = `${leg === "up" ? top - level : leg === "down" ? level - foot : 0}px`;
+            leader.style.transform = `translate(${Math.min(near, far)}px, ${leg === "down" ? foot : level}px)`;
           }
         }
         if (!drew) {
@@ -237,16 +303,15 @@ export function HelixIndex({
           setReady(true);
         }
       }
-      if (visible) raf = requestAnimationFrame(frame);
+      if (visible && !idle) raf = requestAnimationFrame(frame);
     };
     const io = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
-      if (visible && !raf) {
-        last = 0;
-        raf = requestAnimationFrame(frame);
-      }
+      wake();
     });
     io.observe(stage);
+    window.addEventListener("scroll", wake, { passive: true });
+    window.addEventListener("resize", wake, { passive: true });
 
     const at = (event: PointerEvent | MouseEvent) => {
       const rect = stage.getBoundingClientRect();
@@ -271,13 +336,22 @@ export function HelixIndex({
       slow(false);
       stage.style.cursor = "";
     };
+    // A held section lets go as soon as the page moves.
+    const release = () => {
+      window.removeEventListener("scroll", release);
+      hold(-1);
+    };
     const onClick = (event: MouseEvent) => {
       const i = at(event);
-      if (i < 0) return;
-      // A tap on a phone first stops the section at the front; a second tap goes.
       const touch = (event as PointerEvent).pointerType !== "mouse";
+      if (i < 0) {
+        if (touch) release();
+        return;
+      }
+      // A tap on a phone first stops the section at the front; a second tap goes.
       if (touch && i !== focusRef.current) {
         hold(i);
+        window.addEventListener("scroll", release, { passive: true });
         return;
       }
       document.getElementById(sections[i].id)?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
@@ -291,10 +365,10 @@ export function HelixIndex({
       io.disconnect();
       resized.disconnect();
       window.removeEventListener("pointermove", onMove);
-      wideQuery.removeEventListener("change", setFollow);
-      delete el.dataset.follow;
-      el.style.removeProperty("--dock");
-      stage.style.opacity = "";
+      window.removeEventListener("scroll", wake);
+      window.removeEventListener("resize", wake);
+      window.removeEventListener("scroll", release);
+      wideQuery.removeEventListener("change", measure);
       stage.style.visibility = "";
       stage.removeEventListener("pointermove", onHover);
       stage.removeEventListener("pointerleave", onLeave);
@@ -302,10 +376,8 @@ export function HelixIndex({
     };
   }, [webgl, calm, sections, hold, slow, rtl]);
 
-  const current = sections[focus];
-
   return (
-    <div ref={root} className={`helix${webgl ? " has-3d" : ""}${ready ? " is-ready" : ""}`}>
+    <div ref={root} className={`helix${webgl ? " has-3d" : ""}${ready ? " is-ready" : ""}${flat ? " is-flat" : ""}`}>
       <div className="helix__copy">{children}</div>
 
       <div className="helix__stage" data-force-dark aria-hidden>
@@ -323,10 +395,6 @@ export function HelixIndex({
         />
         {webgl ? <HelixCanvas sections={sections.length} labels={labels} rtl={rtl} calm={calm} bloom={bloom} onScene={onScene} onFail={onFail} /> : null}
         <div className="helix__lock" data-lock data-land={ready ? "mark" : undefined} />
-        <p className="helix__tag" data-tag>
-          <span className="helix__tag-n">{String(focus + 1).padStart(2, "0")}</span>
-          <span className="helix__tag-label">{current.label}</span>
-        </p>
       </div>
 
       <span className="helix__leader" data-leader aria-hidden />
@@ -344,7 +412,7 @@ export function HelixIndex({
                 href={`#${s.id}`}
                 data-row={i}
                 data-interactive
-                aria-current={ready && i === focus ? "true" : undefined}
+                aria-current={(ready || flat) && i === focus ? "true" : undefined}
                 onPointerEnter={() => hold(i)}
                 onPointerLeave={() => hold(-1)}
                 onFocus={() => hold(i)}

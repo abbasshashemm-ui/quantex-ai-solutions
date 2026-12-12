@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useRef } from "react";
 import { createPyramidScene, type PyramidScene } from "./pyramid-scene";
+import { useCanvasScene } from "./use-canvas-scene";
 
 type Props = {
   rtl: boolean;
   calm: boolean;
   depthOfField: boolean;
   framing?: "story" | "centred";
-  /** Receives the scene once it exists, and null when it is gone. */
+  /** Receives the scene once it can draw, and null when it is gone. */
   onScene: (scene: PyramidScene | null) => void;
   onFail: (reason?: unknown) => void;
 };
@@ -20,32 +21,10 @@ type Props = {
  */
 export default function PyramidCanvas({ rtl, calm, depthOfField, framing = "story", onScene, onFail }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    const canvas = ref.current;
-    if (!canvas) return;
-    let scene: PyramidScene;
-    try {
-      scene = createPyramidScene(canvas, { rtl, calm, depthOfField, framing });
-    } catch (error) {
-      onFail(error);
-      return;
-    }
-    const observer = new ResizeObserver(() => scene.resize());
-    observer.observe(canvas);
-    const onLost = (event: Event) => {
-      event.preventDefault();
-      onFail("The graphics context was lost.");
-    };
-    canvas.addEventListener("webglcontextlost", onLost);
-    onScene(scene);
-    return () => {
-      onScene(null);
-      observer.disconnect();
-      canvas.removeEventListener("webglcontextlost", onLost);
-      scene.dispose();
-    };
-  }, [rtl, calm, depthOfField, framing, onScene, onFail]);
-
+  const build = useCallback(
+    (canvas: HTMLCanvasElement) => createPyramidScene(canvas, { rtl, calm, depthOfField, framing }),
+    [rtl, calm, depthOfField, framing],
+  );
+  useCanvasScene(ref, build, onScene, onFail);
   return <canvas ref={ref} className="story__canvas" aria-hidden />;
 }

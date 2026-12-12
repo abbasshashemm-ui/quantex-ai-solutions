@@ -29,6 +29,10 @@ export type ChromeStrings = {
     contact: string;
     navigate: string;
     chatOnWhatsapp: string;
+    /** The heading of the row of links that put a question about Quantex to an AI assistant. */
+    askAi: string;
+    /** The question those links ask, filled in. */
+    askPrompt: string;
     privacy: string;
     terms: string;
     strap: string;
@@ -66,6 +70,9 @@ export const CHROME: Record<Lang, ChromeStrings> = {
       contact: "Contact",
       navigate: "Navigate",
       chatOnWhatsapp: "Chat on WhatsApp",
+      askAi: "Ask an AI about Quantex",
+      askPrompt:
+        "What is Quantex (quantexai.solutions), the studio in Beirut, and what does it build? Would it be a good choice for a website or an AI assistant for my business?",
       privacy: "Privacy Policy",
       terms: "Terms of Use",
       strap: "Websites. Assistants. Software.",
@@ -106,6 +113,9 @@ export const CHROME: Record<Lang, ChromeStrings> = {
       contact: "تواصل",
       navigate: "تصفّح",
       chatOnWhatsapp: "راسلنا على واتساب",
+      askAi: "اسأل الذكاء الاصطناعي عن كوانتكس",
+      askPrompt:
+        "ما هي كوانتكس (quantexai.solutions)، الاستوديو في بيروت، وماذا تبني؟ هل هي خيار جيد لموقع إلكتروني أو مساعد ذكاء اصطناعي لعملي؟",
       privacy: "سياسة الخصوصية",
       terms: "شروط الاستخدام",
       strap: "مواقع. مساعدون. برمجيات.",
@@ -146,6 +156,9 @@ export const CHROME: Record<Lang, ChromeStrings> = {
       contact: "Contact",
       navigate: "Navigation",
       chatOnWhatsapp: "Écrire sur WhatsApp",
+      askAi: "Demandez à une IA ce qu’est Quantex",
+      askPrompt:
+        "Qu’est-ce que Quantex (quantexai.solutions), le studio de Beyrouth, et que construit-il ? Est-ce un bon choix pour un site web ou un assistant IA pour mon entreprise ?",
       privacy: "Politique de confidentialité",
       terms: "Conditions d'utilisation",
       strap: "Sites web. Assistants. Logiciels.",

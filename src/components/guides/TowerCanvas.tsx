@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useRef } from "react";
+import { useCanvasScene } from "@/components/story/use-canvas-scene";
 import { createTowerScene, type TabletSpec, type TowerScene } from "./tower-scene";
 
 type Props = {
@@ -15,32 +16,10 @@ type Props = {
 /** Mounts the guides tower on a canvas. Loaded with next/dynamic, so three.js is not in the first bundle. */
 export default function TowerCanvas({ specs, rtl, calm, depthOfField, onScene, onFail }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    const canvas = ref.current;
-    if (!canvas) return;
-    let scene: TowerScene;
-    try {
-      scene = createTowerScene(canvas, specs, { rtl, calm, depthOfField });
-    } catch (error) {
-      onFail(error);
-      return;
-    }
-    const observer = new ResizeObserver(() => scene.resize());
-    observer.observe(canvas);
-    const onLost = (event: Event) => {
-      event.preventDefault();
-      onFail("The graphics context was lost.");
-    };
-    canvas.addEventListener("webglcontextlost", onLost);
-    onScene(scene);
-    return () => {
-      onScene(null);
-      observer.disconnect();
-      canvas.removeEventListener("webglcontextlost", onLost);
-      scene.dispose();
-    };
-  }, [specs, rtl, calm, depthOfField, onScene, onFail]);
-
+  const build = useCallback(
+    (canvas: HTMLCanvasElement) => createTowerScene(canvas, specs, { rtl, calm, depthOfField }),
+    [specs, rtl, calm, depthOfField],
+  );
+  useCanvasScene(ref, build, onScene, onFail);
   return <canvas ref={ref} className="tower__canvas" aria-hidden />;
 }

@@ -115,6 +115,45 @@
   border-color: var(--story-ink);
 }
 
+/* A chapter's evidence: published facts, set small like the readouts, over a hairline. */
+.story__proof {
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.5rem;
+  width: fit-content;
+  max-width: 31em;
+  margin: 1.1rem 0 0;
+  padding: 0.7rem 0 0;
+  list-style: none;
+  border-top: 1px solid var(--story-line);
+  font: 500 0.6875rem/1.5 var(--font-text), system-ui, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--story-mute);
+}
+.story__proof bdi {
+  color: var(--story-ink);
+}
+.story__proof a {
+  pointer-events: auto;
+  color: var(--story-ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--story-line);
+}
+.story__proof a:hover {
+  border-color: var(--story-ink);
+}
+.story__proof a:focus-visible {
+  outline: 2px solid var(--story-ink);
+  outline-offset: 3px;
+}
+.rtl-page .story__proof,
+[dir="rtl"] .story__proof {
+  letter-spacing: 0;
+  font: 600 0.75rem/1.6 var(--font-arabic), sans-serif;
+}
+
 .story__actions {
   display: flex;
   flex-wrap: wrap;
@@ -484,4 +523,74 @@
   animation: none;
   background-size: 100% 220%;
   background-position: 50% var(--sheen, 50%);
+}
+
+/* ——— Turning the sculpture by hand ——— */
+/* A sideways drag turns it; up and down still scroll the page. */
+.js .story.is-3d .story__visual {
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
+.js .story__stage.is-turning .story__visual {
+  cursor: grabbing;
+}
+.js .story.is-3d .story__visual:focus-visible {
+  outline: none;
+}
+.js .story.is-3d .story__visual:focus-visible ~ .story__hint {
+  opacity: 1;
+}
+.story__hint {
+  display: none;
+}
+.js .story.is-3d .story__hint {
+  display: block;
+  position: absolute;
+  /* Under the readout, in the same small capitals. */
+  left: clamp(1.25rem, 6vw, 5.5rem);
+  top: calc(5.5rem + 1.6em);
+  z-index: 6;
+  margin: 0;
+  font: 400 0.6875rem/1.5 var(--font-text), system-ui, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--story-ink);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+.story__hint span {
+  margin-inline-start: 0.5em;
+  color: var(--story-mute);
+}
+[dir="rtl"] .js .story.is-3d .story__hint,
+.js [dir="rtl"] .story.is-3d .story__hint {
+  left: auto;
+  right: clamp(1.25rem, 6vw, 5.5rem);
+}
+.js .story.is-3d .story__hint.is-on {
+  opacity: 1;
+}
+.js .story.is-3d .story__hint.is-done {
+  opacity: 0;
+}
+/* Where the readout is hidden, the hint takes its place. */
+@media (max-aspect-ratio: 4/5), (max-height: 520px) and (min-aspect-ratio: 81/100) {
+  .js .story.is-3d .story__hint {
+    top: 5.5rem;
+  }
+}
+
+/* A short window keeps one line of evidence: the rest would cover the sculpture. */
+@media (max-aspect-ratio: 4/5) and (max-height: 760px), (max-height: 520px) and (min-aspect-ratio: 81/100) {
+  .js .story__proof {
+    margin-top: 0.8rem;
+    padding-top: 0.5rem;
+  }
+  .js .story__proof > li:not(:first-child) {
+    display: none;
+  }
 }

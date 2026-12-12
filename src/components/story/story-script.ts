@@ -146,18 +146,13 @@ for (let k = 0; k < LAYER_COUNT; k++) {
   const ty = layerY(k, 1, 1);
   KEYS.push([a + 0.018, el, az, d, ty, 1, 1, 1, k], [b - 0.018, el, az + 5, d, ty, 1, 1, 1, k]);
 }
-// The close: the layers rejoin into one pyramid, which turns to melted
-// chrome (see meltAt) as the camera comes round to it.
+// The close: the layers rejoin into one pyramid as the camera comes round to it.
 KEYS.push(
   [0.89, 14, 30, 8.4, 1.45, 1, 1, 0, 5],
   [0.925, 16, 16, 7.4, 0.7, 1, 0, 0, 5],
   [0.985, 18, 4, 6.6, 0.62, 1, 0, 0, 5],
   [1, 18, 4, 6.6, 0.62, 1, 0, 0, 5],
 );
-
-/** How far the pyramid has turned to melted chrome, 0 to 1. */
-export const MELT: readonly [number, number] = [0.925, 0.985];
-export const meltAt = (p: number) => ease((p - MELT[0]) / (MELT[1] - MELT[0]));
 
 export function poseAt(p: number): StoryPose {
   let A = KEYS[KEYS.length - 1];

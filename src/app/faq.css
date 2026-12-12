@@ -34,3 +34,7 @@
   text-transform: uppercase;
   color: var(--muted);
 }
+/* The readout is set left to right; on an Arabic page it still belongs to the column's right edge. */
+.rtl-page .faq-cart__readout {
+  text-align: right;
+}
