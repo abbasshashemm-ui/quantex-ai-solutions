@@ -20,6 +20,7 @@ import "./stage.css";
 import "./reel.css";
 import "./automation.css";
 import "./talk.css";
+import "./drawing.css";
 import "./system.css";
 
 export const rootViewport: Viewport = {
