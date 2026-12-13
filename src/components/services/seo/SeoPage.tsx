@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { AnswerNote } from "@/components/visitor/AnswerNote";
 import { CONVERSION_EVENTS } from "@/lib/analytics/events";
 import { PRICE_GROUPS_FR } from "@/lib/i18n/pricing-fr";
@@ -8,7 +8,7 @@ import { PRICE_GROUPS_AR } from "@/lib/pricing/data-ar";
 import { BOOK_MESSAGE, type ServiceCopy } from "@/lib/services/copy";
 import { getRelatedNavServices } from "@/lib/services/nav";
 import { bookCallHref, CONTACT } from "@/lib/site/contact";
-import { IndexWorld } from "./IndexWorld";
+import { SignalWorld } from "./SignalWorld";
 
 const SLUG = "seo";
 
@@ -16,33 +16,33 @@ const SLUG = "seo";
 const COPY = {
   en: {
     system: "SYS-05",
-    index: "Index",
-    ahead: "Cards ahead",
-    own: "Your page",
-    card: "Card",
-    cards: ["Summary", "Contents", "Method", "Rates", "Request"],
+    signal: "Signal",
+    reached: "Reached",
+    own: "Your site",
+    channel: "Ch",
+    parts: ["Summary", "Contents", "Method", "Rates", "Request"],
     seeAlso: "See also",
     step: "Step",
     includes: "Includes",
   },
   ar: {
     system: "SYS-05",
-    index: "الفهرس",
-    ahead: "بطاقات أمامك",
-    own: "صفحتك",
-    card: "بطاقة",
-    cards: ["الملخّص", "المحتويات", "الطريقة", "الأسعار", "الطلب"],
+    signal: "الإشارة",
+    reached: "وصلت إلى",
+    own: "موقعك",
+    channel: "قناة",
+    parts: ["الملخّص", "المحتويات", "الطريقة", "الأسعار", "الطلب"],
     seeAlso: "انظر أيضاً",
     step: "خطوة",
     includes: "يشمل",
   },
   fr: {
     system: "SYS-05",
-    index: "Index",
-    ahead: "Fiches devant",
-    own: "Votre page",
-    card: "Fiche",
-    cards: ["Résumé", "Contenu", "Méthode", "Tarifs", "Demande"],
+    signal: "Signal",
+    reached: "Atteints",
+    own: "Votre site",
+    channel: "Canal",
+    parts: ["Résumé", "Contenu", "Méthode", "Tarifs", "Demande"],
     seeAlso: "Voir aussi",
     step: "Étape",
     includes: "Comprend",
@@ -52,12 +52,12 @@ const COPY = {
 const PRICES = { en: PRICE_GROUPS, ar: PRICE_GROUPS_AR, fr: PRICE_GROUPS_FR } as const;
 
 /**
- * SEO, as a card index. A wheel of cards stands beside the page (along the
- * foot of a narrow screen), and one of its cards is the visitor's own page:
- * it starts low in the pile, and reading down the page turns the wheel until
- * that card stands open at the top. Each part of the page is a card of the
- * index, with its tab: the summary, the contents (what you get), the method
- * (the steps, which bring the card up), the rates and the request.
+ * SEO, as a signal. A transmitting mast stands beside the page (along the
+ * foot of a narrow screen) in a field of phones lying face down. The mast is
+ * the visitor's own site: at first its signal reaches only the few phones
+ * nearest it, and reading down the page carries it further, until every phone
+ * in the field has stood up and turned to face it. Each part of the page has a
+ * signal meter in its heading, with one more bar than the part before.
  */
 export function SeoPage({ copy }: { copy: ServiceCopy }) {
   const { t, ui, locale, path } = copy;
@@ -73,16 +73,21 @@ export function SeoPage({ copy }: { copy: ServiceCopy }) {
   ];
   const number = (n: number) => String(n).padStart(2, "0");
 
-  /** One card of the index: its tab on the card's top edge, then its title and what it holds. `station` is where the wheel is when it is read. */
-  const card = (index: number, title: string, children: ReactNode, station?: number) => (
-    <section className="ndx-card" aria-labelledby={`ndx-card-${index}`} data-ndx-station={station} style={{ "--slot": index - 1 } as CSSProperties}>
-      <p className="ndx-code ndx-card__tab">
-        <span>
-          {words.card} {number(index + 1)}
+  /** One part of the page: its signal meter and name on a ruled line, then its title and what it holds. `station` is where the scene is when it is read. */
+  const part = (index: number, title: string, children: ReactNode, station?: number) => (
+    <section className="sig-part" aria-labelledby={`sig-part-${index}`} data-sig-station={station}>
+      <p className="sig-code sig-part__head">
+        <span className="sig-bars" aria-hidden>
+          {words.parts.map((name, i) => (
+            <i key={name} data-on={i < index || undefined} />
+          ))}
         </span>
-        <span>{words.cards[index - 1]}</span>
+        <span>
+          {words.channel} {number(index + 1)}
+        </span>
+        <span>{words.parts[index - 1]}</span>
       </p>
-      <h2 id={`ndx-card-${index}`} className="alu-display ndx-h2" data-reveal>
+      <h2 id={`sig-part-${index}`} className="alu-display sig-h2" data-reveal>
         {title}
       </h2>
       {children}
@@ -90,21 +95,21 @@ export function SeoPage({ copy }: { copy: ServiceCopy }) {
   );
 
   return (
-    <article lang={copy.htmlLang} dir={copy.dir} className={`ndx-page${rtl ? " rtl-page" : ""}`}>
-      <div className="ndx-body">
-        <div className="ndx-text">
-          <header className="ndx-hero" data-ndx-station="0">
+    <article lang={copy.htmlLang} dir={copy.dir} className={`sig-page${rtl ? " rtl-page" : ""}`}>
+      <div className="sig-body">
+        <div className="sig-text">
+          <header className="sig-hero" data-sig-station="0">
             <Link href={path("/#solutions")} data-interactive className="page-back">
               {back} {ui.allServices}
             </Link>
-            <p className="ndx-code">
+            <p className="sig-code">
               {words.system} / {ui.eyebrow}
             </p>
-            <h1 className="alu-display ndx-hero__name">{t.label}</h1>
-            <p className="ndx-hero__tagline">{t.tagline}</p>
-            <p className="ndx-hero__lede">{t.description}</p>
+            <h1 className="alu-display sig-hero__name">{t.label}</h1>
+            <p className="sig-hero__tagline">{t.tagline}</p>
+            <p className="sig-hero__lede">{t.description}</p>
             <AnswerNote slug={SLUG} locale={locale} />
-            <div className="ndx-actions">
+            <div className="sig-actions">
               <Link href={path("/contact")} data-interactive className="btn-primary">
                 {ui.startProject}
               </Link>
@@ -114,13 +119,13 @@ export function SeoPage({ copy }: { copy: ServiceCopy }) {
             </div>
           </header>
 
-          {card(
+          {part(
             1,
             ui.inPlainWords,
             <>
-              <p className="ndx-lead">{t.overview}</p>
-              <p className="ndx-code ndx-terms__title">{words.seeAlso}</p>
-              <ul className="ndx-terms">
+              <p className="sig-lead">{t.overview}</p>
+              <p className="sig-code sig-terms__title">{words.seeAlso}</p>
+              <ul className="sig-terms">
                 {t.highlights.map((item) => (
                   <li key={item}>{item}</li>
                 ))}
@@ -129,13 +134,13 @@ export function SeoPage({ copy }: { copy: ServiceCopy }) {
             1,
           )}
 
-          {card(
+          {part(
             2,
             ui.whatYouGet,
-            <ol className="ndx-list">
+            <ol className="sig-list">
               {t.deliverables.map((item, i) => (
                 <li key={item}>
-                  <span className="ndx-code">{number(i + 1)}</span>
+                  <span className="sig-code">{number(i + 1)}</span>
                   <span>{item}</span>
                 </li>
               ))}
@@ -143,39 +148,39 @@ export function SeoPage({ copy }: { copy: ServiceCopy }) {
             2,
           )}
 
-          {card(
+          {part(
             3,
             ui.howItWorks,
-            <ol className="ndx-steps">
+            <ol className="sig-steps">
               {t.steps.map((step, i) => (
-                <li key={step.label} data-ndx-step data-ndx-station={3 + i}>
-                  <span className="ndx-code">
+                <li key={step.label} data-sig-step data-sig-station={3 + i}>
+                  <span className="sig-code">
                     {words.step} {i + 1}/{t.steps.length}
                   </span>
-                  <h3 className="ndx-steps__name">{step.label}</h3>
+                  <h3 className="sig-steps__name">{step.label}</h3>
                   <p>{step.detail}</p>
                 </li>
               ))}
             </ol>,
           )}
 
-          {card(
+          {part(
             4,
             ui.pricingTitle,
             <>
               {prices ? (
                 <>
-                  <p className="ndx-lead">{prices.intro}</p>
-                  <div className="ndx-rates">
+                  <p className="sig-lead">{prices.intro}</p>
+                  <div className="sig-rates">
                     {prices.plans.map((plan) => (
-                      <section key={plan.id} className="ndx-rate">
-                        <h3 className="ndx-rate__name">{plan.name}</h3>
-                        <p className="alu-display ndx-rate__figure">
+                      <section key={plan.id} className="sig-rate">
+                        <h3 className="sig-rate__name">{plan.name}</h3>
+                        <p className="alu-display sig-rate__figure">
                           {plan.price}
                           {plan.period ? <small> {plan.period}</small> : null}
                         </p>
-                        <p className="ndx-rate__blurb">{plan.blurb}</p>
-                        <p className="ndx-code ndx-rate__title">{words.includes}</p>
+                        <p className="sig-rate__blurb">{plan.blurb}</p>
+                        <p className="sig-code sig-rate__title">{words.includes}</p>
                         <ul>
                           {plan.features.map((feature) => (
                             <li key={feature}>{feature}</li>
@@ -184,32 +189,32 @@ export function SeoPage({ copy }: { copy: ServiceCopy }) {
                       </section>
                     ))}
                   </div>
-                  {prices.note ? <p className="ndx-small">{prices.note}</p> : null}
+                  {prices.note ? <p className="sig-small">{prices.note}</p> : null}
                 </>
               ) : (
-                <p className="ndx-lead">{ui.scopedTitle}</p>
+                <p className="sig-lead">{ui.scopedTitle}</p>
               )}
-              <Link href={path("/pricing")} data-interactive className="ndx-link">
+              <Link href={path("/pricing")} data-interactive className="sig-link">
                 {ui.seePricing} {arrow}
               </Link>
             </>,
             7,
           )}
 
-          {card(
+          {part(
             5,
             ui.readyTitle,
             <>
-              <p className="ndx-lead">{ui.readyLead}</p>
-              <dl className="ndx-facts">
+              <p className="sig-lead">{ui.readyLead}</p>
+              <dl className="sig-facts">
                 {ui.facts.map((fact) => (
                   <div key={fact.label}>
-                    <dt className="ndx-code">{fact.label}</dt>
+                    <dt className="sig-code">{fact.label}</dt>
                     <dd>{fact.value}</dd>
                   </div>
                 ))}
               </dl>
-              <div className="ndx-actions">
+              <div className="sig-actions">
                 <Link href={path("/contact")} data-interactive className="btn-primary">
                   {ui.getQuote}
                 </Link>
@@ -233,20 +238,20 @@ export function SeoPage({ copy }: { copy: ServiceCopy }) {
           )}
         </div>
 
-        <IndexWorld rtl={rtl} labels={{ system: words.system, name: words.index, ahead: words.ahead, own: words.own }} />
+        <SignalWorld rtl={rtl} labels={{ system: words.system, name: words.signal, reached: words.reached, own: words.own }} />
       </div>
 
-      <nav className="ndx-register" aria-labelledby="ndx-register">
-        <h2 id="ndx-register" className="ndx-code">
+      <nav className="sig-register" aria-labelledby="sig-register">
+        <h2 id="sig-register" className="sig-code">
           {words.seeAlso}
         </h2>
         <ol>
           {others.map((item) => (
             <li key={item.href}>
-              <Link href={item.href} data-interactive className="ndx-register__link">
-                <span className="ndx-register__name">{item.label}</span>
-                <span className="ndx-register__tagline">{item.tagline}</span>
-                <span aria-hidden className="ndx-register__arrow">
+              <Link href={item.href} data-interactive className="sig-register__link">
+                <span className="sig-register__name">{item.label}</span>
+                <span className="sig-register__tagline">{item.tagline}</span>
+                <span aria-hidden className="sig-register__arrow">
                   {arrow}
                 </span>
               </Link>
