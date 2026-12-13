@@ -10,9 +10,12 @@ const ChatWidget = dynamic(
 
 /** The pinned story fills these pages' first screens, and its own links sit where the launcher would. */
 const STORY_PAGES = new Set(["/", "/ar", "/fr", "/prototype"]);
+/** The assistants page is a conversation with the assistant already, with its own bar to ask from. */
+const OWN_CHAT = /^(?:\/(?:ar|fr))?\/services\/custom-intelligent-chatbots$/;
 
 export function ChatWidgetGate() {
   const pathname = usePathname();
-  if (STORY_PAGES.has(pathname.replace(/(.)\/$/, "$1"))) return null;
+  const path = pathname.replace(/(.)\/$/, "$1");
+  if (STORY_PAGES.has(path) || OWN_CHAT.test(path)) return null;
   return <ChatWidget />;
 }

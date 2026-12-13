@@ -40,9 +40,13 @@
   top: 0;
   z-index: 1;
   height: 100lvh;
-  margin-bottom: -100lvh;
   overflow: hidden;
   pointer-events: none;
+}
+/* The scene keeps its own screen of height and the hero is drawn up over it: a held box may not
+   leave the page it is in, so the line goes up with the page's end and is never over the footer. */
+.line-world + .line-hero {
+  margin-top: -100lvh;
 }
 .line-world .line-world__stage {
   position: absolute;
@@ -748,7 +752,9 @@
   position: absolute;
   inset: 0 0 auto;
   height: 100svh;
-  margin: 0;
+}
+.line-page:has(.line-world__stage[data-off]) .line-world + .line-hero {
+  margin-top: 0;
 }
 .line-page:has(.line-world__stage[data-off]) .line-world__scrim {
   display: none;
