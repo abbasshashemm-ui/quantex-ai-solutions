@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { AnswerNote } from "@/components/visitor/AnswerNote";
 import { CONVERSION_EVENTS } from "@/lib/analytics/events";
-import { getRelatedNavServices } from "@/lib/services/nav";
 import { BOOK_MESSAGE, type ServiceCopy } from "@/lib/services/copy";
 import { bookCallHref, CONTACT } from "@/lib/site/contact";
 import { BEAT } from "@/components/stage/line-constants";
@@ -40,8 +39,6 @@ const COPY = {
     reply: "Reply",
     owner: "Ownership",
     scopeText: "Priced after we map your process, because every workflow is different.",
-    lines: "Other lines",
-    line: "Line",
     output: "Output",
   },
   ar: {
@@ -69,8 +66,6 @@ const COPY = {
     reply: "الرد",
     owner: "الملكية",
     scopeText: "يُحدَّد السعر بعد أن نرسم خريطة عمليتك، لأن كل مسار عمل مختلف.",
-    lines: "خطوط أخرى",
-    line: "خط",
     output: "المُخرَج",
   },
   fr: {
@@ -98,8 +93,6 @@ const COPY = {
     reply: "Réponse",
     owner: "Propriété",
     scopeText: "Prix fixé après la cartographie de votre processus, car chaque flux est différent.",
-    lines: "Autres lignes",
-    line: "Ligne",
     output: "Sortie",
   },
 } as const;
@@ -110,19 +103,14 @@ const COPY = {
  * gates, which the camera then travels from end to end. What you get is one
  * gate each, the steps switch the line on gate by gate, the price is a work
  * order beside what leaves the last gate, and the page ends looking back down
- * the line. A readout follows the page.
+ * the line: nothing comes after that but the last line of the site's footer
+ * (see automation.css). A readout follows the page.
  */
 export function AutomationPage({ copy }: { copy: ServiceCopy }) {
   const { t, ui, locale, path } = copy;
   const words = COPY[locale];
   const rtl = copy.dir === "rtl";
   const back = rtl ? "→" : "←";
-  const arrow = rtl ? "←" : "→";
-  const related = getRelatedNavServices(SLUG);
-  const others = [
-    ...related.map((item) => ({ href: path(`/services/${item.slug}`), ...(copy.other(item.slug) ?? item) })),
-    { href: path("/about"), ...ui.aboutLink },
-  ];
 
   return (
     <article lang={copy.htmlLang} dir={copy.dir} className={`line-page${rtl ? " rtl-page" : ""}`}>
@@ -257,28 +245,6 @@ export function AutomationPage({ copy }: { copy: ServiceCopy }) {
           </a>
         </div>
       </section>
-
-      <nav className="line-others" aria-labelledby="line-others">
-        <h2 id="line-others" className="line-code">
-          {words.lines}
-        </h2>
-        <ol>
-          {others.map((item, i) => (
-            <li key={item.href}>
-              <Link href={item.href} data-interactive className="line-others__link">
-                <span className="line-code">
-                  {words.line} {String(i + 1).padStart(2, "0")}
-                </span>
-                <span className="line-others__name">{item.label}</span>
-                <span className="line-others__tagline">{item.tagline}</span>
-                <span aria-hidden className="line-others__arrow">
-                  {arrow}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ol>
-      </nav>
     </article>
   );
 }

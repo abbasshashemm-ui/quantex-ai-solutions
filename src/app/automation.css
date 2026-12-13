@@ -640,62 +640,31 @@
   margin-top: 1.75rem;
 }
 
-/* The other services: a sheet that closes over the line. */
-.line-others {
-  padding: clamp(4rem, 9vw, 7rem) var(--line-pad) clamp(4rem, 8vw, 6rem);
-  background: var(--ground);
-  border-top: 1px solid var(--hair);
+/* The page ends there. Under it the site's footer is only its last line: the year, the legal pages, the strap. */
+:root main:has(.line-page) + .site-footer :is(.footer-grid, .footer-ask, .footer-mark) {
+  display: none;
 }
-.line-others ol {
-  margin: 1rem 0 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--hair);
+:root main:has(.line-page) + .site-footer > div {
+  padding-top: 0;
 }
-.line-others__link {
-  display: grid;
-  grid-template-columns: 6rem minmax(0, auto) minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: 0.5rem 1.5rem;
-  padding-block: 1.1rem;
-  border-bottom: 1px solid var(--hair);
-  color: inherit;
-  text-decoration: none;
+:root main:has(.line-page) + .site-footer .footer-base {
+  /* Between the two controls that stay in the screen's bottom corners. */
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 2rem;
+  margin-top: 0;
+  padding-inline: 9rem;
+  border-top: 0;
+  text-align: center;
 }
-.line-others__name {
-  font-family: var(--font-serif), serif;
-  font-size: clamp(1.5rem, 2.4vw, 2.1rem);
-  line-height: 1.1;
-}
-.rtl-page .line-others__name {
-  font-family: inherit;
-  font-size: 1.3rem;
-}
-.line-others__tagline {
-  color: var(--muted);
-}
-.line-others__arrow {
-  transition: translate 0.3s ease;
-}
-.line-others__link:hover .line-others__arrow {
-  translate: 0.35rem 0;
-}
-.rtl-page .line-others__link:hover .line-others__arrow {
-  translate: -0.35rem 0;
-}
-@media (max-width: 699px) {
-  .line-others__link {
-    grid-template-columns: minmax(0, 1fr) auto;
+@media (max-width: 639px) {
+  /* No room between them: the line stands over them. */
+  :root main:has(.line-page) + .site-footer > div {
+    padding-bottom: calc(4.75rem + env(safe-area-inset-bottom));
   }
-  .line-others__link > .line-code {
-    grid-column: 1 / -1;
-  }
-  .line-others__tagline {
-    grid-column: 1;
-  }
-  .line-others__arrow {
-    grid-row: 2;
-    grid-column: 2;
+  :root main:has(.line-page) + .site-footer .footer-base {
+    padding-inline: 0;
   }
 }
 
