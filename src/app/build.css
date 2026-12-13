@@ -1,4 +1,52 @@
-/* ——— Custom software: the page builds an application with the visitor (the page's opening and close: service-page.css) ——— */
+/* ——— Custom software: the page builds an application with the visitor ——— */
+.bld-page {
+  --pad: clamp(1rem, 5vw, 5rem);
+  --hair: rgb(255 255 255 / 0.14);
+  --hair-strong: rgb(255 255 255 / 0.32);
+  --ground: #161616;
+  /* Where the site's header ends (the page measures it). */
+  --head: 4.75rem;
+  /* The site's serif, for everything in the page that is set in it. */
+  --serif: var(--font-serif), serif;
+  position: relative;
+  color: var(--foreground);
+}
+
+.bld-code,
+:root .bld-page h2.bld-code.bld-code {
+  font: 500 0.6875rem/1.5 var(--font-plex-mono), ui-monospace, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* The opening: the service's name, one line and one way in. The top of the application's frame waits under it. */
+.bld-hero {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 0.9rem;
+  min-height: calc(100svh - var(--head) - 6rem);
+  padding: calc(var(--head) + 2rem) var(--pad) 2rem;
+}
+.bld-hero__name {
+  font-size: clamp(3.4rem, min(15vw, 22svh), 12rem);
+  line-height: 0.9;
+  text-wrap: balance;
+}
+.bld-hero__lede {
+  max-width: 36rem;
+  font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+  line-height: 1.45;
+  color: rgb(255 255 255 / 0.86);
+}
+.bld-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 0.75rem;
+  margin-top: 0.75rem;
+}
+
 /*
  * The build. The application's box is held on the screen for as long as its track lasts, and the
  * track is as long as the stops of the build together: scrolling it takes the box from one stop to
@@ -307,10 +355,21 @@
 .bld-tools button[aria-pressed="true"] {
   color: var(--foreground);
 }
-/* The control that is the thing being shown: marked at its four corners (see service-page.css). */
+/* The control that is the thing being shown: marked at its four corners. */
 .bld-tools [data-lit] {
+  --c: var(--foreground);
   margin: -0.3rem -0.5rem;
   padding: 0.3rem 0.5rem;
+  background:
+    linear-gradient(var(--c), var(--c)) top left / 6px 1px,
+    linear-gradient(var(--c), var(--c)) top left / 1px 6px,
+    linear-gradient(var(--c), var(--c)) top right / 6px 1px,
+    linear-gradient(var(--c), var(--c)) top right / 1px 6px,
+    linear-gradient(var(--c), var(--c)) bottom left / 6px 1px,
+    linear-gradient(var(--c), var(--c)) bottom left / 1px 6px,
+    linear-gradient(var(--c), var(--c)) bottom right / 6px 1px,
+    linear-gradient(var(--c), var(--c)) bottom right / 1px 6px;
+  background-repeat: no-repeat;
 }
 .bld-tools button[data-lit] {
   padding: 0.3rem 0.5rem;
@@ -393,7 +452,7 @@
   margin-top: 0.8rem;
   font-size: 0.9375rem;
 }
-.bld-reorder .svc-code {
+.bld-reorder .bld-code {
   margin-inline-end: 0.5rem;
 }
 .bld-guide {
@@ -406,6 +465,16 @@
   font-size: 0.9rem;
   line-height: 1.45;
   color: rgb(255 255 255 / 0.82);
+}
+
+/* What the box says a stop at a time, whole, for a reader that does not see it. */
+.bld-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* After the sample, a real one in the same frame; then the price and the ways in. */
@@ -435,21 +504,92 @@
   align-content: start;
   gap: 0.7rem;
 }
-.bld-proof__figure figcaption p:not(.svc-code) {
+.bld-proof__figure figcaption p:not(.bld-code) {
   max-width: 30rem;
   line-height: 1.5;
   color: rgb(255 255 255 / 0.84);
 }
-:root .svc-page .bld-proof__name {
+:root .bld-page .bld-proof__name {
   font-family: var(--serif);
   font-size: clamp(2.5rem, 5vw, 4.25rem);
   font-weight: 400;
   line-height: 1;
 }
+.bld-close {
+  display: grid;
+  gap: 0.9rem;
+  max-width: 46rem;
+  margin-top: clamp(2.5rem, 8vh, 5rem);
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--hair-strong);
+}
+.bld-close__scope {
+  font-family: var(--serif);
+  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.bld-close__lead {
+  max-width: 36rem;
+  line-height: 1.5;
+  color: rgb(255 255 255 / 0.84);
+}
+
+/* The other services. */
+.bld-others {
+  padding: clamp(3rem, 8vw, 5rem) var(--pad) clamp(4rem, 8vw, 6rem);
+  border-top: 1px solid var(--hair-strong);
+}
+.bld-others ol {
+  margin: 1rem 0 0;
+  padding: 0;
+  border-top: 1px solid var(--hair);
+  list-style: none;
+}
+.bld-others__link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.15rem 1.5rem;
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--hair);
+  color: inherit;
+  text-decoration: none;
+}
+.bld-others__name {
+  font-family: var(--serif);
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  line-height: 1.1;
+}
+.bld-others__tagline {
+  grid-column: 1;
+  color: var(--muted);
+}
+.bld-others__arrow {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  align-self: center;
+  transition: translate 0.3s ease;
+}
+.bld-others__link:hover .bld-others__arrow {
+  translate: 0.35rem 0;
+}
+.rtl-page .bld-others__link:hover .bld-others__arrow {
+  translate: -0.35rem 0;
+}
+
 @media (min-width: 1024px) {
   .bld-proof__figure {
     grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
     align-items: start;
+  }
+  .bld-others__link {
+    grid-template-columns: minmax(0, 22rem) minmax(0, 1fr) auto;
+    gap: 1.5rem;
+  }
+  .bld-others__tagline,
+  .bld-others__arrow {
+    grid-area: auto;
   }
 }
 
@@ -457,6 +597,11 @@
  * A small screen (see FLOW in BuildApp.tsx): nothing is held. Each step has a box of its own, as
  * tall as what is in it, one under the other.
  */
+@media (max-width: 699px) {
+  .bld-page {
+    --pad: 1rem;
+  }
+}
 .bld-track[data-flow] {
   height: auto;
 }
@@ -679,6 +824,19 @@
   }
 }
 
+/* Arabic letters join: spacing them out breaks the words apart, and the Latin serif has no Arabic. */
+.rtl-page .bld-code,
+:root .rtl-page h2.bld-code.bld-code {
+  letter-spacing: 0;
+}
+.rtl-page.bld-page {
+  --serif: inherit;
+}
 .rtl-page :is(.bld-next, .bld-rows button, .bld-undo) {
   font-style: normal;
+}
+/* The Arabic display face is wider and taller than the Latin serif. */
+.rtl-page .bld-hero__name {
+  font-size: clamp(2.8rem, min(12vw, 17svh), 8.5rem);
+  line-height: 1.25;
 }

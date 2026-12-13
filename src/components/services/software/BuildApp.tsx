@@ -202,7 +202,7 @@ export function BuildApp({ locale, rtl, steps, deliverables, howLabel, getLabel 
   /** One of the first step's questions: its answers are pressed on and off. */
   const question = <T extends string>(ask: string, options: T[], names: Record<T, string>, chosen: T[], choose: (option: T) => void) => (
     <fieldset className="bld-ask">
-      <legend className="svc-code">{ask}</legend>
+      <legend className="bld-code">{ask}</legend>
       <div className="bld-ask__options">
         {options.map((option) => (
           <button key={option} type="button" data-interactive aria-pressed={chosen.includes(option)} onClick={() => choose(option)}>
@@ -230,7 +230,7 @@ export function BuildApp({ locale, rtl, steps, deliverables, howLabel, getLabel 
       const inner = (
         <>
           <span className="bld-sketch__name">{label}</span>
-          <span className="svc-code">{note}</span>
+          <span className="bld-code">{note}</span>
         </>
       );
       return step === 1 ? (
@@ -251,7 +251,7 @@ export function BuildApp({ locale, rtl, steps, deliverables, howLabel, getLabel 
     const list =
       built >= 1 ? (
         <div className="bld-pane">
-          <p className="svc-code">
+          <p className="bld-code">
             {w.stock} · {w.sample}
           </p>
           <ul className="bld-rows">
@@ -263,7 +263,7 @@ export function BuildApp({ locale, rtl, steps, deliverables, howLabel, getLabel 
                   <span className="bld-rows__name">{w.items[i]}</span>
                   <span className="bld-rows__count">
                     {active === "customer" ? (count === 0 ? w.out : w.available) : w.inStock(count)}
-                    {active !== "customer" && flag ? <em className="svc-code">{flag}</em> : null}
+                    {active !== "customer" && flag ? <em className="bld-code">{flag}</em> : null}
                   </span>
                   <span className="bld-rows__price" dir="ltr">
                     ${item.price}
@@ -283,7 +283,7 @@ export function BuildApp({ locale, rtl, steps, deliverables, howLabel, getLabel 
           </ul>
           {feature ? (
             <p className="bld-reorder">
-              <span className="svc-code">{w.reorder}</span> {short.length ? short.join(" · ") : w.nothing}
+              <span className="bld-code">{w.reorder}</span> {short.length ? short.join(" · ") : w.nothing}
             </p>
           ) : null}
         </div>
@@ -294,7 +294,7 @@ export function BuildApp({ locale, rtl, steps, deliverables, howLabel, getLabel 
     const figure =
       built >= 2 ? (
         <div className="bld-pane bld-pane--figure">
-          <p className="svc-code">{figureName}</p>
+          <p className="bld-code">{figureName}</p>
           <p className="bld-figure" dir="ltr">
             {active === "customer" ? sales.length : `$${measure === "sales" ? total : value}`}
           </p>
@@ -325,7 +325,7 @@ export function BuildApp({ locale, rtl, steps, deliverables, howLabel, getLabel 
 
     const tools =
       built >= 3 ? (
-        <div className="bld-tools svc-code">
+        <div className="bld-tools bld-code">
           <div role="group" aria-label={w.who.ask} data-lit={got === 1 || undefined}>
             {roles.map((option) => (
               <button key={option} type="button" data-interactive aria-pressed={option === active} onClick={() => setRole(option)}>
@@ -374,7 +374,7 @@ export function BuildApp({ locale, rtl, steps, deliverables, howLabel, getLabel 
         <FrameBox rails={rails} rtl={rtl} />
         <span className="bld-app__wire" aria-hidden />
         <div className="bld-app__in">
-          <ol className="bld-tabs svc-code">
+          <ol className="bld-tabs bld-code">
             {steps.map((item, i) => (
               <li key={item.label}>
                 <button type="button" data-interactive aria-current={i === step ? "step" : undefined} onClick={() => toStep(i)}>
@@ -418,24 +418,24 @@ export function BuildApp({ locale, rtl, steps, deliverables, howLabel, getLabel 
           <div className="bld-foot">
             {step === 0 ? (
               <>
-                <span className="svc-code">{w.shape}</span>
+                <span className="bld-code">{w.shape}</span>
                 {next(w.next[0])}
               </>
             ) : step === 1 ? (
               <>
-                <span className="svc-code">{w.testHint}</span>
+                <span className="bld-code">{w.testHint}</span>
                 {next(w.next[1])}
               </>
             ) : step === 2 ? (
               <>
-                <span className="svc-code">
+                <span className="bld-code">
                   {w.cycle(built, CYCLES)} · <span className="bld-foot__hint">{w.hints[built - 1]}</span>
                 </span>
                 {next(built < CYCLES ? w.next[2] : w.next[3])}
               </>
             ) : (
               <>
-                <span className="svc-code">
+                <span className="bld-code">
                   {getLabel} · {w.count(got + 1, deliverables.length)}
                 </span>
                 <span className="bld-foot__get">{deliverables[got]}</span>
@@ -455,7 +455,7 @@ export function BuildApp({ locale, rtl, steps, deliverables, howLabel, getLabel 
       </div>
 
       {/* Everything the box says a stop at a time, all at once, for a reader that does not see it. */}
-      <div className="svc-sr">
+      <div className="bld-sr">
         <h2>{howLabel}</h2>
         <ol>
           {steps.map((item) => (
