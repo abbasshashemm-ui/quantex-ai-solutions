@@ -6,9 +6,10 @@ import { prefersCalm, setIncoming, stageAllowed } from "./travel";
 
 /**
  * Lets an object travel with the visitor: following a link to a page that has
- * a chrome object (a service, a guide, contact, pricing, the AI pages, the
- * case study) lifts that object off the link and flies it to
- * where it stands on the next page. Three.js loads only when that happens.
+ * a chrome object waiting (a guide, contact, pricing, the AI pages, the case
+ * study) lifts that object off the link and flies it to where it stands on
+ * the next page. Three.js loads only when that happens. The services' pages
+ * take no object (see routeObject).
  */
 export function StageRoot() {
   useEffect(() => {

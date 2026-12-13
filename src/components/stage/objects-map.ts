@@ -47,14 +47,12 @@ const PAGE_OBJECT: Record<string, ObjectKind> = {
   "/work/eacml-copilot": "layers",
 };
 
-/** Service pages that open on their own scene, with no place for their object to land: nothing flies to them. */
-const NO_LANDING = new Set(["business-process-automation", "custom-intelligent-chatbots", "custom-software-development", "seo"]);
-
-/** The object that travels with a link to `pathname`, if that page has somewhere for it to land. */
+/**
+ * The object that travels with a link to `pathname`, if one does. Nothing flies to a service's
+ * page: each opens on a scene of its own, and an object crossing it competes with that scene.
+ */
 export function routeObject(pathname: string): ObjectKind | undefined {
   const path = pathname.replace(/^\/(?:ar|fr)(?=\/|$)/, "").replace(/\/$/, "") || "/";
-  const service = /^\/services\/([a-z-]+)$/.exec(path)?.[1];
-  if (service) return NO_LANDING.has(service) ? undefined : SERVICE_OBJECT[service];
   const guide = /^\/insights\/([a-z0-9-]+)$/.exec(path)?.[1];
   if (guide) return GUIDE_OBJECT[guide] ?? "mark";
   return PAGE_OBJECT[path];
