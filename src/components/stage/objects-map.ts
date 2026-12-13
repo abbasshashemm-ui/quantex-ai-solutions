@@ -48,7 +48,7 @@ const PAGE_OBJECT: Record<string, ObjectKind> = {
 };
 
 /** Service pages that open on their own scene, with no place for their object to land: nothing flies to them. */
-const NO_LANDING = new Set(["business-process-automation", "custom-intelligent-chatbots", "custom-software-development", "seo", "custom-system-architectures"]);
+const NO_LANDING = new Set(["business-process-automation", "custom-intelligent-chatbots", "custom-software-development", "seo"]);
 
 /** The object that travels with a link to `pathname`, if that page has somewhere for it to land. */
 export function routeObject(pathname: string): ObjectKind | undefined {
