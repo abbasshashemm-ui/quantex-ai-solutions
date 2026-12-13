@@ -1,0 +1,842 @@
+/* ——— Custom software: the page builds an application with the visitor ——— */
+.bld-page {
+  --pad: clamp(1rem, 5vw, 5rem);
+  --hair: rgb(255 255 255 / 0.14);
+  --hair-strong: rgb(255 255 255 / 0.32);
+  --ground: #161616;
+  /* Where the site's header ends (the page measures it). */
+  --head: 4.75rem;
+  /* The site's serif, for everything in the page that is set in it. */
+  --serif: var(--font-serif), serif;
+  position: relative;
+  color: var(--foreground);
+}
+
+.bld-code,
+:root .bld-page h2.bld-code.bld-code {
+  font: 500 0.6875rem/1.5 var(--font-plex-mono), ui-monospace, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* The opening: the service's name, one line and one way in. The top of the application's frame waits under it. */
+.bld-hero {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 0.9rem;
+  min-height: calc(100svh - var(--head) - 6rem);
+  padding: calc(var(--head) + 2rem) var(--pad) 2rem;
+}
+.bld-hero__name {
+  font-size: clamp(3.4rem, min(15vw, 22svh), 12rem);
+  line-height: 0.9;
+  text-wrap: balance;
+}
+.bld-hero__lede {
+  max-width: 36rem;
+  font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+  line-height: 1.45;
+  color: rgb(255 255 255 / 0.86);
+}
+.bld-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 0.75rem;
+  margin-top: 0.75rem;
+}
+
+/*
+ * The build. The application's box is held on the screen for as long as its track lasts, and the
+ * track is as long as the stops of the build together: scrolling it takes the box from one stop to
+ * the next.
+ */
+.bld-track {
+  position: relative;
+  height: calc((100 + var(--run)) * 1svh);
+}
+.bld-pin {
+  position: sticky;
+  top: 0;
+  display: grid;
+  place-items: center;
+  height: 100svh;
+  /* Under the box, room for what the site keeps in the screen's bottom corners. */
+  padding: calc(var(--head) + 1.25rem) var(--pad) 3.75rem;
+}
+/* The box: as wide as a desktop screen shows it, or as a tablet or a phone does when the visitor asks. */
+.bld-app {
+  position: relative;
+  width: min(100%, 75rem);
+  height: min(100%, 42.5rem);
+  /* What is inside is laid out for the box's own size, whatever the screen's: the visitor can make it a phone on a desktop. */
+  container: app / size;
+  transition: width 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.bld-app[data-device="tablet"] {
+  width: min(100%, 46rem);
+}
+.bld-app[data-device="phone"] {
+  width: min(100%, 24.5rem);
+}
+
+/*
+ * The frame. The site's stage draws it in chrome over the box, in a box of its own that keeps 14px
+ * of room round the frame on every side (the same room the scene keeps: see frame-view.ts). Until
+ * the scene runs, and where it cannot, the same frame is drawn flat.
+ */
+.bld-app .bld-frame,
+.bld-plate .bld-frame {
+  position: absolute;
+  inset: -14px;
+  pointer-events: none;
+}
+.bld-flat {
+  --metal: linear-gradient(135deg, #fff, #8a8a8a 35%, #f4f4f4 55%, #5d5d5d 80%, #cfcfcf);
+  position: absolute;
+  inset: 14px;
+}
+.bld-flat i {
+  position: absolute;
+  width: 52px;
+  height: 52px;
+  border: 0 solid;
+  border-image: var(--metal) 1;
+}
+.bld-flat i:nth-of-type(1) {
+  top: 0;
+  left: 0;
+  border-width: 12px 0 0 12px;
+}
+.bld-flat i:nth-of-type(2) {
+  top: 0;
+  right: 0;
+  border-width: 12px 12px 0 0;
+}
+.bld-flat i:nth-of-type(3) {
+  bottom: 0;
+  left: 0;
+  border-width: 0 0 12px 12px;
+}
+.bld-flat i:nth-of-type(4) {
+  right: 0;
+  bottom: 0;
+  border-width: 0 12px 12px 0;
+}
+.bld-flat b {
+  position: absolute;
+  background: linear-gradient(#fdfdfd, #8d8d8d 30%, #ececec 52%, #575757 78%, #bdbdbd);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.bld-flat b:nth-of-type(1),
+.bld-flat b:nth-of-type(4) {
+  inset-inline: 50px;
+  height: 8px;
+}
+.bld-flat b:nth-of-type(1) {
+  top: 2px;
+}
+.bld-flat b:nth-of-type(4) {
+  bottom: 2px;
+}
+.bld-flat b:nth-of-type(2),
+.bld-flat b:nth-of-type(3) {
+  inset-block: 50px;
+  width: 8px;
+  background: linear-gradient(90deg, #fdfdfd, #8d8d8d 30%, #ececec 52%, #575757 78%, #bdbdbd);
+}
+.bld-flat b:nth-of-type(2) {
+  inset-inline-start: 2px;
+}
+.bld-flat b:nth-of-type(3) {
+  inset-inline-end: 2px;
+}
+.bld-flat:is([data-rails="1"], [data-rails="2"], [data-rails="3"], [data-rails="4"]) b:nth-of-type(1),
+.bld-flat:is([data-rails="2"], [data-rails="3"], [data-rails="4"]) b:nth-of-type(2),
+.bld-flat:is([data-rails="3"], [data-rails="4"]) b:nth-of-type(3),
+.bld-flat[data-rails="4"] b:nth-of-type(4) {
+  opacity: 1;
+}
+/* Once it is being prototyped the box has an outline: a hairline from corner to corner, which the rails then cover. */
+.bld-app__wire {
+  position: absolute;
+  inset: 6px;
+  border: 1px solid var(--hair-strong);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+.bld-app:not([data-stop="0"]) .bld-app__wire {
+  opacity: 1;
+}
+
+/* Inside the box: the four steps, what the present one does, the application, and what to do next. */
+.bld-app__in {
+  position: absolute;
+  inset: 1.5rem;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+.bld-app button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.bld-app button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.bld-tabs {
+  display: flex;
+  gap: clamp(0.9rem, 2.4vw, 2.25rem);
+  margin: 0;
+  padding: 0.2rem 0.75rem 0.85rem;
+  border-bottom: 1px solid var(--hair);
+  list-style: none;
+  white-space: nowrap;
+}
+.bld-tabs button {
+  padding-block: 0.35rem;
+  color: rgb(255 255 255 / 0.45);
+  transition: color 0.3s ease;
+}
+.bld-tabs button[aria-current] {
+  color: var(--foreground);
+}
+.bld-say {
+  max-width: 48rem;
+  padding: 1.4rem 0.75rem 0;
+  font-family: var(--serif);
+  font-size: clamp(1.5rem, 2.5vw, 2.25rem);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.bld-body {
+  display: grid;
+  align-content: start;
+  gap: 1.1rem;
+  min-height: 0;
+  padding: 1.4rem 0.75rem;
+  /* A screen too short for the application still reaches all of it. */
+  overflow: hidden auto;
+  scrollbar-width: none;
+}
+.bld-body--asks {
+  align-content: center;
+  gap: clamp(0.9rem, 3.5vh, 2rem);
+}
+.bld-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding: 0.9rem 0.75rem 0.1rem;
+  border-top: 1px solid var(--hair);
+}
+.bld-foot__hint {
+  color: rgb(255 255 255 / 0.86);
+}
+.bld-foot__get {
+  flex: 1;
+  font-family: var(--serif);
+  font-size: clamp(1.15rem, 1.9vw, 1.6rem);
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
+}
+.bld-app .bld-next,
+.bld-rows button,
+.bld-app .bld-undo {
+  flex: none;
+  padding-bottom: 0.1rem;
+  border-bottom: 1px solid var(--hair-strong);
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.15rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.bld-app .bld-next {
+  font-size: 1.35rem;
+}
+
+/* The first step's questions: each answer is a word, lit when it is chosen. */
+.bld-ask {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.bld-ask legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+}
+.bld-ask__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem clamp(1rem, 2.4vw, 1.9rem);
+}
+.bld-ask__options button {
+  border-bottom: 1px solid transparent;
+  font-family: var(--serif);
+  font-size: clamp(1.35rem, 2.3vw, 2rem);
+  line-height: 1.15;
+  color: rgb(255 255 255 / 0.42);
+  text-align: start;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+.bld-ask__options button[aria-pressed="true"] {
+  border-bottom-color: var(--foreground);
+  color: var(--foreground);
+}
+
+/* A screen that is still a drawing. */
+.bld-sketch {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.3rem;
+  width: 100%;
+  min-height: 5.5rem;
+  padding: 0.75rem;
+  border: 1px dashed rgb(255 255 255 / 0.3);
+  background: repeating-linear-gradient(135deg, transparent 0 14px, rgb(255 255 255 / 0.03) 14px 15px);
+  text-align: center;
+}
+.bld-app button.bld-sketch {
+  padding: 0.75rem;
+  border: 1px dashed rgb(255 255 255 / 0.3);
+  background: repeating-linear-gradient(135deg, transparent 0 14px, rgb(255 255 255 / 0.03) 14px 15px);
+}
+.bld-app button.bld-sketch[aria-pressed="true"] {
+  border-style: solid;
+  border-color: var(--hair-strong);
+}
+.bld-sketch__name {
+  font-family: var(--serif);
+  font-size: 1.25rem;
+  line-height: 1.15;
+  color: rgb(255 255 255 / 0.72);
+}
+.bld-sketch[aria-pressed="true"] > * {
+  color: var(--foreground);
+}
+
+/* The application: its controls, the stock on one side and the day's figure on the other. */
+.bld-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem clamp(1rem, 2vw, 1.75rem);
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--hair);
+}
+.bld-tools > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.9rem;
+}
+.bld-tools > div:first-child {
+  margin-inline-end: auto;
+}
+.bld-tools button {
+  color: rgb(255 255 255 / 0.5);
+  transition: color 0.2s ease;
+}
+.bld-tools button[aria-pressed="true"] {
+  color: var(--foreground);
+}
+/* The control that is the thing being shown: marked at its four corners. */
+.bld-tools [data-lit] {
+  --c: var(--foreground);
+  margin: -0.3rem -0.5rem;
+  padding: 0.3rem 0.5rem;
+  background:
+    linear-gradient(var(--c), var(--c)) top left / 6px 1px,
+    linear-gradient(var(--c), var(--c)) top left / 1px 6px,
+    linear-gradient(var(--c), var(--c)) top right / 6px 1px,
+    linear-gradient(var(--c), var(--c)) top right / 1px 6px,
+    linear-gradient(var(--c), var(--c)) bottom left / 6px 1px,
+    linear-gradient(var(--c), var(--c)) bottom left / 1px 6px,
+    linear-gradient(var(--c), var(--c)) bottom right / 6px 1px,
+    linear-gradient(var(--c), var(--c)) bottom right / 1px 6px;
+  background-repeat: no-repeat;
+}
+.bld-tools button[data-lit] {
+  padding: 0.3rem 0.5rem;
+  color: var(--foreground);
+}
+.bld-sample {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 1.25rem 1.75rem;
+  min-height: 0;
+}
+.bld-sample > .bld-sketch {
+  min-height: 13rem;
+}
+.bld-sample__side {
+  display: grid;
+  align-content: start;
+  gap: 1.1rem;
+  min-width: 0;
+}
+.bld-pane {
+  min-width: 0;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--hair-strong);
+}
+.bld-rows,
+.bld-recent {
+  margin: 0.3rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.bld-rows li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 3.25rem auto;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding-block: 0.6rem;
+  border-bottom: 1px solid var(--hair);
+}
+.bld-rows__count {
+  font-variant-numeric: tabular-nums;
+  color: rgb(255 255 255 / 0.75);
+  white-space: nowrap;
+}
+.bld-rows__count em {
+  margin-inline-start: 0.6rem;
+  font-style: normal;
+  color: var(--foreground);
+}
+.bld-rows__price {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+.bld-figure {
+  margin-top: 0.35rem;
+  font-family: var(--serif);
+  font-size: clamp(2.75rem, 5vw, 4.25rem);
+  line-height: 1;
+  text-align: start;
+}
+[dir="rtl"] .bld-figure {
+  text-align: end;
+}
+.bld-figure__note {
+  color: rgb(255 255 255 / 0.65);
+}
+.bld-recent li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.4rem;
+  border-bottom: 1px solid var(--hair);
+  font-size: 0.9375rem;
+}
+.bld-app .bld-undo {
+  margin-top: 0.7rem;
+  font-size: 1rem;
+}
+.bld-reorder {
+  margin-top: 0.8rem;
+  font-size: 0.9375rem;
+}
+.bld-reorder .bld-code {
+  margin-inline-end: 0.5rem;
+}
+.bld-guide {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0.7rem 0 0;
+  border-top: 1px solid var(--hair-strong);
+  list-style: decimal inside;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: rgb(255 255 255 / 0.82);
+}
+
+/* What the box says a stop at a time, whole, for a reader that does not see it. */
+.bld-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* After the sample, a real one in the same frame; then the price and the ways in. */
+.bld-proof {
+  display: grid;
+  gap: clamp(1.25rem, 3vh, 2rem);
+  padding: clamp(4rem, 12vh, 8rem) var(--pad) clamp(4rem, 10vh, 7rem);
+  /* The link that brings the page here stops it under the header. */
+  scroll-margin-top: var(--head);
+}
+.bld-proof__figure {
+  display: grid;
+  gap: 1.5rem 3rem;
+  margin: 0;
+}
+.bld-plate {
+  position: relative;
+  padding: 15px;
+}
+.bld-plate img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.bld-proof__figure figcaption {
+  display: grid;
+  align-content: start;
+  gap: 0.7rem;
+}
+.bld-proof__figure figcaption p:not(.bld-code) {
+  max-width: 30rem;
+  line-height: 1.5;
+  color: rgb(255 255 255 / 0.84);
+}
+:root .bld-page .bld-proof__name {
+  font-family: var(--serif);
+  font-size: clamp(2.5rem, 5vw, 4.25rem);
+  font-weight: 400;
+  line-height: 1;
+}
+.bld-close {
+  display: grid;
+  gap: 0.9rem;
+  max-width: 46rem;
+  margin-top: clamp(2.5rem, 8vh, 5rem);
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--hair-strong);
+}
+.bld-close__scope {
+  font-family: var(--serif);
+  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.bld-close__lead {
+  max-width: 36rem;
+  line-height: 1.5;
+  color: rgb(255 255 255 / 0.84);
+}
+
+/* The other services. */
+.bld-others {
+  padding: clamp(3rem, 8vw, 5rem) var(--pad) clamp(4rem, 8vw, 6rem);
+  border-top: 1px solid var(--hair-strong);
+}
+.bld-others ol {
+  margin: 1rem 0 0;
+  padding: 0;
+  border-top: 1px solid var(--hair);
+  list-style: none;
+}
+.bld-others__link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.15rem 1.5rem;
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--hair);
+  color: inherit;
+  text-decoration: none;
+}
+.bld-others__name {
+  font-family: var(--serif);
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  line-height: 1.1;
+}
+.bld-others__tagline {
+  grid-column: 1;
+  color: var(--muted);
+}
+.bld-others__arrow {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  align-self: center;
+  transition: translate 0.3s ease;
+}
+.bld-others__link:hover .bld-others__arrow {
+  translate: 0.35rem 0;
+}
+.rtl-page .bld-others__link:hover .bld-others__arrow {
+  translate: -0.35rem 0;
+}
+
+@media (min-width: 1024px) {
+  .bld-proof__figure {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .bld-others__link {
+    grid-template-columns: minmax(0, 22rem) minmax(0, 1fr) auto;
+    gap: 1.5rem;
+  }
+  .bld-others__tagline,
+  .bld-others__arrow {
+    grid-area: auto;
+  }
+}
+
+/*
+ * A small screen (see FLOW in BuildApp.tsx): nothing is held. Each step has a box of its own, as
+ * tall as what is in it, one under the other.
+ */
+@media (max-width: 699px) {
+  .bld-page {
+    --pad: 1rem;
+  }
+}
+.bld-track[data-flow] {
+  height: auto;
+}
+.bld-track[data-flow] .bld-pin {
+  position: static;
+  gap: clamp(2.5rem, 8vh, 4rem);
+  height: auto;
+  padding: 1.25rem var(--pad) 1rem;
+}
+.bld-track[data-flow] .bld-app {
+  height: auto;
+  container-type: inline-size;
+  /* A link to the box stops the page with it under the header. */
+  scroll-margin-top: calc(var(--head) + 1.25rem);
+}
+.bld-track[data-flow] .bld-app__in {
+  position: relative;
+  inset: auto;
+  margin: 1.3rem;
+}
+.bld-track[data-flow] .bld-body {
+  overflow: visible;
+}
+.bld-track[data-flow] .bld-body--asks {
+  padding-block: 2rem;
+}
+
+/* A wide, tall box: the application is set at the size of the room it has. */
+@container app (min-width: 60rem) and (min-height: 41rem) {
+  .bld-rows li {
+    grid-template-columns: minmax(0, 1fr) auto 4rem auto;
+    gap: 1.1rem;
+    padding-block: 1rem;
+  }
+  .bld-rows__name {
+    font-family: var(--serif);
+    font-size: 1.75rem;
+    line-height: 1.1;
+  }
+  .bld-figure {
+    font-size: 6rem;
+  }
+  .bld-recent li {
+    padding-block: 0.55rem;
+    font-size: 1rem;
+  }
+  .bld-sample > .bld-sketch {
+    min-height: 23rem;
+  }
+  .bld-sample__side > .bld-sketch {
+    min-height: 4.5rem;
+  }
+}
+
+/* A narrow box: only the present step is named, and the application's two sides are stacked. */
+@container app (max-width: 43rem) {
+  .bld-app__in {
+    inset: 1.2rem;
+  }
+  .bld-tabs {
+    gap: 1.1rem;
+    padding-inline: 0.3rem;
+  }
+  .bld-tabs button:not([aria-current]) .bld-tabs__name {
+    display: none;
+  }
+  .bld-say {
+    padding: 0.9rem 0.3rem 0;
+    font-size: 1.35rem;
+  }
+  .bld-body {
+    gap: 0.9rem;
+    padding: 0.9rem 0.3rem;
+  }
+  .bld-tools {
+    gap: 0.35rem 1rem;
+    padding-bottom: 0.7rem;
+  }
+  .bld-sample {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.9rem;
+  }
+  .bld-sample > .bld-sketch {
+    min-height: 8rem;
+  }
+  .bld-rows li {
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    gap: 0.6rem;
+    padding-block: 0.45rem;
+    font-size: 0.9375rem;
+  }
+  /* The day's figure is one line: its name, the figure, and what it counts. */
+  .bld-pane--figure {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.2rem 0.75rem;
+  }
+  .bld-figure {
+    margin-top: 0;
+    font-size: 2rem;
+  }
+  .bld-app .bld-undo {
+    margin-top: 0;
+    margin-inline-start: auto;
+  }
+  .bld-guide {
+    font-size: 0.85rem;
+  }
+  .bld-recent {
+    display: none;
+  }
+  .bld-foot {
+    flex-wrap: wrap;
+    padding-inline: 0.3rem;
+  }
+  .bld-foot__get {
+    flex-basis: 100%;
+    order: -1;
+    text-align: start;
+  }
+  .bld-tools > div {
+    gap: 0.75rem;
+  }
+}
+
+/* A box with little height: everything in it is set closer, so the application still has room. */
+@container app (max-height: 40.99rem) {
+  .bld-tabs {
+    padding-bottom: 0.55rem;
+  }
+  .bld-say {
+    padding-top: 0.9rem;
+    font-size: clamp(1.25rem, 2.1vw, 1.6rem);
+  }
+  .bld-body {
+    gap: 0.75rem;
+    padding-block: 0.9rem;
+  }
+  .bld-body--asks {
+    gap: 0.9rem;
+  }
+  .bld-ask legend {
+    margin-bottom: 0.25rem;
+  }
+  .bld-ask__options button {
+    font-size: clamp(1.25rem, 2vw, 1.6rem);
+  }
+  .bld-tools {
+    padding-bottom: 0.6rem;
+  }
+  .bld-sample {
+    gap: 0.75rem 1.75rem;
+  }
+  .bld-sample__side {
+    gap: 0.75rem;
+  }
+  .bld-rows li {
+    padding-block: 0.4rem;
+  }
+  .bld-figure {
+    font-size: 2.75rem;
+  }
+  .bld-recent li {
+    padding-block: 0.25rem;
+  }
+  .bld-app .bld-undo {
+    margin-top: 0.45rem;
+  }
+  .bld-sample > .bld-sketch {
+    min-height: 9rem;
+  }
+  .bld-sample__side > .bld-sketch {
+    min-height: 3.25rem;
+    padding-block: 0.4rem;
+  }
+  .bld-foot {
+    padding-top: 0.6rem;
+  }
+}
+/* A box with very little: closer again. */
+@container app (max-height: 33rem) {
+  .bld-say {
+    padding-top: 0.7rem;
+    font-size: clamp(1.15rem, 1.9vw, 1.35rem);
+  }
+  .bld-body {
+    gap: 0.6rem;
+    padding-block: 0.7rem;
+  }
+  .bld-rows li {
+    padding-block: 0.3rem;
+  }
+  .bld-figure {
+    font-size: 2.25rem;
+  }
+  .bld-guide {
+    gap: 0.15rem;
+    padding-top: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+  }
+  .bld-reorder {
+    margin-top: 0.5rem;
+  }
+}
+/*
+ * The held box shown as a phone: the step's sentence gives its room to the application. (Only the
+ * held box has a height to ask about; a box in the flow is as tall as it needs.)
+ */
+@container app (max-width: 43rem) and (max-height: 43rem) {
+  .bld-say {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bld-app {
+    transition: none;
+  }
+}
+
+/* Arabic letters join: spacing them out breaks the words apart, and the Latin serif has no Arabic. */
+.rtl-page .bld-code,
+:root .rtl-page h2.bld-code.bld-code {
+  letter-spacing: 0;
+}
+.rtl-page.bld-page {
+  --serif: inherit;
+}
+.rtl-page :is(.bld-next, .bld-rows button, .bld-undo) {
+  font-style: normal;
+}
+/* The Arabic display face is wider and taller than the Latin serif. */
+.rtl-page .bld-hero__name {
+  font-size: clamp(2.8rem, min(12vw, 17svh), 8.5rem);
+  line-height: 1.25;
+}
