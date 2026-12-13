@@ -22,6 +22,7 @@ import "./automation.css";
 import "./talk.css";
 import "./drawing.css";
 import "./signal.css";
+import "./span.css";
 import "./system.css";
 
 export const rootViewport: Viewport = {
