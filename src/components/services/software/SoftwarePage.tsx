@@ -37,16 +37,16 @@ export function SoftwarePage({ copy }: { copy: ServiceCopy }) {
   ];
 
   return (
-    <article lang={copy.htmlLang} dir={copy.dir} className={`bld-page${rtl ? " rtl-page" : ""}`}>
-      <header className="bld-hero">
+    <article lang={copy.htmlLang} dir={copy.dir} className={`svc-page${rtl ? " rtl-page" : ""}`}>
+      <header className="svc-hero">
         <Link href={path("/#solutions")} data-interactive className="page-back">
           {back} {ui.allServices}
         </Link>
-        <p className="bld-code">{ui.eyebrow}</p>
-        <h1 className="alu-display bld-hero__name">{t.label}</h1>
-        <p className="bld-hero__lede">{t.description}</p>
+        <p className="svc-code">{ui.eyebrow}</p>
+        <h1 className="alu-display svc-hero__name">{t.label}</h1>
+        <p className="svc-hero__lede">{t.description}</p>
         <AnswerNote slug={SLUG} locale={locale} />
-        <div className="bld-actions">
+        <div className="svc-actions">
           <Link href={path("/contact")} data-interactive className="btn-primary">
             {ui.startProject}
           </Link>
@@ -58,7 +58,7 @@ export function SoftwarePage({ copy }: { copy: ServiceCopy }) {
       <section className="bld-proof" aria-labelledby="bld-proof">
         {project?.imageSrc ? (
           <>
-            <p className="bld-code bld-proof__lead">{w.proof}</p>
+            <p className="svc-code bld-proof__lead">{w.proof}</p>
             <figure className="bld-proof__figure">
               <div className="bld-plate">
                 <FrameBox rtl={rtl} />
@@ -76,10 +76,10 @@ export function SoftwarePage({ copy }: { copy: ServiceCopy }) {
                   {project.title}
                 </h2>
                 {locale === "en" ? <p>{project.description}</p> : null}
-                <p className="bld-code" dir="ltr">
+                <p className="svc-code" dir="ltr">
                   {project.url}
                 </p>
-                {project.sampleData ? <p className="bld-code">{w.sampleNote}</p> : null}
+                {project.sampleData ? <p className="svc-code">{w.sampleNote}</p> : null}
               </figcaption>
             </figure>
           </>
@@ -89,10 +89,10 @@ export function SoftwarePage({ copy }: { copy: ServiceCopy }) {
           </h2>
         )}
 
-        <div className="bld-close">
-          {scope ? <p className="bld-close__scope">{scope}</p> : null}
-          <p className="bld-close__lead">{ui.readyLead}</p>
-          <div className="bld-actions">
+        <div className="svc-close">
+          {scope ? <p className="svc-close__scope">{scope}</p> : null}
+          <p className="svc-close__lead">{ui.readyLead}</p>
+          <div className="svc-actions">
             <Link href={path("/contact")} data-interactive className="btn-primary">
               {ui.getQuote}
             </Link>
@@ -114,17 +114,17 @@ export function SoftwarePage({ copy }: { copy: ServiceCopy }) {
         </div>
       </section>
 
-      <nav className="bld-others" aria-labelledby="bld-others">
-        <h2 id="bld-others" className="bld-code">
+      <nav className="svc-others" aria-labelledby="svc-others">
+        <h2 id="svc-others" className="svc-code">
           {w.others}
         </h2>
         <ol>
           {others.map((item) => (
             <li key={item.href}>
-              <Link href={item.href} data-interactive className="bld-others__link">
-                <span className="bld-others__name">{item.label}</span>
-                <span className="bld-others__tagline">{item.tagline}</span>
-                <span aria-hidden className="bld-others__arrow">
+              <Link href={item.href} data-interactive className="svc-others__link">
+                <span className="svc-others__name">{item.label}</span>
+                <span className="svc-others__tagline">{item.tagline}</span>
+                <span aria-hidden className="svc-others__arrow">
                   {arrow}
                 </span>
               </Link>
