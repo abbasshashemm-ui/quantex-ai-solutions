@@ -1,0 +1,549 @@
+/* ——— SEO: the page as a card index, beside its wheel ——— */
+.ndx-page {
+  --pad: clamp(1rem, 5vw, 5rem);
+  --hair: rgb(255 255 255 / 0.14);
+  --hair-strong: rgb(255 255 255 / 0.32);
+  --ground: #161616;
+  /* Where the site's header ends (the page measures it). */
+  --head: 4.75rem;
+  /* The wheel's band along the foot of a narrow screen. */
+  --band: clamp(13rem, 35svh, 22rem);
+  position: relative;
+  color: var(--foreground);
+}
+
+.ndx-code,
+:root .ndx-page h2.ndx-code.ndx-code {
+  font: 500 0.6875rem/1.5 var(--font-plex-mono), ui-monospace, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ndx-h2 {
+  font-size: clamp(2.4rem, 4.4vw, 4rem);
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.ndx-text {
+  padding-inline: var(--pad);
+}
+
+/*
+ * The wheel. The site's stage draws it over the page. On a narrow screen it is held in a band along
+ * the foot of the screen, where the thumb that turns it is, and the page passes behind that band: a
+ * curtain the colour of the page hides the words there. It comes last in the page's body, so it stays
+ * at the foot of the screen for as long as the body lasts and then leaves with it.
+ */
+.ndx-world {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  height: var(--band);
+  pointer-events: none;
+}
+.ndx-world__curtain {
+  position: absolute;
+  inset: -1.5rem 0 0;
+  background: linear-gradient(transparent, var(--ground) 1.5rem);
+}
+.ndx-world .ndx-world__stage {
+  position: absolute;
+  inset: 1.6rem 0 0;
+}
+.ndx-world__poster {
+  height: 92%;
+  max-width: 92%;
+  color: var(--foreground);
+}
+
+/* What the wheel says about itself: its number, and how many cards are still ahead of the page's own. */
+.ndx-world__system,
+.ndx-world__count {
+  position: absolute;
+  top: 0.75rem;
+  margin: 0;
+  white-space: nowrap;
+}
+.ndx-world__system {
+  inset-inline-start: var(--pad);
+}
+.ndx-world__count {
+  inset-inline-end: var(--pad);
+  color: rgb(255 255 255 / 0.82);
+}
+.ndx-world__count b,
+.ndx-world__pointer b {
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+/* The rule: a tick for each card ahead, and a pointer that travels along it as they run out. */
+.ndx-world__rule {
+  position: absolute;
+  inset: 0 var(--pad) auto;
+  height: 7px;
+  border-top: 1px solid var(--hair-strong);
+  background: repeating-linear-gradient(to right, var(--hair-strong) 0 1px, transparent 1px calc(100% / 46));
+}
+.rtl-page .ndx-world__rule {
+  background: repeating-linear-gradient(to left, var(--hair-strong) 0 1px, transparent 1px calc(100% / 46));
+}
+.ndx-world__pointer {
+  position: absolute;
+  top: -1px;
+  inset-inline-start: calc(var(--at, 0) * 100%);
+  width: 1px;
+  height: 13px;
+  background: var(--foreground);
+}
+.ndx-world__pointer b {
+  display: none;
+}
+
+/*
+ * The mark on the page's own card: a small frame on its top edge, and its name. It is drawn over the
+ * stage, so it hangs from the body and is placed on the screen.
+ */
+.ndx-mark {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 21;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: -9px 0 0 -9px;
+  /* Placed by its left edge in every language. */
+  direction: ltr;
+  color: var(--foreground);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.ndx-mark[data-flip] {
+  flex-direction: row-reverse;
+  translate: calc(-100% + 18px) 0;
+}
+.ndx-mark[data-away] {
+  visibility: hidden;
+}
+.ndx-mark[data-rtl] {
+  letter-spacing: 0;
+}
+/* Its name is read over chrome of any brightness: it stands on a strip of the page's own ground. */
+.ndx-mark b {
+  padding: 0.15rem 0.45rem;
+  background: rgb(22 22 22 / 0.86);
+  font-weight: 500;
+}
+.ndx-mark i {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  --c: var(--foreground);
+  background:
+    linear-gradient(var(--c), var(--c)) top left / 6px 1px,
+    linear-gradient(var(--c), var(--c)) top left / 1px 6px,
+    linear-gradient(var(--c), var(--c)) top right / 6px 1px,
+    linear-gradient(var(--c), var(--c)) top right / 1px 6px,
+    linear-gradient(var(--c), var(--c)) bottom left / 6px 1px,
+    linear-gradient(var(--c), var(--c)) bottom left / 1px 6px,
+    linear-gradient(var(--c), var(--c)) bottom right / 6px 1px,
+    linear-gradient(var(--c), var(--c)) bottom right / 1px 6px;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 2px rgb(0 0 0 / 0.9));
+}
+
+/* The opening screen: the service's name, in the room above the band. */
+.ndx-hero {
+  display: grid;
+  align-content: end;
+  gap: 0.7rem;
+  min-height: calc(100svh - var(--band));
+  padding: calc(var(--head) + 1.25rem) 0 1.5rem;
+}
+.ndx-hero__name {
+  margin-top: 0.25rem;
+  font-size: clamp(4.5rem, min(30vw, 20svh), 13rem);
+  line-height: 0.86;
+}
+.ndx-hero__tagline {
+  font-family: var(--font-serif), serif;
+  font-style: italic;
+  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+  line-height: 1.1;
+  color: rgb(255 255 255 / 0.9);
+}
+.ndx-hero__lede {
+  max-width: 32rem;
+  font-size: clamp(1.0625rem, 1.4vw, 1.1875rem);
+  line-height: 1.5;
+  color: rgb(255 255 255 / 0.84);
+}
+.ndx-hero .answer-note {
+  margin-top: 0.75rem;
+}
+.ndx-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 0.75rem;
+  margin-top: 0.9rem;
+}
+
+/*
+ * A card of the index: a ruled top edge with its tab standing on it. The tabs step across from one
+ * card to the next, the way a drawer of index cards staggers them.
+ */
+.ndx-card {
+  position: relative;
+  display: grid;
+  gap: clamp(1.25rem, 3.5vh, 2rem);
+  margin-top: clamp(5.5rem, 16vh, 9rem);
+  padding-block: clamp(1.75rem, 5vh, 3rem) 0;
+  border-top: 1px solid var(--hair-strong);
+  /* A card a link jumps to stops under the header. */
+  scroll-margin-top: calc(var(--head) + 3.5rem);
+}
+.ndx-card__tab {
+  position: absolute;
+  bottom: 100%;
+  inset-inline-start: calc(var(--slot) * 13%);
+  display: flex;
+  gap: 0.9rem;
+  margin: 0 0 -1px;
+  padding: 0.5rem 0.9rem 0.45rem;
+  border: 1px solid var(--hair-strong);
+  border-bottom-color: var(--ground);
+  background: var(--ground);
+  white-space: nowrap;
+}
+.ndx-card__tab > :last-child {
+  color: rgb(255 255 255 / 0.86);
+}
+.ndx-card:last-child {
+  padding-bottom: clamp(4rem, 10vh, 7rem);
+}
+.ndx-lead {
+  max-width: 38rem;
+  font-size: clamp(1.125rem, 1.6vw, 1.3125rem);
+  line-height: 1.5;
+  color: rgb(255 255 255 / 0.88);
+}
+.ndx-small {
+  max-width: 36rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: rgb(255 255 255 / 0.72);
+}
+.ndx-link {
+  justify-self: start;
+  padding-bottom: 0.2rem;
+  border-bottom: 1px solid var(--hair-strong);
+  font-family: var(--font-serif), serif;
+  font-style: italic;
+  font-size: 1.25rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* See also: the terms a card sends the reader on to. */
+.ndx-terms__title {
+  margin-top: 0.5rem;
+}
+.ndx-terms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.75rem;
+  margin: -0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-serif), serif;
+  font-style: italic;
+  font-size: clamp(1.25rem, 2vw, 1.625rem);
+  line-height: 1.2;
+}
+.ndx-terms li:not(:last-child)::after {
+  content: "·";
+  margin-inline-start: 1.75rem;
+  color: var(--muted);
+}
+
+/* The contents: what you get, a line each. */
+.ndx-list,
+.ndx-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ndx-list {
+  border-top: 1px solid var(--hair);
+}
+.ndx-list li {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  align-items: baseline;
+  padding-block: 0.95rem;
+  border-bottom: 1px solid var(--hair);
+  line-height: 1.5;
+  color: rgb(255 255 255 / 0.88);
+}
+
+/* The method: one step at a time, the one being read lit. */
+.ndx-steps li {
+  display: grid;
+  gap: 0.35rem;
+  padding-block: clamp(1.75rem, 8vh, 4rem);
+  border-top: 1px solid var(--hair);
+  transition: opacity 0.4s ease;
+}
+.ndx-steps li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.ndx-page:has(.ndx-world__stage[data-live]) .ndx-steps li:not([data-active]) {
+  opacity: 0.42;
+}
+.ndx-steps__name {
+  font-family: var(--font-serif), serif;
+  font-size: clamp(2rem, 3.4vw, 2.875rem);
+  font-weight: 400;
+  line-height: 1.05;
+}
+.ndx-steps p {
+  max-width: 32rem;
+  line-height: 1.55;
+  color: rgb(255 255 255 / 0.84);
+}
+
+/* The rates: each plan a column, ruled off from the next. */
+.ndx-rates {
+  display: grid;
+  gap: 2.5rem;
+}
+.ndx-rate {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--hair);
+}
+.ndx-rate__name {
+  font: 500 0.75rem/1.5 var(--font-plex-mono), ui-monospace, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.ndx-rate__figure {
+  font-size: clamp(3rem, 5vw, 4.25rem);
+  line-height: 1;
+}
+.ndx-rate__figure small {
+  font-size: 0.32em;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  letter-spacing: 0.08em;
+  -webkit-text-fill-color: var(--muted);
+  color: var(--muted);
+}
+.ndx-rate__blurb {
+  line-height: 1.5;
+  color: rgb(255 255 255 / 0.84);
+}
+.ndx-rate__title {
+  margin-top: 0.75rem;
+}
+.ndx-rate ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--hair);
+}
+.ndx-rate li {
+  padding-block: 0.6rem;
+  border-bottom: 1px solid var(--hair);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: rgb(255 255 255 / 0.84);
+}
+
+/* The request: the plain facts, then the ways in. */
+.ndx-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 1rem 1.5rem;
+  margin: 0;
+  padding-block: 1.1rem;
+  border-block: 1px solid var(--hair);
+}
+.ndx-facts dd {
+  margin: 0.2rem 0 0;
+  font-family: var(--font-serif), serif;
+  font-size: 1.5rem;
+  line-height: 1.15;
+}
+
+/* The other services: where the index sends the reader next. */
+.ndx-register {
+  position: relative;
+  z-index: 4;
+  padding: clamp(3rem, 8vw, 5rem) var(--pad) clamp(4rem, 8vw, 6rem);
+  border-top: 1px solid var(--hair-strong);
+  background: var(--ground);
+}
+.ndx-register ol {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--hair);
+}
+.ndx-register__link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.15rem 1.5rem;
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--hair);
+  color: inherit;
+  text-decoration: none;
+}
+.ndx-register__name {
+  font-family: var(--font-serif), serif;
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  line-height: 1.1;
+}
+.ndx-register__tagline {
+  grid-column: 1;
+  color: var(--muted);
+}
+.ndx-register__arrow {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  align-self: center;
+  transition: translate 0.3s ease;
+}
+.ndx-register__link:hover .ndx-register__arrow {
+  translate: 0.35rem 0;
+}
+.rtl-page .ndx-register__link:hover .ndx-register__arrow {
+  translate: -0.35rem 0;
+}
+
+@media (min-width: 640px) {
+  .ndx-rates {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2.5rem;
+  }
+}
+
+/*
+ * A wide page: the cards down one side, and the wheel in a column of its own beside them for the
+ * whole height of the screen. The rule stands between the two, and its pointer climbs it.
+ */
+@media (min-width: 1024px) {
+  .ndx-body {
+    display: grid;
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr);
+  }
+  .ndx-text {
+    padding-inline: var(--pad) clamp(2rem, 4vw, 4rem);
+  }
+  .ndx-world {
+    top: 0;
+    bottom: auto;
+    align-self: start;
+    height: 100svh;
+  }
+  .ndx-world__curtain {
+    display: none;
+  }
+  .ndx-world .ndx-world__stage {
+    inset: calc(var(--head) + 2.5rem) 0 1.5rem 2rem;
+  }
+  .ndx-world__system,
+  .ndx-world__count {
+    top: calc(var(--head) + 1.25rem);
+  }
+  .ndx-world__system {
+    inset-inline-start: 2.25rem;
+  }
+  .ndx-world__rule {
+    inset: calc(var(--head) + 3.5rem) auto 2.5rem 0;
+    width: 7px;
+    height: auto;
+    border-top: 0;
+    border-inline-start: 1px solid var(--hair-strong);
+    background: repeating-linear-gradient(to top, var(--hair-strong) 0 1px, transparent 1px calc(100% / 46));
+  }
+  .rtl-page .ndx-world__rule {
+    background: repeating-linear-gradient(to top, var(--hair-strong) 0 1px, transparent 1px calc(100% / 46));
+  }
+  .ndx-world__pointer {
+    top: auto;
+    bottom: calc(var(--at, 0) * 100%);
+    inset-inline-start: -1px;
+    width: 15px;
+    height: 1px;
+  }
+  .ndx-world__pointer b {
+    position: absolute;
+    inset-inline-start: 22px;
+    top: -0.55rem;
+    display: block;
+  }
+  .ndx-hero {
+    gap: 1rem;
+    min-height: 100svh;
+    padding-bottom: clamp(3rem, 9vh, 6rem);
+  }
+  .ndx-hero__name {
+    font-size: clamp(7rem, min(17vw, 30svh), 15rem);
+  }
+  .ndx-card {
+    min-height: 62svh;
+    align-content: start;
+  }
+  .ndx-register__link {
+    grid-template-columns: minmax(0, 22rem) minmax(0, 1fr) auto;
+    gap: 1.5rem;
+  }
+  .ndx-register__tagline,
+  .ndx-register__arrow {
+    grid-area: auto;
+  }
+}
+
+/* Without the scene the wheel is a flat drawing of itself: on a narrow screen it heads the page and stays there. */
+@media (max-width: 1023px) {
+  .ndx-page:has(.ndx-world__stage[data-off]) .ndx-body {
+    display: flex;
+    flex-direction: column;
+  }
+  .ndx-page:has(.ndx-world__stage[data-off]) .ndx-world {
+    position: relative;
+    order: -1;
+    margin-top: var(--head);
+  }
+  .ndx-page:has(.ndx-world__stage[data-off]) .ndx-world__curtain {
+    display: none;
+  }
+  .ndx-page:has(.ndx-world__stage[data-off]) .ndx-hero {
+    min-height: 0;
+    padding-top: 2rem;
+  }
+}
+
+/* Arabic letters join: spacing them out breaks the words apart. */
+.rtl-page :is(.ndx-code, .ndx-rate__name),
+:root .rtl-page h2.ndx-code.ndx-code {
+  letter-spacing: 0;
+}
+.rtl-page :is(.ndx-steps__name, .ndx-register__name, .ndx-hero__tagline, .ndx-terms, .ndx-link, .ndx-facts dd) {
+  font-family: inherit;
+  font-style: normal;
+}
+/* The Arabic display face is wider and taller than the Latin serif. */
+.rtl-page .ndx-hero__name {
+  font-size: clamp(3.5rem, min(20vw, 15svh), 9rem);
+  line-height: 1.2;
+}
