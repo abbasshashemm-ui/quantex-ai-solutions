@@ -12,15 +12,17 @@ import {
   LineSegments,
   MathUtils,
   Mesh,
+  MeshBasicMaterial,
   type MeshStandardMaterial,
   Object3D,
   PerspectiveCamera,
+  PlaneGeometry,
   Quaternion,
   Scene,
   SphereGeometry,
   Vector3,
 } from "three";
-import { gunmetalMaterial, inkMaterial } from "@/components/hero/chrome-material";
+import { gunmetalMaterial } from "@/components/hero/chrome-material";
 import { cue } from "@/components/sound/sound";
 import { lathe } from "./objects/shared";
 import { BAYS, condition, GAP_COUNT, give, HALF, JOINTS, LOWEST, MEMBERS, RISE, type Role, SELF, SPAN, WEAK_COUNT } from "./span-parts";
@@ -47,6 +49,12 @@ export type SpanState = {
   station: number;
   /** How far down the page the visitor is, in screens: the studio's reflections travel with it. */
   drift: number;
+  /**
+   * How much of the view's height, from its foot, the bridge is composed in, in CSS pixels. The
+   * view itself may be taller: what is over the bridge (the line the test weight hangs from) is
+   * drawn up through the page. Left out, the bridge has the whole view.
+   */
+  room?: number;
 };
 
 export type SpanMarks = {
@@ -59,7 +67,12 @@ export type SpanMarks = {
   sag: number;
   /** The loads crossing. */
   load: number;
+  /** The head of the post at each end of the span, where a flag stands: the end the loads come on at, then the other. */
+  ends: [Spot, Spot];
 };
+
+/** A point of the scene on the screen, in CSS pixels, and whether it is inside the view. */
+export type Spot = { x: number; y: number; shown: number };
 
 export type SpanView = View & {
   set: (state: SpanState) => void;
@@ -93,7 +106,7 @@ type Box = [x0: number, x1: number, y0: number, y1: number, z0: number, z1: numb
 /** The first lane and its banks' edges; both lanes; and the end of the span the test weight is lowered onto. */
 const ONE: Box = [-4.4, 4.4, -0.45, 1.3, -0.75, 0.75];
 const TWO: Box = [-4.4, 4.4, -0.3, 1.3, -2, 0.75];
-const TEST: Box = [-3.5, 1.9, -0.6, 2.2, -0.75, 0.75];
+const TEST: Box = [-4.25, 1.9, -0.6, 2.2, -0.75, 0.75];
 /** How much of the view's width and height that box may fill. */
 const FILL = [0.9, 0.92];
 
@@ -137,7 +150,11 @@ export function spanView({ rtl = false }: { rtl?: boolean } = {}): ViewFactory {
     const chrome = tools.chrome();
     const polished = tools.chrome();
     const road = gunmetalMaterial(tools.environment, { color: "#3a3a3a", roughness: 0.34 }) as MeshStandardMaterial;
-    const earth = inkMaterial(tools.environment, { color: "#1b1b1b", roughness: 0.78, shine: 0.5 }) as MeshStandardMaterial;
+    // The banks are the page's own ground. They are not painted: they only hide what is behind them, so the page shows
+    // where they stand, and their edges and their roads are all that is drawn of them.
+    const earth = new MeshBasicMaterial({ colorWrite: false });
+    // Where a bank faces the gap it is in shade: a wash of black over the page.
+    const shade = new MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.34, depthWrite: false });
 
     // ——— The truss: every member a tube between two joints, every joint a ball ———
     const tubeGeometry = new CylinderGeometry(1, 1, 1, 20, 1, true);
@@ -159,6 +176,7 @@ export function spanView({ rtl = false }: { rtl?: boolean } = {}): ViewFactory {
     // ——— The banks: the road each lane runs on, and a seat under each of the truss's ends ———
     const BANK = { long: 12, deep: 8, wide: 5.4, front: HALF + 0.95 };
     const bankGeometry = new BoxGeometry(BANK.long, BANK.deep, BANK.wide);
+    const wallGeometry = new PlaneGeometry(BANK.wide, BANK.deep);
     const roadGeometry = new BoxGeometry(BANK.long, 0.03, HALF * 2 - 0.16);
     const seatGeometry = new BoxGeometry(0.26, 0.14, 0.26);
     const edges = new BufferGeometry();
@@ -171,7 +189,13 @@ export function spanView({ rtl = false }: { rtl?: boolean } = {}): ViewFactory {
       const face = side * (SPAN / 2 + 0.12);
       const top = DECK - 0.02;
       bank.position.set(face + (side * BANK.long) / 2, top - BANK.deep / 2, BANK.front - BANK.wide / 2);
+      // Before everything else, so that nothing behind it is ever painted.
+      bank.renderOrder = -1;
       world.add(bank);
+      const wall = new Mesh(wallGeometry, shade);
+      wall.position.set(face - side * 0.002, top - BANK.deep / 2, BANK.front - BANK.wide / 2);
+      wall.rotation.y = (-side * Math.PI) / 2;
+      world.add(wall);
       for (const lane of [0, 1]) {
         const strip = new Mesh(roadGeometry, road);
         strip.position.set(face + (side * BANK.long) / 2, DECK - 0.015, lane ? -2 * HALF : 0);
@@ -187,6 +211,7 @@ export function spanView({ rtl = false }: { rtl?: boolean } = {}): ViewFactory {
       // The bank's edges, each a hairline: along its front, down its corner, and the lip the bridge leaves from.
       const back = BANK.front - BANK.wide;
       corners.push(face, top, BANK.front, face + side * BANK.long, top, BANK.front, face, top, BANK.front, face, top - BANK.deep, BANK.front, face, top, BANK.front, face, top, back);
+      corners.push(face, top, back, face + side * BANK.long, top, back, face, top, back, face, top - BANK.deep, back);
     }
     edges.setAttribute("position", new Float32BufferAttribute(corners, 3));
     world.add(new LineSegments(edges, edgeMaterial));
@@ -239,8 +264,10 @@ export function spanView({ rtl = false }: { rtl?: boolean } = {}): ViewFactory {
     );
     const saddleGeometry = new BoxGeometry(0.95, 0.05, HALF * 2 + 0.34);
     const lineGeometry = new BufferGeometry();
-    lineGeometry.setAttribute("position", new Float32BufferAttribute([0, 0.75, 0, 0, 16, 0], 3));
-    const lineMaterial = new LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 });
+    // The line it hangs from is lost a little way up: it comes down out of the page, not from a point on it.
+    lineGeometry.setAttribute("position", new Float32BufferAttribute([0, 0.75, 0, 0, 4.4, 0], 3));
+    lineGeometry.setAttribute("color", new Float32BufferAttribute([1, 1, 1, 0.6, 1, 1, 1, 0], 4));
+    const lineMaterial = new LineBasicMaterial({ vertexColors: true, transparent: true });
     const test = new Group();
     const saddle = new Mesh(saddleGeometry, polished);
     saddle.position.y = 0.025;
@@ -257,7 +284,7 @@ export function spanView({ rtl = false }: { rtl?: boolean } = {}): ViewFactory {
     let ticked = 0;
     let travelling = false;
     let report: ((marks: SpanMarks) => void) | null = null;
-    const marks: SpanMarks = { x: 0, y: 0, shown: 0, sag: 0, load: 0 };
+    const marks: SpanMarks = { x: 0, y: 0, shown: 0, sag: 0, load: 0, ends: [{ x: 0, y: 0, shown: 0 }, { x: 0, y: 0, shown: 0 }] };
     const studio: [number, number] = [0.16, 0.5];
     const lean = { x: 0, y: 0 };
     const at = JOINTS.map(() => new Vector3());
@@ -396,7 +423,9 @@ export function spanView({ rtl = false }: { rtl?: boolean } = {}): ViewFactory {
       test.position.y = RISE + THICK.chord + dip(TEST_AT) + (1 - lowered) * 4.6;
 
       // ——— The camera ———
-      const aspect = width / height;
+      // The bridge is composed in the foot of the view; the rest of the view is the same picture carried on upwards.
+      const room = MathUtils.clamp(want.room ?? height, 1, height);
+      const aspect = width / room;
       const tight = unit((2.35 - aspect) / 0.95);
       const where = MathUtils.clamp(station, 0, KEYS.length - 1);
       const from = KEYS[Math.floor(where)];
@@ -442,7 +471,10 @@ export function spanView({ rtl = false }: { rtl?: boolean } = {}): ViewFactory {
       aim.addScaledVector(right, asideX).addScaledVector(above, asideY);
       camera.position.copy(aim).addScaledVector(dir, distance);
       camera.lookAt(aim);
-      camera.aspect = aspect;
+      camera.aspect = width / height;
+      camera.fov = (2 * Math.atan((half * height) / room)) / RAD;
+      if (room < height) camera.setViewOffset(width, height, 0, (room - height) / 2, width, height);
+      else camera.clearViewOffset();
       camera.updateProjectionMatrix();
       camera.updateMatrixWorld();
       // Sharp while the camera moves: blended with the last frame, every edge would leave an echo.
@@ -455,13 +487,16 @@ export function spanView({ rtl = false }: { rtl?: boolean } = {}): ViewFactory {
 
       fresh = false;
       if (!report) return;
-      low.copy(at[LOWEST]);
-      low.z += 0.13;
       world.updateMatrixWorld();
-      low.applyMatrix4(world.matrixWorld).project(camera);
-      marks.x = rect.left + (low.x * 0.5 + 0.5) * width;
-      marks.y = rect.top + (-low.y * 0.5 + 0.5) * height;
-      marks.shown = Math.abs(low.x) < 0.92 && Math.abs(low.y) < 0.86 ? 1 : 0;
+      /** Where a point of the bridge is on the screen. */
+      const spot = (into: Spot, x: number, y: number, z: number) => {
+        low.set(x, y, z).applyMatrix4(world.matrixWorld).project(camera);
+        into.x = rect.left + (low.x * 0.5 + 0.5) * width;
+        into.y = rect.top + (-low.y * 0.5 + 0.5) * height;
+        into.shown = Math.abs(low.x) < 0.94 && low.y > -0.94 && low.y < 1 ? 1 : 0;
+      };
+      spot(marks, at[LOWEST].x, at[LOWEST].y, at[LOWEST].z + 0.13);
+      marks.ends.forEach((end, i) => spot(end, (i ? 1 : -1) * (SPAN / 2), RISE + KNUCKLE, HALF));
       marks.sag = Math.round(-dip(0) * 100);
       marks.load = crossing;
       report(marks);
@@ -480,10 +515,10 @@ export function spanView({ rtl = false }: { rtl?: boolean } = {}): ViewFactory {
         report = fn;
       },
       dispose: () => {
-        for (const geometry of [tubeGeometry, knuckleGeometry, plateGeometry, bankGeometry, roadGeometry, seatGeometry, edges, datumGeometry, ghostGeometry, ballGeometry, weightGeometry, saddleGeometry, lineGeometry])
+        for (const geometry of [tubeGeometry, knuckleGeometry, plateGeometry, bankGeometry, wallGeometry, roadGeometry, seatGeometry, edges, datumGeometry, ghostGeometry, ballGeometry, weightGeometry, saddleGeometry, lineGeometry])
           geometry.dispose();
         for (const mesh of [tubes, knuckles, plates, balls]) mesh.dispose();
-        for (const material of [chrome, polished, road, earth, edgeMaterial, datumMaterial, ghostMaterial, lineMaterial]) material.dispose();
+        for (const material of [chrome, polished, road, earth, shade, edgeMaterial, datumMaterial, ghostMaterial, lineMaterial]) material.dispose();
       },
     } satisfies SpanView;
   };

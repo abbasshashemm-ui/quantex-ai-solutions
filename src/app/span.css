@@ -6,8 +6,8 @@
   --ground: #161616;
   /* Where the site's header ends (the page measures it). */
   --head: 4.75rem;
-  /* The bridge's band along the foot of the screen. */
-  --band: clamp(13rem, 36svh, 22rem);
+  /* The room the bridge has at the foot of the screen. */
+  --band: clamp(14rem, 38svh, 23rem);
   position: relative;
   color: var(--foreground);
 }
@@ -31,10 +31,11 @@
 }
 
 /*
- * The bridge. The site's stage draws it over the page. It is held in a band along the foot of the
- * screen, from one edge to the other, and the page passes behind that band: a curtain the colour of
- * the page hides the words there. It comes last in the page's body, so it stays at the foot of the
- * screen for as long as the body lasts and then leaves with it.
+ * The bridge. The site's stage draws it over the page. It stands at the foot of the screen, from one
+ * edge to the other, and the page goes down behind it: the words fade into the page's ground as they
+ * near it. Its scene has the whole height of the screen, so what is over the bridge is drawn up
+ * through the words. It comes last in the page's body, so it stays at the foot of the screen for as
+ * long as the body lasts and then leaves with it.
  */
 .spn-world {
   position: sticky;
@@ -45,12 +46,12 @@
 }
 .spn-world__curtain {
   position: absolute;
-  inset: -1.5rem 0 0;
-  background: linear-gradient(transparent, var(--ground) 1.5rem);
+  inset: -5rem 0 0;
+  background: linear-gradient(transparent, rgb(22 22 22 / 0.5) 2.5rem, var(--ground) 5.5rem);
 }
 .spn-world .spn-world__stage {
   position: absolute;
-  inset: 2.4rem 0 0;
+  inset: 0;
 }
 .spn-world__poster {
   width: min(92%, 46rem);
@@ -58,64 +59,15 @@
   color: var(--foreground);
 }
 
-/* The strip along the band's top: the state the bridge is in, and its two readings. */
-.spn-world__bar {
-  position: absolute;
-  inset: 0 var(--pad) auto;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1.5rem;
-  padding-top: 0.7rem;
-  border-top: 1px solid var(--hair-strong);
-  white-space: nowrap;
-}
-.spn-world__bar p {
-  margin: 0;
-}
-.spn-world__system {
-  display: none;
-}
-.spn-world__readings {
-  display: flex;
-  gap: 1.1rem;
-  color: rgb(255 255 255 / 0.82);
-}
-.spn-world__readings b,
-.spn-mark b {
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  color: var(--foreground);
-}
-/* On a narrow screen the strip names only the state the bridge is in now. */
-.spn-phases {
-  display: flex;
-  gap: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.spn-phases li {
-  display: none;
-  color: var(--foreground);
-}
-.spn-phases li[data-active] {
-  display: block;
-}
-
 /*
- * The mark on the span's lowest point: a small frame, and how far it sags there. It is drawn over
- * the stage, so it hangs from the body and is placed on the screen.
+ * What the page says of the bridge stands on the bridge: a mark on its lowest point, and a flag at
+ * each end. They are drawn over the stage, so they hang from the body and are placed on the screen.
  */
-.spn-mark {
+.spn-marks > * {
   position: fixed;
   top: 0;
   left: 0;
   z-index: 21;
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  margin: -9px 0 0 -9px;
   /* Placed by its left edge in every language. */
   direction: ltr;
   color: var(--foreground);
@@ -124,15 +76,26 @@
   pointer-events: none;
   will-change: transform, opacity;
 }
+.spn-marks > [data-away] {
+  visibility: hidden;
+}
+.spn-marks[data-rtl] {
+  letter-spacing: 0;
+}
+.spn-marks b {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+/* The mark: a small frame on the point, and how far the span sags there. */
+.spn-mark {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: -9px 0 0 -9px;
+}
 .spn-mark[data-flip] {
   flex-direction: row-reverse;
   translate: calc(-100% + 18px) 0;
-}
-.spn-mark[data-away] {
-  visibility: hidden;
-}
-.spn-mark[data-rtl] {
-  letter-spacing: 0;
 }
 /* Its reading is read over chrome of any brightness: it stands on a strip of the page's own ground. */
 .spn-mark > span {
@@ -156,12 +119,29 @@
   background-repeat: no-repeat;
   filter: drop-shadow(0 0 2px rgb(0 0 0 / 0.9));
 }
+/* A flag: a hairline pole up from the head of the bridge's end post, and what it says at the pole's top, on the side the bridge is. */
+.spn-flag {
+  height: 2.1rem;
+  padding-inline-start: 0.5rem;
+  border-inline-start: 1px solid var(--hair-strong);
+  line-height: 1;
+  translate: 0 -100%;
+}
+.spn-flag[data-flip] {
+  padding-inline: 0 0.5rem;
+  border-inline-start: 0;
+  border-inline-end: 1px solid var(--hair-strong);
+  translate: -100% -100%;
+}
 
 /* The opening screen: the service's name, in the room above the band. */
 .spn-hero {
   display: grid;
   align-content: end;
   gap: 0.7rem;
+  /* Over the fade at the bridge's head: the opening is read whole. */
+  position: relative;
+  z-index: 4;
   min-height: calc(100svh - var(--band));
   padding: calc(var(--head) + 1.25rem) 0 1.5rem;
 }
@@ -416,27 +396,12 @@
 }
 
 /*
- * A wide page: the bridge has a taller band, and the strip over it names every state with the
- * present one lit. Above the band each part is laid across the page, its title on one side and what
- * it holds on the other, so that it is read in the room the band leaves.
+ * A wide page: the bridge has more of the screen. Above it each part is laid across the page, its
+ * title on one side and what it holds on the other, so that it is read in the room the bridge leaves.
  */
 @media (min-width: 1024px) and (min-height: 521px) {
   .spn-page {
     --band: clamp(17rem, 45svh, 32rem);
-  }
-  .spn-world .spn-world__stage {
-    inset: 2.75rem 0 0;
-  }
-  .spn-phases {
-    gap: clamp(0.9rem, 2vw, 2.25rem);
-  }
-  .spn-phases li {
-    display: block;
-    color: rgb(255 255 255 / 0.36);
-    transition: color 0.3s ease;
-  }
-  .spn-phases li[data-active] {
-    color: var(--foreground);
   }
   .spn-hero {
     grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr);
@@ -478,10 +443,14 @@
   }
 }
 
-/* The strip has room for the scene's number only on a wider page. */
-@media (min-width: 1280px) and (min-height: 521px) {
-  .spn-world__system {
-    display: block;
+/*
+ * The scene's own box is the whole screen under the header, standing on the foot of the bridge's
+ * room: the stage draws the bridge in that room and carries the picture on above it.
+ */
+@media (max-width: 639px), (min-height: 521px) {
+  .spn-world .spn-world__stage[data-live] {
+    top: auto;
+    height: calc(100lvh - var(--head));
   }
 }
 
@@ -504,11 +473,7 @@
     display: none;
   }
   .spn-world .spn-world__stage {
-    inset: calc(var(--head) + 2.4rem) 0 0;
-  }
-  .spn-world__bar {
-    inset: var(--head) 1rem auto 0;
-    border-top: 0;
+    inset: var(--head) 0 0;
   }
   .spn-hero {
     min-height: 100svh;

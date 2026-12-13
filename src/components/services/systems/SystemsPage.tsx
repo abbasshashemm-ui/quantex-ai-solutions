@@ -16,7 +16,6 @@ const SLUG = "custom-system-architectures";
 const COPY = {
   en: {
     system: "SYS-06",
-    span: "Span",
     load: "Load",
     sag: "Sag",
     bay: "Bay",
@@ -29,7 +28,6 @@ const COPY = {
   },
   ar: {
     system: "SYS-06",
-    span: "الجسر",
     load: "الحمولة",
     sag: "الهبوط",
     bay: "قسم",
@@ -42,7 +40,6 @@ const COPY = {
   },
   fr: {
     system: "SYS-06",
-    span: "Travée",
     load: "Charge",
     sag: "Flèche",
     bay: "Section",
@@ -84,7 +81,7 @@ export function SystemsPage({ copy }: { copy: ServiceCopy }) {
   const number = (n: number) => String(n).padStart(2, "0");
   // The station each step is read at: the plan takes three, one for each of its phases.
   const stationOf = (step: number) => 3 + step + (step > PLAN ? words.phases.length - 1 : 0);
-  // The bridge's states, for the strip over it: as found, then the steps, with the plan's phases in the plan's place.
+  // The bridge's states, for the flag that names the one it is in: as found, then the steps, with the plan's phases in the plan's place.
   const states = [words.found, ...t.steps.flatMap((step, i) => (i === PLAN ? [...words.phases] : [step.label]))];
 
   /** One part of the page: its truss and name on a ruled line, then its title beside what it holds. `station` is where the scene is when it is read. */
@@ -243,7 +240,7 @@ export function SystemsPage({ copy }: { copy: ServiceCopy }) {
           )}
         </div>
 
-        <SpanWorld rtl={rtl} labels={{ system: words.system, name: words.span, load: words.load, sag: words.sag, phases: states }} />
+        <SpanWorld rtl={rtl} labels={{ load: words.load, sag: words.sag, phases: states }} />
       </div>
 
       <nav className="spn-register" aria-labelledby="spn-register">

@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { StageView } from "@/components/stage/StageView";
 import type { View } from "@/components/stage/stage";
 import { FLEX, give, HALF, JOINTS, MEMBERS, SELF, SPAN } from "@/components/stage/span-parts";
-import type { SpanMarks, SpanState, SpanView } from "@/components/stage/span-view";
+import type { SpanMarks, SpanState, SpanView, Spot } from "@/components/stage/span-view";
 
 /**
  * A screen too short to give the bridge a band (a phone on its side): there it has a column of its
@@ -18,9 +18,6 @@ const LOADS = 3;
 const SAG = Math.round(FLEX * SELF * 100);
 
 type Labels = {
-  /** The page's number, and what the scene is. */
-  system: string;
-  name: string;
   /** What the two readouts measure. */
   load: string;
   sag: string;
@@ -28,39 +25,53 @@ type Labels = {
   phases: string[];
 };
 
+/** The room over the bridge, in CSS pixels, that the flags at its ends stand in. */
+const FLAGS = 44;
+
 /** The station each of the bridge's states begins at: as found, the review, the test, the plan's three phases, the agreement. */
 const PHASE_FROM = [0, 3, 4, 5, 6, 7, 8];
 
 /**
- * The System Design page's bridge: held in a band along the foot of the
- * screen, with what the page hangs on it. Reading down the page works on the
- * bridge; a strip along the band's top says which state it is in and reads
- * out the loads crossing and how far it sags, and a mark follows its lowest
- * point.
+ * The System Design page's bridge. It stands at the foot of the screen, in
+ * the page itself: the words go down behind it and are lost there, and what
+ * is over it is drawn up through them. Reading down the page works on the
+ * bridge. What the page says of it stands on it: a flag at each end, one
+ * naming the state it is in and one counting the loads crossing, and a mark
+ * on its lowest point saying how far it sags.
  */
 export function SpanWorld({ rtl, labels }: { rtl: boolean; labels: Labels }) {
   const root = useRef<HTMLDivElement>(null);
   const view = useRef<SpanView | null>(null);
   const mark = useRef<HTMLSpanElement>(null);
-  const sags = useRef<(HTMLElement | null)[]>([]);
+  const flags = useRef<(HTMLSpanElement | null)[]>([]);
+  const sag = useRef<HTMLElement>(null);
   const load = useRef<HTMLElement>(null);
+  const state = useRef<HTMLElement>(null);
   const shown = useRef({ sag: SAG, load: LOADS });
+  const phase = useRef(0);
   // What the page last asked for, for a scene that arrives after it.
   const asked = useRef<SpanState>({ station: 0, drift: 0 });
-  // The mark is drawn over the stage, which is over the page: it hangs from the document's body while the scene runs.
+  // The mark and the flags are drawn over the stage, which is over the page: they hang from the document's body while the scene runs.
   const [live, setLive] = useState(false);
 
   const draw = useCallback((marks: SpanMarks) => {
-    const el = mark.current;
-    if (el) {
-      // Near the right edge of the screen its reading stands on the other side of the mark.
-      el.toggleAttribute("data-flip", marks.x > window.innerWidth - 130);
-      el.style.transform = `translate3d(${marks.x.toFixed(1)}px, ${marks.y.toFixed(1)}px, 0)`;
-      el.style.opacity = marks.shown.toFixed(2);
-    }
+    /** Puts a label on its point of the bridge. One past `flip` across the screen reads on the point's other side. */
+    const place = (el: HTMLElement | null, at: Spot, flip: number) => {
+      if (!el) return;
+      el.toggleAttribute("data-flip", at.x > flip);
+      el.style.transform = `translate3d(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px, 0)`;
+      el.style.opacity = at.shown.toFixed(2);
+    };
+    place(mark.current, marks, window.innerWidth - 130);
+    marks.ends.forEach((end, i) => {
+      place(flags.current[i], end, window.innerWidth / 2);
+      // Seen along its length the bridge's far end is behind its middle: a flag that would stand on the mark is not flown.
+      const el = flags.current[i];
+      if (el && Math.abs(end.x - marks.x) < 110 && Math.abs(end.y - marks.y) < 46) el.style.opacity = "0";
+    });
     if (marks.sag !== shown.current.sag) {
       shown.current.sag = marks.sag;
-      for (const node of sags.current) if (node) node.textContent = String(marks.sag).padStart(2, "0");
+      if (sag.current) sag.current.textContent = String(marks.sag).padStart(2, "0");
     }
     if (marks.load !== shown.current.load) {
       shown.current.load = marks.load;
@@ -80,6 +91,13 @@ export function SpanWorld({ rtl, labels }: { rtl: boolean; labels: Labels }) {
     },
     [draw],
   );
+
+  // The mark and the flags arrive with the scene, after the page has been read some way: they say what is so now.
+  useEffect(() => {
+    if (!live) return;
+    shown.current = { sag: NaN, load: NaN };
+    if (state.current) state.current.textContent = labels.phases[phase.current];
+  }, [live, labels.phases]);
 
   useEffect(() => {
     const page = root.current?.closest<HTMLElement>("article");
@@ -119,11 +137,18 @@ export function SpanWorld({ rtl, labels }: { rtl: boolean; labels: Labels }) {
         station = key + ((next?.key ?? key) - key) * (next ? Math.min(1, Math.max(0, gone)) : 0);
       });
       for (const { el, from, to } of lit) el.toggleAttribute("data-active", station >= from && station < to);
+      // The state the bridge is in, for the flag that names it.
+      phase.current = Math.max(0, PHASE_FROM.findLastIndex((from) => station >= from));
+      const name = labels.phases[phase.current];
+      if (state.current && state.current.textContent !== name) state.current.textContent = name;
 
-      // The mark belongs to the bridge: it goes when the bridge has left the screen.
-      mark.current?.toggleAttribute("data-away", box.bottom < 80 || box.top > screen - 80);
+      // What stands on the bridge goes when the bridge has left the screen.
+      const away = box.bottom < 80 || box.top > screen - 80;
+      for (const el of [mark.current, ...flags.current]) el?.toggleAttribute("data-away", away);
 
-      asked.current = { station, drift: window.scrollY / Math.max(1, screen) };
+      // The bridge is composed in the room this box gives it, under the heads of its flags.
+      const room = box.height - FLAGS;
+      asked.current = { station, drift: window.scrollY / Math.max(1, screen), room };
       view.current?.set(asked.current);
     };
     const queue = () => {
@@ -143,17 +168,7 @@ export function SpanWorld({ rtl, labels }: { rtl: boolean; labels: Labels }) {
       beside.removeEventListener("change", layout);
       window.removeEventListener("scroll", queue);
     };
-  }, []);
-
-  const sag = (i: number) => (
-    <b
-      ref={(node) => {
-        sags.current[i] = node;
-      }}
-    >
-      {String(SAG).padStart(2, "0")}
-    </b>
-  );
+  }, [labels.phases]);
 
   return (
     <div ref={root} className="spn-world" aria-hidden>
@@ -161,36 +176,35 @@ export function SpanWorld({ rtl, labels }: { rtl: boolean; labels: Labels }) {
       <StageView className="spn-world__stage" load={factory} onView={onView} poster={<SpanPoster />} />
       {live
         ? createPortal(
-            <span ref={mark} className="spn-code spn-mark" aria-hidden data-rtl={rtl || undefined}>
-              <i />
-              <span>
-                {labels.sag} {sag(1)}
+            <div className="spn-code spn-marks" aria-hidden data-rtl={rtl || undefined}>
+              <span ref={mark} className="spn-mark">
+                <i />
+                <span>
+                  {labels.sag} <b ref={sag}>{String(SAG).padStart(2, "0")}</b>
+                </span>
               </span>
-            </span>,
+              <span
+                ref={(node) => {
+                  flags.current[0] = node;
+                }}
+                className="spn-flag"
+              >
+                <b ref={state}>{labels.phases[0]}</b>
+              </span>
+              <span
+                ref={(node) => {
+                  flags.current[1] = node;
+                }}
+                className="spn-flag"
+              >
+                <span>
+                  {labels.load} <b ref={load}>{String(LOADS).padStart(2, "0")}</b>
+                </span>
+              </span>
+            </div>,
             document.body,
           )
         : null}
-      {/* The strip along the band's top: what the scene is, the state the bridge is in, and its two readings. */}
-      <div className="spn-world__bar">
-        <p className="spn-code spn-world__system">
-          {labels.system} / {labels.name}
-        </p>
-        <ol className="spn-code spn-phases">
-          {labels.phases.map((name, i) => (
-            <li key={name} data-spn-lit={`${PHASE_FROM[i]},${PHASE_FROM[i + 1] ?? 99}`} data-active={i === 0 || undefined}>
-              {name}
-            </li>
-          ))}
-        </ol>
-        <p className="spn-code spn-world__readings">
-          <span>
-            {labels.load} <b ref={load}>{String(LOADS).padStart(2, "0")}</b>
-          </span>
-          <span>
-            {labels.sag} {sag(0)}
-          </span>
-        </p>
-      </div>
     </div>
   );
 }
