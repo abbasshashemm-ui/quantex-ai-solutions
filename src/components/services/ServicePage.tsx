@@ -4,10 +4,12 @@ import { ServiceDetailSection } from "@/components/sections/ServiceDetailSection
 import { getServiceCopy, type PageLocale, type ServiceCopy } from "@/lib/services/copy";
 import type { Service } from "@/lib/services/data";
 import { AutomationPage } from "./automation/AutomationPage";
+import { ChatbotsPage } from "./chatbots/ChatbotsPage";
 
 /** Services with a page of their own, in every language. The rest use the shared service page. */
 const OWN_PAGES: Record<string, ComponentType<{ copy: ServiceCopy }>> = {
   "business-process-automation": AutomationPage,
+  "custom-intelligent-chatbots": ChatbotsPage,
 };
 
 export function ServicePage({ locale, service }: { locale: PageLocale; service: Service }) {

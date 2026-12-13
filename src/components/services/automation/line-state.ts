@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { shared } from "../shared-value";
 
 /**
  * What the parts of the automation page share: whether its demo line is
@@ -30,27 +31,6 @@ export function useLineStopped() {
 export function setLineStopped(value: boolean) {
   stopped = value;
   listeners.forEach((fn) => fn());
-}
-
-/** A value some part of the page sets and others follow, without rendering. */
-function shared<T>(first: T) {
-  let value = first;
-  const followers = new Set<(value: T) => void>();
-  return {
-    set: (next: T) => {
-      if (next === value) return;
-      value = next;
-      followers.forEach((fn) => fn(value));
-    },
-    /** Calls `fn` with the value now and whenever it changes; returns how to stop. */
-    follow: (fn: (value: T) => void) => {
-      followers.add(fn);
-      fn(value);
-      return () => {
-        followers.delete(fn);
-      };
-    },
-  };
 }
 
 /** Where the page is along the line (see BEAT). */
