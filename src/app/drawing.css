@@ -1,0 +1,522 @@
+/* ——— Custom software: the page as an engineering drawing, under its assembly ——— */
+.dwg-page {
+  --pad: clamp(1rem, 5vw, 5rem);
+  --hair: rgb(255 255 255 / 0.14);
+  --hair-strong: rgb(255 255 255 / 0.32);
+  --ground: #161616;
+  /* Where the site's header ends (the page measures it). */
+  --head: 4.75rem;
+  /* The view: a band across the top of the page, header included. */
+  --band: calc(var(--head) + clamp(14rem, 43svh, 30rem));
+  position: relative;
+  color: var(--foreground);
+}
+
+.dwg-code,
+:root .dwg-page h2.dwg-code.dwg-code {
+  font: 500 0.6875rem/1.5 var(--font-plex-mono), ui-monospace, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.dwg-h2 {
+  font-size: clamp(2.4rem, 4.6vw, 4.25rem);
+  line-height: 1;
+  text-wrap: balance;
+}
+
+/*
+ * The view. The site's stage draws the assembly over the page, so the page passes under the band it
+ * is held in: a curtain the colour of the page hides the words there. The band keeps its own height
+ * in the page and the opening screen is drawn up over it, so it leaves with the page's end.
+ */
+.dwg-world {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  height: var(--band);
+  pointer-events: none;
+}
+.dwg-world + .dwg-hero {
+  margin-top: calc(-1 * var(--band));
+}
+.dwg-world__curtain {
+  position: absolute;
+  inset: 0 0 -1.5rem;
+  background: linear-gradient(var(--ground) calc(100% - 1.5rem), transparent);
+}
+.dwg-world .dwg-world__stage {
+  position: absolute;
+  inset: var(--head) 0 0;
+}
+.dwg-world__poster {
+  width: min(86%, 60rem);
+  max-height: 62%;
+  color: var(--foreground);
+}
+
+/* The sheet's corners, and the rule the view stands on. */
+.dwg-world__frame {
+  position: absolute;
+  inset: calc(var(--head) + 0.75rem) var(--pad) 0;
+  --c: var(--hair-strong);
+  border-bottom: 1px solid var(--hair);
+  background:
+    linear-gradient(var(--c), var(--c)) top left / 14px 1px,
+    linear-gradient(var(--c), var(--c)) top left / 1px 14px,
+    linear-gradient(var(--c), var(--c)) top right / 14px 1px,
+    linear-gradient(var(--c), var(--c)) top right / 1px 14px;
+  background-repeat: no-repeat;
+}
+
+/* What the sheet says about itself: its drawing, its number and name, its scale. */
+.dwg-world__system,
+.dwg-world__count,
+.dwg-world__scale {
+  position: absolute;
+  margin: 0;
+  white-space: nowrap;
+}
+.dwg-world__system {
+  top: calc(var(--head) + 1.35rem);
+  inset-inline-start: calc(var(--pad) + 0.85rem);
+}
+/* How many of the six parts are built so far. */
+.dwg-world__count {
+  top: calc(var(--head) + 1.35rem);
+  inset-inline-end: calc(var(--pad) + 0.85rem);
+  color: rgb(255 255 255 / 0.82);
+}
+.dwg-world__scale {
+  bottom: 0.6rem;
+  inset-inline-end: calc(var(--pad) + 0.85rem);
+}
+/* On the parts' sheet a wide page stands their numbers along the foot of the view. */
+.dwg-world[data-sheet="2"] .dwg-world__scale {
+  opacity: 0;
+}
+
+/* What is hung on the assembly: the parts' numbers and their ties, and the dimension lines. */
+.dwg-world__stage:not([data-live]) > :is(.dwg-world__lines, .dwg-world__items, .dwg-world__dim) {
+  display: none;
+}
+.dwg-world__lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: rgb(255 255 255 / 0.5);
+  stroke-width: 1;
+}
+.dwg-world__leaders {
+  stroke: rgb(255 255 255 / 0.3);
+}
+.dwg-world__items {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.dwg-world[data-sheet="2"] .dwg-world__items {
+  opacity: 1;
+  transition-delay: 0.25s;
+}
+.dwg-world__items li,
+.dwg-world__dim {
+  position: absolute;
+  top: 0;
+  left: 0;
+  translate: -50% -50%;
+  font: 500 0.625rem/1.3 var(--font-plex-mono), ui-monospace, monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.86);
+  will-change: transform;
+}
+.dwg-world__dim {
+  translate: -50% 0;
+  text-align: center;
+  text-wrap: balance;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.dwg-world__dim[data-on] {
+  opacity: 1;
+  transition-delay: 0.3s;
+}
+.dwg-world__ruled {
+  transition: opacity 0.4s ease;
+}
+.dwg-world:not([data-sheet="1"], [data-sheet="5"]) .dwg-world__ruled {
+  opacity: 0;
+}
+.dwg-world__dim [data-when="approval"],
+.dwg-world[data-sheet="5"] .dwg-world__dim [data-when="elevation"] {
+  display: none;
+}
+.dwg-world[data-sheet="5"] .dwg-world__dim [data-when="approval"] {
+  display: inline;
+}
+
+/* The opening screen: the service's name, under the view. */
+.dwg-hero {
+  display: grid;
+  align-content: start;
+  gap: 1.25rem;
+  min-height: 100svh;
+  padding: calc(var(--band) + 1rem) var(--pad) 5rem;
+}
+.dwg-hero__name {
+  margin-top: 0.35rem;
+  /* No taller than the screen can spare under the view, for a name that takes two lines. */
+  font-size: clamp(2.75rem, min(12.5vw, 11svh), 7.5rem);
+  line-height: 0.92;
+}
+.dwg-hero__lede {
+  max-width: 34rem;
+  font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
+  line-height: 1.5;
+  color: rgb(255 255 255 / 0.84);
+}
+.dwg-hero .answer-note {
+  margin-top: 1.25rem;
+}
+.dwg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+
+/* A sheet: its number and name on a ruled line, then its title and what it holds. */
+.dwg-sheet {
+  padding: 0 var(--pad) clamp(4.5rem, 12vh, 8rem);
+  /* A sheet a link jumps to stops under the view, not behind it. */
+  scroll-margin-top: var(--band);
+}
+.dwg-sheet__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-block: 0.7rem;
+  border-top: 1px solid var(--hair-strong);
+  border-bottom: 1px solid var(--hair);
+}
+.dwg-sheet__head > :last-child {
+  color: rgb(255 255 255 / 0.82);
+}
+.dwg-sheet__body {
+  display: grid;
+  gap: clamp(1.5rem, 4vh, 2.5rem);
+  padding-top: clamp(1.75rem, 5vh, 3.25rem);
+}
+.dwg-lead {
+  max-width: 40rem;
+  font-size: clamp(1.125rem, 1.7vw, 1.375rem);
+  line-height: 1.5;
+  color: rgb(255 255 255 / 0.88);
+}
+
+/* Notes, numbered as a drawing numbers them. */
+.dwg-notes__title {
+  margin-top: 2rem;
+}
+.dwg-notes {
+  max-width: 40rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: note;
+  border-top: 1px solid var(--hair);
+}
+.dwg-notes li {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  padding-block: 0.7rem;
+  border-bottom: 1px solid var(--hair);
+  line-height: 1.5;
+  color: rgb(255 255 255 / 0.84);
+  counter-increment: note;
+}
+.dwg-notes li::before {
+  content: counter(note) ".";
+  font: 500 0.6875rem/2.2 var(--font-plex-mono), ui-monospace, monospace;
+  color: var(--muted);
+}
+
+/* The parts list: what you get, one part each. */
+.dwg-parts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--hair);
+}
+.dwg-parts li {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: baseline;
+  padding-block: 0.95rem;
+  border-bottom: 1px solid var(--hair);
+}
+.dwg-parts__text {
+  line-height: 1.5;
+  color: rgb(255 255 255 / 0.88);
+}
+
+/* The sequence: one operation at a time, the one being read lit. */
+.dwg-ops {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dwg-ops li {
+  display: grid;
+  gap: 0.35rem;
+  padding-block: clamp(1.75rem, 7vh, 3.5rem);
+  border-top: 1px solid var(--hair);
+  transition: opacity 0.4s ease;
+}
+.dwg-ops li:last-child {
+  border-bottom: 1px solid var(--hair);
+}
+.dwg-page:has(.dwg-world__stage[data-live]) .dwg-ops li:not([data-active]) {
+  opacity: 0.42;
+}
+.dwg-ops__name {
+  font-family: var(--font-serif), serif;
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  font-weight: 400;
+  line-height: 1.05;
+}
+.dwg-ops p {
+  max-width: 34rem;
+  line-height: 1.55;
+  color: rgb(255 255 255 / 0.84);
+}
+
+/* As built: a piece of recent work, as a figure of the drawing. */
+.dwg-figure {
+  margin: 0;
+}
+.dwg-figure__plate {
+  position: relative;
+  padding: 0.6rem;
+  --c: var(--hair-strong);
+  background:
+    linear-gradient(var(--c), var(--c)) top left / 14px 1px,
+    linear-gradient(var(--c), var(--c)) top left / 1px 14px,
+    linear-gradient(var(--c), var(--c)) top right / 14px 1px,
+    linear-gradient(var(--c), var(--c)) top right / 1px 14px,
+    linear-gradient(var(--c), var(--c)) bottom left / 14px 1px,
+    linear-gradient(var(--c), var(--c)) bottom left / 1px 14px,
+    linear-gradient(var(--c), var(--c)) bottom right / 14px 1px,
+    linear-gradient(var(--c), var(--c)) bottom right / 1px 14px;
+  background-repeat: no-repeat;
+}
+.dwg-figure__plate img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.dwg-figure__note {
+  position: absolute;
+  inset-block-end: 1.1rem;
+  inset-inline-end: 1.1rem;
+  padding: 0.2rem 0.5rem;
+  background: rgb(22 22 22 / 0.82);
+  color: rgb(255 255 255 / 0.86);
+}
+.dwg-figure figcaption {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.25rem 1rem;
+  align-items: baseline;
+  margin-top: 0.9rem;
+}
+.dwg-figure__name {
+  font-family: var(--font-serif), serif;
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+.dwg-figure__text {
+  grid-column: 1 / -1;
+  max-width: 40rem;
+  line-height: 1.5;
+  color: rgb(255 255 255 / 0.78);
+}
+
+/* The other services, as the drawing register. */
+.dwg-register {
+  padding: clamp(3rem, 8vw, 5rem) var(--pad) clamp(4rem, 8vw, 6rem);
+  border-top: 1px solid var(--hair-strong);
+}
+.dwg-register ol {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--hair);
+}
+.dwg-register__link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.15rem 1.5rem;
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--hair);
+  color: inherit;
+  text-decoration: none;
+}
+.dwg-register__link > .dwg-code {
+  grid-column: 1 / -1;
+}
+.dwg-register__name {
+  font-family: var(--font-serif), serif;
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  line-height: 1.1;
+}
+.dwg-register__tagline {
+  grid-column: 1;
+  color: var(--muted);
+}
+.dwg-register__arrow {
+  grid-row: 2 / span 2;
+  grid-column: 2;
+  align-self: center;
+  transition: translate 0.3s ease;
+}
+.dwg-register__link:hover .dwg-register__arrow {
+  translate: 0.35rem 0;
+}
+.rtl-page .dwg-register__link:hover .dwg-register__arrow {
+  translate: -0.35rem 0;
+}
+
+/* A narrow page: the view is shorter, so the way in stays clear of what is fixed at the foot of the screen,
+   and the drawing gives its number alone, since its name would run into the count beside it. */
+@media (max-width: 479px) {
+  .dwg-page {
+    --band: calc(var(--head) + clamp(13rem, 37svh, 30rem));
+  }
+  .dwg-world__name {
+    display: none;
+  }
+}
+
+@media (min-width: 640px) {
+  .dwg-parts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2rem;
+  }
+}
+
+/* A wide page: a sheet's title stands beside what it holds, and the parts list is six columns, each under its own part. */
+@media (min-width: 1024px) {
+  .dwg-page {
+    --band: calc(var(--head) + clamp(15rem, 46svh, 32rem));
+  }
+  .dwg-hero {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: end;
+    column-gap: clamp(2rem, 5vw, 5rem);
+    padding-top: calc(var(--band) + 0.5rem);
+  }
+  .dwg-hero__words {
+    padding-bottom: 0.6rem;
+  }
+  .dwg-hero .answer-note {
+    margin-top: 1rem;
+  }
+  .dwg-sheet {
+    min-height: calc(100svh - var(--band));
+  }
+  .dwg-sheet__body {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: clamp(2rem, 5vw, 5rem);
+    align-items: start;
+  }
+  .dwg-sheet--parts .dwg-sheet__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dwg-sheet--parts .dwg-h2 {
+    font-size: clamp(2rem, 3vw, 2.75rem);
+  }
+  .dwg-parts {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    column-gap: 0;
+    border-top: 0;
+  }
+  .dwg-parts li {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 0.6rem;
+    padding: 0.2rem 1.1rem 0.5rem;
+    border-bottom: 0;
+    border-inline-start: 1px solid var(--hair);
+  }
+  .dwg-parts li:last-child {
+    border-inline-end: 1px solid var(--hair);
+  }
+  .dwg-parts__text {
+    font-size: 0.9375rem;
+  }
+  .dwg-ops li {
+    grid-template-columns: 5rem minmax(0, 1fr);
+    column-gap: 1rem;
+  }
+  .dwg-ops li > .dwg-code {
+    grid-row: 1 / span 2;
+    padding-top: 0.9rem;
+  }
+  .dwg-ops li > :not(.dwg-code) {
+    grid-column: 2;
+  }
+  .dwg-register__link {
+    grid-template-columns: 6rem minmax(0, 22rem) minmax(0, 1fr) auto;
+    gap: 1.5rem;
+  }
+  .dwg-register__link > .dwg-code,
+  .dwg-register__tagline,
+  .dwg-register__arrow {
+    grid-area: auto;
+  }
+}
+
+/* Without the scene the drawing is a flat side view over the title, and stays there. */
+.dwg-page:has(.dwg-world__stage[data-off]) .dwg-world {
+  position: absolute;
+  inset: 0 0 auto;
+}
+.dwg-page:has(.dwg-world__stage[data-off]) .dwg-world + .dwg-hero {
+  margin-top: 0;
+}
+.dwg-page:has(.dwg-world__stage[data-off]) :is(.dwg-world__curtain, .dwg-world__count) {
+  display: none;
+}
+.dwg-page:has(.dwg-world__stage[data-off]) .dwg-sheet {
+  min-height: 0;
+}
+
+/* Arabic letters join: spacing them out breaks the words apart. */
+.rtl-page :is(.dwg-code, .dwg-world__items li, .dwg-world__dim),
+:root .rtl-page h2.dwg-code.dwg-code {
+  letter-spacing: 0;
+}
+.rtl-page :is(.dwg-ops__name, .dwg-register__name, .dwg-figure__name) {
+  font-family: inherit;
+}
+.rtl-page .dwg-world__dim {
+  font-size: 0.6875rem;
+}
+/* The Arabic display face is wider and taller than the Latin serif. */
+.rtl-page .dwg-hero__name {
+  font-size: clamp(2.4rem, min(8.5vw, 8svh), 5.5rem);
+  line-height: 1.15;
+}
