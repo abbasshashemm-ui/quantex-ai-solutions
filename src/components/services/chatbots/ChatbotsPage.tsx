@@ -6,7 +6,6 @@ import { PRICE_GROUPS_FR } from "@/lib/i18n/pricing-fr";
 import { PRICE_GROUPS } from "@/lib/pricing/data";
 import { PRICE_GROUPS_AR } from "@/lib/pricing/data-ar";
 import { BOOK_MESSAGE, type ServiceCopy } from "@/lib/services/copy";
-import { getRelatedNavServices } from "@/lib/services/nav";
 import { bookCallHref, CONTACT } from "@/lib/site/contact";
 import { TalkChat, TalkComposer, TalkSlot } from "./TalkChat";
 import { TalkWorld } from "./TalkWorld";
@@ -17,9 +16,21 @@ const SLUG = "custom-intelligent-chatbots";
 const COPY = {
   en: {
     system: "SYS-02",
-    balls: ["Question", "Products", "Prices", "Policies", "Answer"],
+    board: {
+      web: "Website",
+      whatsapp: "WhatsApp",
+      products: "Products",
+      prices: "Prices",
+      policies: "Policies",
+      person: "A person",
+      closed: "Not answered",
+      booking: "Booking",
+      crm: "CRM",
+      support: "Support",
+      card: "What it knows",
+      record: "Recorded",
+    },
     typing: "Typing",
-    person: "A person",
     customer: "Customer",
     assistant: "Assistant",
     team: "Quantex · a person",
@@ -36,13 +47,24 @@ const COPY = {
     suggestions: ["Does it speak Arabic?", "Can it take bookings?", "What do you need from me?"],
     error: "The assistant can't answer right now.",
     retry: "Try again",
-    others: "Other conversations",
   },
   ar: {
     system: "SYS-02",
-    balls: ["السؤال", "المنتجات", "الأسعار", "السياسات", "الجواب"],
+    board: {
+      web: "الموقع",
+      whatsapp: "واتساب",
+      products: "المنتجات",
+      prices: "الأسعار",
+      policies: "السياسات",
+      person: "شخص حقيقي",
+      closed: "لا يُجاب",
+      booking: "الحجز",
+      crm: "CRM",
+      support: "الدعم",
+      card: "ما يعرفه",
+      record: "مسجَّلة",
+    },
     typing: "يكتب",
-    person: "شخص حقيقي",
     customer: "العميل",
     assistant: "المساعد",
     team: "كوانتكس · شخص حقيقي",
@@ -59,13 +81,24 @@ const COPY = {
     suggestions: ["هل يتكلم العربية؟", "هل يستطيع أخذ الحجوزات؟", "ماذا تحتاجون مني؟"],
     error: "المساعد لا يستطيع الرد الآن.",
     retry: "حاول مجدداً",
-    others: "محادثات أخرى",
   },
   fr: {
     system: "SYS-02",
-    balls: ["Question", "Produits", "Prix", "Règles", "Réponse"],
+    board: {
+      web: "Site web",
+      whatsapp: "WhatsApp",
+      products: "Produits",
+      prices: "Prix",
+      policies: "Règles",
+      person: "Une personne",
+      closed: "Sans réponse",
+      booking: "Agenda",
+      crm: "CRM",
+      support: "Support",
+      card: "Ce qu'il sait",
+      record: "Journal",
+    },
     typing: "Écrit",
-    person: "Une personne",
     customer: "Client",
     assistant: "Assistant",
     team: "QUANTEX · une personne",
@@ -82,20 +115,24 @@ const COPY = {
     suggestions: ["Parle-t-il arabe ?", "Peut-il prendre des réservations ?", "De quoi avez-vous besoin ?"],
     error: "L'assistant ne peut pas répondre pour le moment.",
     retry: "Réessayer",
-    others: "Autres conversations",
   },
 } as const;
+
+/** Which of the service's deliverables is the way to update what the assistant knows: the board's card lifts out for it. */
+const UPDATE = 4;
 
 const PRICES = { en: PRICE_GROUPS, ar: PRICE_GROUPS_AR, fr: PRICE_GROUPS_FR };
 
 /**
- * AI assistants, as one conversation. A chrome cradle hangs under the header
- * for the whole page: a question knocks one end, the knock passes through what
- * the business knows, and the answer swings out of the other. Under it the
- * page is a customer asking and the assistant answering: what it is, what you
- * get, how it works, what it costs, and last a handover to a person, which is
- * where the page's calls to action are. The bar at the foot of the page asks
- * the site's real assistant, and its answers join the conversation.
+ * AI assistants, as one conversation. A chrome switchboard is held on screen
+ * for the whole page, with everything the service delivers on its face: the
+ * lines in, what the assistant knows, what it does not answer, a person, the
+ * record, and the lines out. Beside it the page is a customer asking and the
+ * assistant answering: what it is, what you get, how it works, what it costs,
+ * and last a handover to a person, which is where the page ends and where its
+ * calls to action are. Each question sends the board's cord to the socket
+ * that answers it. The bar at the foot of the page asks the site's real
+ * assistant, and its answers join the conversation.
  */
 export function ChatbotsPage({ copy }: { copy: ServiceCopy }) {
   const { t, ui, locale, path } = copy;
@@ -104,11 +141,6 @@ export function ChatbotsPage({ copy }: { copy: ServiceCopy }) {
   const back = rtl ? "→" : "←";
   const arrow = rtl ? "←" : "→";
   const prices = PRICES[locale].find((group) => group.serviceSlug === SLUG);
-  const related = getRelatedNavServices(SLUG);
-  const others = [
-    ...related.map((item) => ({ href: path(`/services/${item.slug}`), ...(copy.other(item.slug) ?? item) })),
-    { href: path("/about"), ...ui.aboutLink },
-  ];
 
   /** One exchange: the customer's question as the part's heading, then what the assistant says. */
   const turn = (index: number, children: ReactNode, handover = false) => (
@@ -145,7 +177,7 @@ export function ChatbotsPage({ copy }: { copy: ServiceCopy }) {
         }}
       >
         <div className="talk-body">
-          <TalkWorld rtl={rtl} labels={{ balls: [...words.balls], typing: words.typing, person: words.person }} />
+          <TalkWorld rtl={rtl} labels={words.board} />
 
           <header className="talk-hero">
             <Link href={path("/#solutions")} data-interactive className="page-back">
@@ -193,7 +225,7 @@ export function ChatbotsPage({ copy }: { copy: ServiceCopy }) {
                 </p>
                 <ol className="talk-list">
                   {t.deliverables.map((item, i) => (
-                    <li key={item}>
+                    <li key={item} data-talk-update={i === UPDATE || undefined}>
                       <span className="talk-code">{String(i + 1).padStart(2, "0")}</span>
                       <span>{item}</span>
                     </li>
@@ -299,25 +331,6 @@ export function ChatbotsPage({ copy }: { copy: ServiceCopy }) {
 
           <TalkComposer />
         </div>
-
-        <nav className="talk-others" aria-labelledby="talk-others">
-          <h2 id="talk-others" className="talk-code">
-            {words.others}
-          </h2>
-          <ul>
-            {others.map((item) => (
-              <li key={item.href}>
-                <Link href={item.href} data-interactive className="talk-others__link">
-                  <span className="talk-others__name">{item.label}</span>
-                  <span className="talk-others__last">{item.tagline}</span>
-                  <span aria-hidden className="talk-others__arrow">
-                    {arrow}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
       </TalkChat>
     </article>
   );
