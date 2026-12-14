@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import { StageView } from "@/components/stage/StageView";
 import type { View } from "@/components/stage/stage";
-import { BUILT, GAP, PARTS } from "@/components/stage/drawing-parts";
+import { BUILT, HIGH, PARTS, SCREEN, WIDE as ACROSS } from "@/components/stage/drawing-parts";
 import type { DrawingMarks, DrawingRoom, DrawingState, DrawingView } from "@/components/stage/drawing-view";
 
 /** From this width the parts list is six columns under the view, each under its own part. */
@@ -27,22 +27,23 @@ type Labels = {
 
 /** What the assembly shows on each sheet; the sequence's four operations each have their own. */
 function stateFor(sheet: number, op: number, through: number, drift: number, pitch = 0, middle = 0): DrawingState {
-  const still = { flat: 0, pitch: 0, middle: 0, spin: false, drift };
-  if (sheet === SHEET.arrangement) return { ...still, explode: 0.28, made: BUILT };
-  if (sheet === SHEET.elevation) return { ...still, flat: 1, explode: 0, made: BUILT };
+  const still = { flat: 0, front: 0, pitch: 0, middle: 0, on: false, shows: 0, drift };
+  if (sheet === SHEET.arrangement) return { ...still, explode: 0.4, made: BUILT };
+  if (sheet === SHEET.elevation) return { ...still, flat: 1, explode: 0.5, made: BUILT };
   if (sheet === SHEET.parts) return { ...still, explode: 1, made: PARTS.length, pitch, middle };
   if (sheet === SHEET.sequence) {
-    // Measured: every part back on the drawing. A first part or two built and tried. The rest built, closing up. Then it runs.
+    // Measured: every part back on the drawing. A first part or two built and tried. The rest built, closing up. Then it is switched on.
     if (op <= 0) return { ...still, explode: 1, made: 0 };
     if (op === 1) return { ...still, explode: 0.85, made: 2 };
     if (op === 2) {
       const done = Math.min(1, through * 1.3);
       return { ...still, explode: 0.85 - 0.55 * done, made: 2 + (PARTS.length - 2) * done };
     }
-    return { ...still, explode: 0, made: PARTS.length, spin: true };
+    return { ...still, explode: 0, made: PARTS.length, on: true };
   }
-  if (sheet === SHEET.built) return { ...still, explode: 0, made: PARTS.length };
-  return { ...still, flat: 1, explode: 0, made: PARTS.length };
+  // Built, it is turned to the reader with recent work on its screen; for approval it is square on, under its dimension line.
+  if (sheet === SHEET.built) return { ...still, explode: 0, made: PARTS.length, on: true, front: 0.6, shows: 1 };
+  return { ...still, explode: 0, made: PARTS.length, on: true, front: 1 };
 }
 
 /**
@@ -50,9 +51,10 @@ function stateFor(sheet: number, op: number, through: number, drift: number, pit
  * top of the page, and what a drawing hangs on it. Which sheet of the page is
  * being read decides how the assembly is shown: partly built, flat as an
  * elevation with its dimension lines, apart with its parts numbered, built
- * step by step, and whole.
+ * step by step, and whole, with `shot` (a picture of recent work) on its
+ * screen.
  */
-export function DrawingWorld({ rtl, labels }: { rtl: boolean; labels: Labels }) {
+export function DrawingWorld({ rtl, labels, shot }: { rtl: boolean; labels: Labels; shot?: string }) {
   const root = useRef<HTMLDivElement>(null);
   const view = useRef<DrawingView | null>(null);
   const items = useRef<(HTMLLIElement | null)[]>([]);
@@ -73,62 +75,65 @@ export function DrawingWorld({ rtl, labels }: { rtl: boolean; labels: Labels }) 
     height: 0,
   });
 
-  const draw = useCallback((marks: DrawingMarks) => {
-    const { sheet, wide, columns, height } = asked.current;
-    const made = Math.floor(marks.made + 0.02);
-    if (made !== counted.current && count.current) {
-      counted.current = made;
-      count.current.textContent = String(made);
-    }
-
-    // The parts' numbers: on a wide page along the foot of the view, each over its column and tied to its part; otherwise by the part.
-    const shelf = wide && columns.length === marks.parts.length;
-    let ties = "";
-    marks.parts.forEach((part, i) => {
-      const el = items.current[i];
-      if (!el) return;
-      const x = shelf ? columns[i] : part.x + part.r * 0.25;
-      const y = shelf ? height - 13 : part.y - part.r - 13;
-      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
-      if (shelf) ties += `M${part.x.toFixed(1)} ${(part.y + part.r * 0.4).toFixed(1)}L${x.toFixed(1)} ${(height - 26).toFixed(1)}`;
-    });
-    leaders.current?.setAttribute("d", sheet === SHEET.parts ? ties : "");
-
-    // The dimension lines under a flat view: two halves and the whole, or the whole alone once it is all built.
-    const flat = sheet === SHEET.elevation || sheet === SHEET.approval;
-    const spans: [from: number, to: number, tier: number][] =
-      sheet === SHEET.elevation
-        ? [
-            [marks.start, marks.split, 0],
-            [marks.split, marks.end, 0],
-            [marks.start, marks.end, 1],
-          ]
-        : [
-            [0, 0, 0],
-            [0, 0, 0],
-            [marks.start, marks.end, 0],
-          ];
-    let ruled = "";
-    spans.forEach(([from, to, tier], i) => {
-      const el = dims.current[i];
-      const length = Math.abs(to - from);
-      if (el) {
-        el.style.transform = `translate3d(${((from + to) / 2).toFixed(1)}px, ${(marks.bottom + 14 + tier * 26).toFixed(1)}px, 0)`;
-        el.style.width = `${Math.max(0, length - 14).toFixed(0)}px`;
-        el.toggleAttribute("data-on", flat && length > 1);
+  const draw = useCallback(
+    (marks: DrawingMarks) => {
+      const { sheet, wide, columns, height } = asked.current;
+      const made = Math.floor(marks.made + 0.02);
+      if (made !== counted.current && count.current) {
+        counted.current = made;
+        count.current.textContent = String(made);
       }
-      if (!flat || length <= 1) return;
-      const y = marks.bottom + 30 + tier * 26;
-      for (const x of [from, to]) {
-        // A line down from the part to the dimension, and the stroke that ends the dimension there.
-        ruled += `M${x.toFixed(1)} ${(marks.bottom + 6 + tier * 26).toFixed(1)}V${(y + 5).toFixed(1)}M${(x - 3.5).toFixed(1)} ${(y + 3.5).toFixed(1)}l7 -7`;
-      }
-      ruled += `M${from.toFixed(1)} ${y.toFixed(1)}H${to.toFixed(1)}`;
-    });
-    lines.current?.setAttribute("d", ruled);
-  }, []);
 
-  const load = useCallback(() => import("@/components/stage/drawing-view").then((m) => m.drawingView({ rtl })), [rtl]);
+      // The parts' numbers: on a wide page along the foot of the view, each over its column and tied to its part; otherwise over the part's free corner.
+      const shelf = wide && columns.length === marks.parts.length;
+      let ties = "";
+      marks.parts.forEach((part, i) => {
+        const el = items.current[i];
+        if (!el) return;
+        const x = shelf ? columns[i] : part.cornerX + (rtl ? -6 : 6);
+        const y = shelf ? height - 13 : part.cornerY - 10;
+        el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+        if (shelf) ties += `M${part.x.toFixed(1)} ${(part.y + part.r * 0.4).toFixed(1)}L${x.toFixed(1)} ${(height - 26).toFixed(1)}`;
+      });
+      leaders.current?.setAttribute("d", sheet === SHEET.parts ? ties : "");
+
+      // The dimension lines under a view that is square on: two halves and the whole from the side, or the whole alone from the front once it is all built.
+      const flat = sheet === SHEET.elevation || sheet === SHEET.approval;
+      const spans: [from: number, to: number, tier: number][] =
+        sheet === SHEET.elevation
+          ? [
+              [marks.start, marks.split, 0],
+              [marks.split, marks.end, 0],
+              [marks.start, marks.end, 1],
+            ]
+          : [
+              [0, 0, 0],
+              [0, 0, 0],
+              [marks.start, marks.end, 0],
+            ];
+      let ruled = "";
+      spans.forEach(([from, to, tier], i) => {
+        const el = dims.current[i];
+        const length = Math.abs(to - from);
+        if (el) {
+          el.style.transform = `translate3d(${((from + to) / 2).toFixed(1)}px, ${(marks.bottom + 14 + tier * 26).toFixed(1)}px, 0)`;
+          el.style.width = `${Math.max(0, length - 14).toFixed(0)}px`;
+          el.toggleAttribute("data-on", flat && length > 1);
+        }
+        if (!flat || length <= 1) return;
+        const y = marks.bottom + 30 + tier * 26;
+        for (const x of [from, to]) {
+          // A line down from the part to the dimension, and the stroke that ends the dimension there.
+          ruled += `M${x.toFixed(1)} ${(marks.bottom + 6 + tier * 26).toFixed(1)}V${(y + 5).toFixed(1)}M${(x - 3.5).toFixed(1)} ${(y + 3.5).toFixed(1)}l7 -7`;
+        }
+        ruled += `M${from.toFixed(1)} ${y.toFixed(1)}H${to.toFixed(1)}`;
+      });
+      lines.current?.setAttribute("d", ruled);
+    },
+    [rtl],
+  );
+
+  const load = useCallback(() => import("@/components/stage/drawing-view").then((m) => m.drawingView({ rtl, shot })), [rtl, shot]);
   const onView = useCallback(
     (next: View | null) => {
       const drawing = next as DrawingView | null;
@@ -196,12 +201,12 @@ export function DrawingWorld({ rtl, labels }: { rtl: boolean; labels: Labels }) 
       const pitch = across.length > 1 ? Math.abs(last - first) / (across.length - 1) : 0;
       const state = stateFor(sheet, op, through, window.scrollY / Math.max(1, screen), pitch, (first + last) / 2);
       const side = Math.max(20, stage.clientWidth * 0.05);
-      const flat = state.flat > 0.5;
+      const flat = state.flat > 0.5 || state.front > 0.9;
       const room: DrawingRoom = {
         // The parts' numbers stand over them where they are not along the foot of the view.
         top: sheet === SHEET.parts && !asked.current.wide ? 64 : 44,
         right: side,
-        // Under a flat view its dimension lines; under the parts, on a wide page, their numbers.
+        // Under a view that is square on its dimension lines; under the parts, on a wide page, their numbers.
         bottom: flat ? (sheet === SHEET.elevation ? 86 : 60) : sheet === SHEET.parts && asked.current.wide ? 46 : 26,
         left: side,
       };
@@ -282,31 +287,48 @@ export function DrawingWorld({ rtl, labels }: { rtl: boolean; labels: Labels }) 
   );
 }
 
-/** The assembly's side view, drawn flat: shown until the scene runs, and where it cannot. */
+/** The assembly a little apart, drawn flat: shown until the scene runs, and where it cannot. */
 function DrawingPoster({ rtl }: { rtl: boolean }) {
-  const unit = 100;
-  const pad = 60;
-  const middle = 100;
-  const starts = PARTS.map((_, i) => PARTS.slice(0, i).reduce((sum, part) => sum + part.length + GAP * 0.28, 0));
-  const total = starts[PARTS.length - 1] + PARTS[PARTS.length - 1].length;
-  const width = total * unit + pad * 2;
-  const x = (along: number) => pad + along * unit;
+  const unit = 150;
+  // Each part stands this far behind the one before it, across and up the sheet.
+  const step = { x: 54, y: -15 };
+  const last = PARTS.length - 1;
+  const width = ACROSS * unit + step.x * last + 24;
+  const height = HIGH * unit - step.y * last + 24;
   return (
     <svg
-      viewBox={`0 0 ${width} ${middle * 2}`}
+      viewBox={`0 0 ${width} ${height}`}
       className="dwg-world__poster"
-      fill="none"
+      fill="var(--ground, #161616)"
       stroke="currentColor"
       style={rtl ? { transform: "scaleX(-1)" } : undefined}
     >
-      <line x1="10" y1={middle} x2={width - 10} y2={middle} strokeOpacity="0.4" strokeDasharray="18 6 3 6" />
-      {PARTS.map((part, i) => (
-        <g key={i} strokeOpacity={i < BUILT ? 0.9 : 0.5} strokeWidth={i < BUILT ? 1.6 : 1}>
-          {part.outline.map(([from, to, radius]) => (
-            <rect key={from} x={x(starts[i] + from)} y={middle - radius * unit} width={(to - from) * unit} height={radius * 2 * unit} />
-          ))}
-        </g>
-      ))}
+      {/* From the last part forward, so each hides what is behind it. */}
+      {PARTS.map((_, at) => {
+        const i = last - at;
+        const x = 12 + step.x * i;
+        const y = height - 12 - HIGH * unit + step.y * i;
+        return (
+          <g key={i} strokeOpacity={i < BUILT ? 0.9 : 0.5} strokeWidth={i < BUILT ? 1.6 : 1}>
+            <rect x={x} y={y} width={ACROSS * unit} height={HIGH * unit} rx={0.085 * unit} />
+            {i === 0 ? (
+              <g strokeWidth="1" strokeOpacity="0.7">
+                <rect x={x + 0.05 * unit} y={y + 0.05 * unit} width={(ACROSS - 0.1) * unit} height={(HIGH - 0.1) * unit} rx={0.04 * unit} />
+                {SCREEN.map(([sx, sy, w, h]) => (
+                  <rect
+                    key={`${sx} ${sy}`}
+                    x={x + (ACROSS / 2 + sx - w / 2) * unit}
+                    y={y + (HIGH / 2 - sy - h / 2) * unit}
+                    width={w * unit}
+                    height={h * unit}
+                    rx={Math.min(w, h) * (w === h ? 0.5 : 0.3) * unit}
+                  />
+                ))}
+              </g>
+            ) : null}
+          </g>
+        );
+      })}
     </svg>
   );
 }
