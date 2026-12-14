@@ -238,8 +238,6 @@ export function ProjectReel({ projects, locale = "en" }: { projects: Project[]; 
       ref={root}
       className={`reel${live ? " is-live" : ""}`}
       aria-label={copy.label}
-      data-land="screen"
-      data-land-fill="0.4"
     >
       <div className="reel__stage" data-reel-stage>
         <ul className="reel__track">

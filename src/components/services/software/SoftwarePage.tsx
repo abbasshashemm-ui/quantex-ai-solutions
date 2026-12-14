@@ -8,7 +8,6 @@ import { CUSTOM_SCOPES } from "@/lib/pricing/data";
 import { CUSTOM_SCOPES_AR } from "@/lib/pricing/data-ar";
 import { PROJECTS, SERVICE_PROJECT_IDS } from "@/lib/projects/data";
 import { BOOK_MESSAGE, type ServiceCopy } from "@/lib/services/copy";
-import { getRelatedNavServices } from "@/lib/services/nav";
 import { bookCallHref, CONTACT } from "@/lib/site/contact";
 import { DrawingWorld } from "./DrawingWorld";
 
@@ -29,8 +28,6 @@ const COPY = {
     work: "Recent work",
     figure: "Fig. 1",
     sample: "Sample data",
-    register: "Other drawings",
-    drawing: "Dwg",
   },
   ar: {
     system: "SYS-04",
@@ -45,8 +42,6 @@ const COPY = {
     work: "من أعمالنا",
     figure: "شكل 1",
     sample: "بيانات تجريبية",
-    register: "مخططات أخرى",
-    drawing: "مخطط",
   },
   fr: {
     system: "SYS-04",
@@ -61,34 +56,27 @@ const COPY = {
     work: "Réalisations",
     figure: "Fig. 1",
     sample: "Données d'exemple",
-    register: "Autres plans",
-    drawing: "Plan",
   },
 } as const;
 
 const SCOPES = { en: CUSTOM_SCOPES, ar: CUSTOM_SCOPES_AR, fr: CUSTOM_SCOPES_FR } as const;
 
 /**
- * Custom software, as an engineering drawing. A six-part assembly is held in
- * a band across the top of the page, and each part of the page is a sheet of
- * its drawing: the general arrangement (half of it built, half still lines),
- * the elevation with its dimension lines, the parts list (what you get, one
- * part each), the sequence (the steps, which build it), the piece as built
- * (recent work) and the approval, where the price and the calls to action are.
+ * Custom software, as an engineering drawing. An application machined in six
+ * parts is held in a band across the top of the page, and each part of the
+ * page is a sheet of its drawing: the general arrangement (half of it built,
+ * half still lines), the elevation with its dimension lines, the parts list
+ * (what you get, one part each), the sequence (the steps, which build it and
+ * switch it on), the piece as built (recent work, on its screen) and the
+ * approval, where the price and the calls to action are. The page ends there.
  */
 export function SoftwarePage({ copy }: { copy: ServiceCopy }) {
   const { t, ui, locale, path } = copy;
   const words = COPY[locale];
   const rtl = copy.dir === "rtl";
   const back = rtl ? "→" : "←";
-  const arrow = rtl ? "←" : "→";
   const scope = SCOPES[locale].find((item) => item.slug === SLUG)?.text;
   const project = PROJECTS.find((item) => item.id === SERVICE_PROJECT_IDS[SLUG]?.[0]);
-  const related = getRelatedNavServices(SLUG);
-  const others = [
-    ...related.map((item) => ({ href: path(`/services/${item.slug}`), ...(copy.other(item.slug) ?? item) })),
-    { href: path("/about"), ...ui.aboutLink },
-  ];
   const notes = [...(scope ? [`${ui.pricingTitle}: ${scope}`] : []), ...ui.facts.map((fact) => `${fact.label}: ${fact.value}`)];
 
   /** One sheet of the drawing: its number and name on a ruled line, then its title beside what it holds. */
@@ -113,6 +101,7 @@ export function SoftwarePage({ copy }: { copy: ServiceCopy }) {
     <article lang={copy.htmlLang} dir={copy.dir} className={`dwg-page${rtl ? " rtl-page" : ""}`}>
       <DrawingWorld
         rtl={rtl}
+        shot={project?.imageSrc}
         labels={{
           system: words.system,
           name: t.label,
@@ -208,10 +197,12 @@ export function SoftwarePage({ copy }: { copy: ServiceCopy }) {
                   quality={70}
                   sizes="(max-width: 1023px) 100vw, 58vw"
                 />
-                {project.sampleData ? <span className="dwg-code dwg-figure__note">{words.sample}</span> : null}
               </div>
               <figcaption>
-                <span className="dwg-code">{words.figure}</span>
+                <span className="dwg-code">
+                  {words.figure}
+                  {project.sampleData ? ` / ${words.sample}` : null}
+                </span>
                 <span className="dwg-figure__name">{project.title}</span>
                 <span className="dwg-code" dir="ltr">
                   {project.url}
@@ -254,28 +245,6 @@ export function SoftwarePage({ copy }: { copy: ServiceCopy }) {
           </div>
         </div>,
       )}
-
-      <nav className="dwg-register" aria-labelledby="dwg-register">
-        <h2 id="dwg-register" className="dwg-code">
-          {words.register}
-        </h2>
-        <ol>
-          {others.map((item, i) => (
-            <li key={item.href}>
-              <Link href={item.href} data-interactive className="dwg-register__link">
-                <span className="dwg-code">
-                  {words.drawing} {String(i + 1).padStart(2, "0")}
-                </span>
-                <span className="dwg-register__name">{item.label}</span>
-                <span className="dwg-register__tagline">{item.tagline}</span>
-                <span aria-hidden className="dwg-register__arrow">
-                  {arrow}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ol>
-      </nav>
     </article>
   );
 }
