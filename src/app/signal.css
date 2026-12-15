@@ -1,4 +1,4 @@
-/* ——— SEO: the page beside its mast, as the signal grows ——— */
+/* ——— SEO: the page beside its reading bench ——— */
 .sig-page {
   --pad: clamp(1rem, 5vw, 5rem);
   --hair: rgb(255 255 255 / 0.14);
@@ -6,8 +6,8 @@
   --ground: #161616;
   /* Where the site's header ends (the page measures it). */
   --head: 4.75rem;
-  /* The mast's band along the foot of a narrow screen. */
-  --band: clamp(13rem, 35svh, 22rem);
+  /* The bench's band along the foot of a narrow screen (bench-view fits itself to the box). */
+  --band: clamp(11rem, min(60vw, 34svh), 20rem);
   position: relative;
   color: var(--foreground);
 }
@@ -31,7 +31,7 @@
 }
 
 /*
- * The mast. The site's stage draws it over the page. On a narrow screen it is held in a band along
+ * The bench. The site's stage draws it over the page. On a narrow screen it is held in a band along
  * the foot of the screen and the page passes behind that band: a curtain the colour of the page hides
  * the words there. It comes last in the page's body, so it stays at the foot of the screen for as long
  * as the body lasts and then leaves with it.
@@ -50,111 +50,74 @@
 }
 .sig-world .sig-world__stage {
   position: absolute;
-  inset: 1.6rem 0 0;
+  inset: 0;
 }
 .sig-world__poster {
-  height: 92%;
-  max-width: 92%;
+  width: min(100% - 1rem, 46rem);
+  max-height: 100%;
   color: var(--foreground);
+  opacity: 0.75;
+}
+.sig-world__poster-name {
+  font: 500 5.4px/1 var(--font-plex-mono), ui-monospace, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-anchor: middle;
+  fill: currentColor;
+  stroke: none;
 }
 
-/* What the scene says about itself: its number, and how many phones the signal has reached. */
-.sig-world__system,
-.sig-world__count {
-  position: absolute;
-  top: 0.75rem;
-  margin: 0;
-  white-space: nowrap;
-}
-.sig-world__system {
-  inset-inline-start: var(--pad);
-}
-.sig-world__count {
-  inset-inline-end: var(--pad);
-  color: rgb(255 255 255 / 0.82);
-}
-.sig-world__count b,
-.sig-world__pointer b {
-  font-weight: 500;
-  color: var(--foreground);
-}
-
-/* The scale: how strong the signal is, and a pointer that travels along it as it grows. */
-.sig-world__rule {
-  position: absolute;
-  inset: 0 var(--pad) auto;
-  height: 7px;
-  border-top: 1px solid var(--hair-strong);
-  background: repeating-linear-gradient(to right, var(--hair-strong) 0 1px, transparent 1px calc(100% / 40));
-}
-.rtl-page .sig-world__rule {
-  background: repeating-linear-gradient(to left, var(--hair-strong) 0 1px, transparent 1px calc(100% / 40));
-}
-.sig-world__pointer {
-  position: absolute;
-  top: -1px;
-  inset-inline-start: calc(var(--at, 0) * 100%);
-  width: 1px;
-  height: 13px;
-  background: var(--foreground);
-}
-.sig-world__pointer b {
-  display: none;
-}
-
-/*
- * The mark on the mast: a small frame at its top, and its name. It is drawn over the stage, so it
- * hangs from the body and is placed on the screen.
- */
-.sig-mark {
+/* The names of the bench's parts, in a layer above the stage that draws the bench (and under the site's header). */
+.sig-labels {
+  --unit: 150px;
   position: fixed;
-  top: 0;
-  left: 0;
+  inset: 0;
   z-index: 21;
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  margin: -9px 0 0 -9px;
-  /* Placed by its left edge in every language. */
-  direction: ltr;
-  color: var(--foreground);
-  white-space: nowrap;
-  opacity: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
   pointer-events: none;
-  will-change: transform, opacity;
 }
-.sig-mark[data-flip] {
-  flex-direction: row-reverse;
-  translate: calc(-100% + 18px) 0;
-}
-.sig-mark[data-away] {
+.sig-labels[data-away] {
   visibility: hidden;
 }
-.sig-mark[data-rtl] {
-  letter-spacing: 0;
+.sig-labels li {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+  translate: -50% -50%;
+  font: 500 clamp(8px, var(--unit) * 0.062, 11px) / 1.2 var(--font-plex-mono), ui-monospace, monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgb(255 255 255 / 0.8);
+  text-shadow: 0 0 0.4em rgb(0 0 0 / 0.9);
+  will-change: transform;
+  transition: color 0.3s ease;
 }
-/* Its name is read over chrome of any brightness: it stands on a strip of the page's own ground. */
-.sig-mark b {
-  padding: 0.15rem 0.45rem;
-  background: rgb(22 22 22 / 0.86);
+/* The baseline's name stands beside its mark, on the side away from the screen. */
+.sig-labels li:last-child {
+  translate: 0 -50%;
+}
+.sig-labels--rtl li:last-child {
+  translate: -100% -50%;
+}
+/* A fault's place in the list of fixes: there once the check is made. */
+.sig-labels b {
+  display: none;
   font-weight: 500;
+  color: #fff;
 }
-.sig-mark i {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  --c: var(--foreground);
-  background:
-    linear-gradient(var(--c), var(--c)) top left / 6px 1px,
-    linear-gradient(var(--c), var(--c)) top left / 1px 6px,
-    linear-gradient(var(--c), var(--c)) top right / 6px 1px,
-    linear-gradient(var(--c), var(--c)) top right / 1px 6px,
-    linear-gradient(var(--c), var(--c)) bottom left / 6px 1px,
-    linear-gradient(var(--c), var(--c)) bottom left / 1px 6px,
-    linear-gradient(var(--c), var(--c)) bottom right / 6px 1px,
-    linear-gradient(var(--c), var(--c)) bottom right / 1px 6px;
-  background-repeat: no-repeat;
-  filter: drop-shadow(0 0 2px rgb(0 0 0 / 0.9));
+.sig-labels[data-ranked] b {
+  display: inline;
+}
+/* Put right: its name stands back. */
+.sig-labels li[data-done],
+.sig-labels li[data-done] b {
+  color: rgb(255 255 255 / 0.45);
 }
 
 /* The opening screen: the service's name, in the room above the band. */
@@ -193,10 +156,7 @@
   margin-top: 0.9rem;
 }
 
-/*
- * A part of the page: a ruled line with its signal meter, its channel and its name, then its title.
- * The meter has one more bar lit in each part than in the part before.
- */
+/* A part of the page: a ruled line with its number and its name, then its title. */
 .sig-part {
   display: grid;
   gap: clamp(1.25rem, 3.5vh, 2rem);
@@ -216,36 +176,6 @@
 .sig-part__head > :last-child {
   margin-inline-start: auto;
   color: rgb(255 255 255 / 0.86);
-}
-.sig-bars {
-  display: flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 14px;
-  /* Bars rise the same way in every language. */
-  direction: ltr;
-}
-.sig-bars i {
-  width: 3px;
-  background: var(--hair-strong);
-}
-.sig-bars i[data-on] {
-  background: var(--foreground);
-}
-.sig-bars i:nth-child(1) {
-  height: 4px;
-}
-.sig-bars i:nth-child(2) {
-  height: 6.5px;
-}
-.sig-bars i:nth-child(3) {
-  height: 9px;
-}
-.sig-bars i:nth-child(4) {
-  height: 11.5px;
-}
-.sig-bars i:nth-child(5) {
-  height: 14px;
 }
 .sig-part:last-child {
   padding-bottom: clamp(4rem, 10vh, 7rem);
@@ -407,52 +337,6 @@
   line-height: 1.15;
 }
 
-/* The other services. */
-.sig-register {
-  position: relative;
-  z-index: 4;
-  padding: clamp(3rem, 8vw, 5rem) var(--pad) clamp(4rem, 8vw, 6rem);
-  border-top: 1px solid var(--hair-strong);
-  background: var(--ground);
-}
-.sig-register ol {
-  margin: 1rem 0 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--hair);
-}
-.sig-register__link {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: 0.15rem 1.5rem;
-  padding-block: 1rem;
-  border-bottom: 1px solid var(--hair);
-  color: inherit;
-  text-decoration: none;
-}
-.sig-register__name {
-  font-family: var(--font-serif), serif;
-  font-size: clamp(1.5rem, 2.4vw, 2rem);
-  line-height: 1.1;
-}
-.sig-register__tagline {
-  grid-column: 1;
-  color: var(--muted);
-}
-.sig-register__arrow {
-  grid-row: 1 / span 2;
-  grid-column: 2;
-  align-self: center;
-  transition: translate 0.3s ease;
-}
-.sig-register__link:hover .sig-register__arrow {
-  translate: 0.35rem 0;
-}
-.rtl-page .sig-register__link:hover .sig-register__arrow {
-  translate: -0.35rem 0;
-}
-
 @media (min-width: 640px) {
   .sig-rates {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -461,9 +345,9 @@
 }
 
 /*
- * A wide page: the words down one side, and the mast in a column of its own beside them for the
- * whole height of the screen. The scale stands between the two, and its pointer climbs it.
- * A phone on its side is laid out the same way: it has no height to give a band.
+ * A wide page: the words down one side, and the bench in a column of its own beside them for the
+ * whole height of the screen. A phone on its side is laid out the same way: it has no height to
+ * give a band.
  */
 @media (min-width: 1024px), (min-width: 640px) and (max-height: 520px) {
   .sig-body {
@@ -483,39 +367,7 @@
     display: none;
   }
   .sig-world .sig-world__stage {
-    /* From the scale to the edge of the screen: what the view cuts off, those two lines cut off. */
-    inset: var(--head) 0 0 9px;
-  }
-  .sig-world__system,
-  .sig-world__count {
-    top: calc(var(--head) + 1.25rem);
-  }
-  .sig-world__system {
-    inset-inline-start: 2.25rem;
-  }
-  .sig-world__rule {
-    inset: calc(var(--head) + 3.5rem) auto 2.5rem 0;
-    width: 7px;
-    height: auto;
-    border-top: 0;
-    border-inline-start: 1px solid var(--hair-strong);
-    background: repeating-linear-gradient(to top, var(--hair-strong) 0 1px, transparent 1px calc(100% / 40));
-  }
-  .rtl-page .sig-world__rule {
-    background: repeating-linear-gradient(to top, var(--hair-strong) 0 1px, transparent 1px calc(100% / 40));
-  }
-  .sig-world__pointer {
-    top: auto;
-    bottom: calc(var(--at, 0) * 100%);
-    inset-inline-start: -1px;
-    width: 15px;
-    height: 1px;
-  }
-  .sig-world__pointer b {
-    position: absolute;
-    inset-inline-start: 22px;
-    top: -0.55rem;
-    display: block;
+    inset: var(--head) 0 0;
   }
   .sig-hero {
     gap: 1rem;
@@ -529,21 +381,9 @@
     min-height: 62svh;
     align-content: start;
   }
-  .sig-register__link {
-    grid-template-columns: minmax(0, 22rem) minmax(0, 1fr) auto;
-    gap: 1.5rem;
-  }
-  .sig-register__tagline,
-  .sig-register__arrow {
-    grid-area: auto;
-  }
 }
 
 @media (min-width: 640px) and (max-height: 520px) {
-  /* The mast fills this column to its top, where its mark and this readout would meet. */
-  .sig-world__system {
-    display: none;
-  }
   .sig-hero {
     padding-bottom: 2rem;
   }
@@ -552,7 +392,7 @@
   }
 }
 
-/* Without the scene the mast is a flat drawing of itself: on a narrow screen it heads the page and stays there. */
+/* Without the scene the bench is a flat drawing of itself: on a narrow screen it heads the page and stays there. */
 @media (max-width: 639px), (max-width: 1023px) and (min-height: 521px) {
   .sig-page:has(.sig-world__stage[data-off]) .sig-body {
     display: flex;
@@ -572,12 +412,48 @@
   }
 }
 
+/* The page ends on its close: under it the site's footer is its last line alone. */
+:root main:has(.sig-page) + .site-footer :is(.footer-grid, .footer-ask, .footer-mark) {
+  display: none;
+}
+:root main:has(.sig-page) + .site-footer > div {
+  padding-top: 0;
+}
+:root main:has(.sig-page) + .site-footer .footer-base {
+  /* Between the two controls that stay in the screen's bottom corners. */
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 2rem;
+  margin-top: 0;
+  padding-inline: 9rem;
+  border-top: 0;
+  text-align: center;
+}
+@media (max-width: 639px) {
+  :root main:has(.sig-page) + .site-footer > div {
+    padding-bottom: calc(4.75rem + env(safe-area-inset-bottom));
+  }
+  :root main:has(.sig-page) + .site-footer .footer-base {
+    padding-inline: 0;
+  }
+}
+
 /* Arabic letters join: spacing them out breaks the words apart. */
-.rtl-page :is(.sig-code, .sig-rate__name),
+.rtl-page :is(.sig-code, .sig-rate__name, .sig-world__poster-name),
+.sig-labels--rtl li,
 :root .rtl-page h2.sig-code.sig-code {
   letter-spacing: 0;
 }
-.rtl-page :is(.sig-steps__name, .sig-register__name, .sig-hero__tagline, .sig-terms, .sig-link, .sig-facts dd) {
+.sig-labels--rtl li {
+  font-family: var(--font-arabic), system-ui, sans-serif;
+  font-size: clamp(10px, var(--unit) * 0.075, 13px);
+}
+.rtl-page .sig-world__poster-name {
+  font-family: var(--font-arabic), system-ui, sans-serif;
+  font-size: 7px;
+}
+.rtl-page :is(.sig-steps__name, .sig-hero__tagline, .sig-terms, .sig-link, .sig-facts dd) {
   font-family: inherit;
   font-style: normal;
 }
