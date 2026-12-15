@@ -1,110 +1,148 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { StageView } from "@/components/stage/StageView";
 import type { View } from "@/components/stage/stage";
-import type { CradleLayout, CradleView } from "@/components/stage/cradle-view";
+import { CARD_X, COUNTER, HANG_X, SOCKET_NAMES, SOCKETS, type Socket } from "@/components/stage/board-layout";
+import type { BoardLayout, BoardMarks, BoardView } from "@/components/stage/board-view";
 import { talkAsked, talkBusy } from "./talk-state";
 
-/** From this width the cradle's end balls hang either side of the conversation; under it the cradle hangs in a band above. */
+/** From this width the board stands beside the conversation; under it the board is held in a band across the top. */
 const WIDE = "(min-width: 1100px)";
-/** A ball smaller than this on screen has no room under it for a middle label. */
-const SMALL = 58;
+/** How far down the screen the page is read: a question is asked as it crosses this line. */
+const LINE = 0.58;
+/** The socket that answers each of the page's questions, from none on the opening screen. */
+const ANSWERS: (Socket | null)[] = [null, "products", "products", "policies", "prices", "person"];
+/** Where a question of the visitor's own goes if the page has not asked one yet. */
+const OWN: Socket = "products";
 
-type Labels = {
-  /** What each ball stands for, in reading order: the question, three things the business knows, the answer. */
-  balls: string[];
-  typing: string;
-  person: string;
-};
+export type BoardLabels = Record<Socket | "card" | "record", string>;
+type Mark = keyof BoardMarks["at"];
 
 /**
- * The assistants page's cradle, held on screen for the whole page, and the
- * labels under its balls. It swings on its own on the opening screen. After
- * that each question that reaches the middle of the screen sets it off once,
- * the visitor's own questions do the same, and the answer's ball stays out
- * while an answer is being written and while the page hands over to a person.
+ * The assistants page's switchboard, held on screen for the whole page, and
+ * the labels on its face. Nothing on it moves until the page does. Each of
+ * the page's questions, as it reaches the line the page is read at, sends the
+ * cord's free plug to the socket that answers it and adds one to the counter.
+ * The card lifts out while the page is on the line about updating what the
+ * assistant knows. A question of the visitor's own is counted too, and the
+ * socket the cord is in burns brighter while the real assistant answers.
+ *
+ * The site's stage draws over the page, so labels on the board's face are in
+ * a layer of their own above the stage.
  */
-export function TalkWorld({ rtl, labels }: { rtl: boolean; labels: Labels }) {
+export function TalkWorld({ rtl, labels }: { rtl: boolean; labels: BoardLabels }) {
   const root = useRef<HTMLDivElement>(null);
-  const view = useRef<CradleView | null>(null);
-  const names = useRef<(HTMLLIElement | null)[]>([]);
+  const view = useRef<BoardView | null>(null);
+  const names = useRef<Partial<Record<Mark, HTMLLIElement | null>>>({});
+  const layer = useRef<HTMLOListElement>(null);
+  const [live, setLive] = useState(false);
   // What the page last asked for, for a scene that arrives after it.
-  const asked = useRef({ layout: "band" as CradleLayout, top: 0, ball: 100, beat: 0, swinging: true, person: false, busy: false });
+  const asked = useRef({ layout: "band" as BoardLayout, socket: null as Socket | null, card: false, busy: false, reached: 0, seated: null as Socket | null });
 
-  const load = useCallback(() => import("@/components/stage/cradle-view").then((m) => m.cradleView({ rtl })), [rtl]);
-  const onView = useCallback(
-    (next: View | null) => {
-      const cradle = next as CradleView | null;
-      view.current = cradle;
-      if (!cradle) return;
-      const now = asked.current;
-      cradle.setLayout(now.layout, now.top, now.ball);
-      cradle.setBeat(now.beat);
-      cradle.setSwinging(now.swinging);
-      cradle.setHeld(now.person || now.busy);
-      cradle.onMarks((marks) => {
-        names.current.forEach((el, i) => {
-          // The labels are in reading order; the balls from left to right.
-          const mark = marks[rtl ? marks.length - 1 - i : i];
-          if (!el || !mark) return;
-          el.style.transform = `translate3d(${mark.x.toFixed(1)}px, ${mark.y.toFixed(1)}px, 0)`;
-          el.toggleAttribute("data-small", mark.size < SMALL);
-        });
-      });
+  /** The counter's figure: the page's questions so far, and the visitor's own. */
+  const tally = useCallback(() => {
+    const figure = names.current.counter;
+    if (figure) figure.textContent = String(asked.current.reached + talkAsked.get()).padStart(3, "0");
+  }, []);
+  const place = useCallback((marks: BoardMarks) => {
+    layer.current?.style.setProperty("--unit", `${marks.unit.toFixed(2)}px`);
+    for (const name of Object.keys(marks.at) as Mark[]) {
+      const el = names.current[name];
+      if (el) el.style.transform = `translate3d(${marks.at[name].x.toFixed(1)}px, ${marks.at[name].y.toFixed(1)}px, 0)`;
+    }
+  }, []);
+  const seat = useCallback(
+    (socket: Socket | null) => {
+      const before = asked.current.seated;
+      if (before) names.current[before]?.removeAttribute("data-on");
+      asked.current.seated = socket;
+      if (!socket) return;
+      names.current[socket]?.setAttribute("data-on", "");
+      tally();
     },
-    [rtl],
+    [tally],
   );
 
-  // How the page is laid out round the cradle, where the header ends, and the ball's width the page's own sizes come to.
+  const load = useCallback(() => import("@/components/stage/board-view").then((m) => m.boardView({ rtl })), [rtl]);
+  const onView = useCallback(
+    (next: View | null) => {
+      const board = next as BoardView | null;
+      view.current = board;
+      setLive(!!board);
+      if (!board) return;
+      const now = asked.current;
+      board.setLayout(now.layout);
+      board.onSeat(seat);
+      // Where the page already is when the board arrives, it simply is: nothing moves on load.
+      board.plug(now.socket, true);
+      board.setCard(now.card, true);
+      board.setBusy(now.busy);
+    },
+    [seat],
+  );
+  // The labels are on the page once the board is: from then they follow it.
+  useEffect(() => {
+    if (!live) return;
+    const board = view.current;
+    board?.onMarks(place);
+    const { seated } = asked.current;
+    if (seated) names.current[seated]?.setAttribute("data-on", "");
+    tally();
+    return () => board?.onMarks(null);
+  }, [live, place, tally]);
+
+  // How the page is laid out round the board, and where the header ends.
   useEffect(() => {
     const page = root.current?.closest<HTMLElement>("article");
     const header = document.querySelector<HTMLElement>(".site-header");
-    const probe = root.current?.querySelector<HTMLElement>(".talk-world__ball");
-    if (!page || !probe) return;
+    if (!page) return;
     const wide = window.matchMedia(WIDE);
     const measure = () => {
-      const top = Math.round(header?.getBoundingClientRect().bottom ?? 72);
-      page.style.setProperty("--head", `${top}px`);
-      Object.assign(asked.current, { layout: wide.matches ? "flank" : "band", top, ball: probe.getBoundingClientRect().width });
-      view.current?.setLayout(asked.current.layout, top, asked.current.ball);
+      page.style.setProperty("--head", `${Math.round(header?.getBoundingClientRect().bottom ?? 72)}px`);
+      asked.current.layout = wide.matches ? "side" : "band";
+      view.current?.setLayout(asked.current.layout);
     };
     measure();
-    const sizes = new ResizeObserver(measure);
-    sizes.observe(probe);
-    if (header) sizes.observe(header);
+    const sizes = header ? new ResizeObserver(measure) : null;
+    if (header) sizes?.observe(header);
     wide.addEventListener("change", measure);
     return () => {
-      sizes.disconnect();
+      sizes?.disconnect();
       wide.removeEventListener("change", measure);
     };
   }, []);
 
-  // Where the page is, and whether it has reached the handover.
+  // Where the page is: which question was asked last, and whether it is on the line about updating.
   useEffect(() => {
     const page = root.current?.closest<HTMLElement>("article");
-    const thread = page?.querySelector<HTMLElement>("[data-talk-thread]");
-    const handover = page?.querySelector<HTMLElement>("[data-talk-handover]");
-    if (!page || !thread) return;
+    if (!page) return;
+    const questions = [...page.querySelectorAll<HTMLElement>("[data-talk-ask]")];
+    const update = page.querySelector<HTMLElement>("[data-talk-update]");
+    const after = update ? questions.find((el) => update.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) : undefined;
     let raf = 0;
-    const hold = () => view.current?.setHeld(asked.current.person || asked.current.busy);
+    let turn = 0;
+    const send = () => {
+      const now = asked.current;
+      now.socket = ANSWERS[turn] ?? (now.busy ? OWN : null);
+      const board = view.current;
+      board?.plug(now.socket);
+      board?.setCard(now.card);
+      board?.setBusy(now.busy);
+      // With the cord already in the socket there is no plug to wait for.
+      if (now.socket && now.socket === now.seated) tally();
+    };
     const measure = () => {
       raf = 0;
       const screen = window.innerHeight;
-      const box = thread.getBoundingClientRect();
-      // The conversation opens as its first words come up the screen.
-      const open = Math.min(1, Math.max(0, (screen * 0.92 - box.top) / (screen * 0.55)));
-      const through = Math.min(1, Math.max(0, (screen / 2 - box.top) / Math.max(1, box.height)));
-      const beat = Math.round((open + through * 4) * 1000) / 1000;
-      const swinging = open < 0.5;
-      const turn = handover?.getBoundingClientRect();
-      const person = !!turn && turn.top < screen * 0.5 && turn.bottom > screen * 0.25;
-      Object.assign(asked.current, { beat, swinging, person });
-      view.current?.setBeat(beat);
-      view.current?.setSwinging(swinging);
-      hold();
-      page.style.setProperty("--open", open.toFixed(3));
-      root.current?.toggleAttribute("data-person", person);
+      const line = screen * LINE;
+      turn = questions.filter((el) => el.getBoundingClientRect().top < line).length;
+      const now = asked.current;
+      now.reached = Math.max(now.reached, turn);
+      // The card is out from the line about updating until the next question is on its way up.
+      now.card = !!update && update.getBoundingClientRect().top < line && (!after || after.getBoundingClientRect().top > line + screen * 0.2);
+      send();
     };
     const queue = () => {
       if (!raf) raf = requestAnimationFrame(measure);
@@ -113,81 +151,102 @@ export function TalkWorld({ rtl, labels }: { rtl: boolean; labels: Labels }) {
     const sizes = new ResizeObserver(queue);
     sizes.observe(page);
     window.addEventListener("scroll", queue, { passive: true });
-
-    // Each question sets the cradle off as it crosses the line the page is read at.
-    const questions = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) view.current?.ask();
-      },
-      { rootMargin: "-58% 0px -41% 0px" },
-    );
-    page.querySelectorAll("[data-talk-ask]").forEach((el) => questions.observe(el));
-
-    // And so do the visitor's own, with the answer's ball out until the answer is in.
-    let sent = talkAsked.get();
     const stops = [
-      talkAsked.follow((count) => {
-        if (count !== sent) view.current?.ask();
-        sent = count;
-      }),
+      talkAsked.follow(send),
       talkBusy.follow((busy) => {
         asked.current.busy = busy;
-        hold();
-        root.current?.toggleAttribute("data-busy", busy);
+        send();
       }),
     ];
     return () => {
       cancelAnimationFrame(raf);
       sizes.disconnect();
-      questions.disconnect();
       window.removeEventListener("scroll", queue);
       stops.forEach((stop) => stop());
     };
-  }, []);
+  }, [tally]);
+
+  const label = (name: Mark, text?: string, className?: string) => (
+    <li
+      key={name}
+      className={className}
+      ref={(node) => {
+        names.current[name] = node;
+      }}
+    >
+      {text}
+    </li>
+  );
 
   return (
     <div ref={root} className="talk-world" aria-hidden>
       <span className="talk-world__curtain" />
-      <span className="talk-world__ball" />
-      <StageView className="talk-world__stage" load={load} onView={onView} poster={<CradlePoster count={labels.balls.length} />} />
-      <span className="talk-world__scrim" />
-      <ol className="talk-world__balls">
-        {labels.balls.map((name, i) => (
-          <li
-            key={name}
-            ref={(node) => {
-              names.current[i] = node;
-            }}
-            data-end={i === 0 || i === labels.balls.length - 1 || undefined}
-          >
-            {i === labels.balls.length - 1 ? (
-              <>
-                <span data-when="rest">{name}</span>
-                <span data-when="busy">{labels.typing}</span>
-                <span data-when="person">{labels.person}</span>
-              </>
-            ) : (
-              name
-            )}
-          </li>
-        ))}
-      </ol>
+      <StageView className="talk-world__stage" load={load} onView={onView} poster={<BoardPoster rtl={rtl} labels={labels} />} />
+      {live
+        ? createPortal(
+            <ol ref={layer} className={`talk-labels${rtl ? " talk-labels--rtl" : ""}`} dir={rtl ? "rtl" : "ltr"} aria-hidden>
+              {SOCKET_NAMES.map((name) => label(name, labels[name]))}
+              {label("card", labels.card)}
+              {label("record", labels.record)}
+              {label("counter", undefined, "talk-labels__figure")}
+            </ol>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }
 
-/** The cradle at rest, drawn flat: shown until the scene runs, and where it cannot. */
-function CradlePoster({ count }: { count: number }) {
-  const balls = Array.from({ length: count }, (_, i) => 300 + (i - (count - 1) / 2) * 70);
+/** The board drawn flat, with nothing asked yet: shown until the scene runs, and where it cannot. */
+function BoardPoster({ rtl, labels }: { rtl: boolean; labels: BoardLabels }) {
+  const way = rtl ? -1 : 1;
+  // A hundred to one unit of the board's face, and down the page as y grows.
+  const at = ([x, y]: readonly [number, number]) => [x * way * 100, -y * 100] as const;
+  const [webX, webY] = at(SOCKETS.web);
+  const [hangX] = at([HANG_X, 0]);
+  const [cardX] = at([CARD_X, 0]);
+  const [countX, countY] = at(COUNTER);
   return (
-    <svg viewBox="0 0 600 220" className="talk-world__poster" fill="none" stroke="currentColor">
-      <line x1="0" y1="24" x2="600" y2="24" strokeOpacity="0.5" />
-      {balls.map((x) => (
-        <g key={x}>
-          <line x1={x} y1="24" x2={x} y2="130" strokeOpacity="0.4" />
-          <circle cx={x} cy="165" r="35" strokeOpacity="0.8" strokeWidth="1.5" />
-        </g>
+    <svg viewBox="-152 -84 304 156" className="talk-world__poster" fill="none" stroke="currentColor" strokeWidth="0.6">
+      <path d={`M${cardX - 30} -62v-13h60v13`} strokeOpacity="0.7" />
+      <rect x="-125" y="-62" width="250" height="124" rx="9" strokeOpacity="0.9" strokeWidth="0.9" />
+      <rect x="-119" y="-56" width="238" height="112" rx="5" strokeOpacity="0.35" />
+      {[-63, 0, 63].map((x) => (
+        <line key={x} x1={x} y1="-48" x2={x} y2="48" strokeOpacity="0.3" />
       ))}
+      {SOCKET_NAMES.map((name) => {
+        const [x, y] = at(SOCKETS[name]);
+        const r = name === "person" ? 12.5 : 9;
+        return (
+          <g key={name}>
+            <circle cx={x} cy={y} r={r} strokeOpacity="0.8" />
+            {name === "closed" ? (
+              <line x1={x - 5} y1={y + 3.5 * way} x2={x + 5} y2={y - 3.5 * way} strokeWidth="1.6" strokeOpacity="0.8" />
+            ) : (
+              <circle cx={x} cy={y} r={r * 0.52} strokeOpacity={name === "web" ? 0 : 0.4} />
+            )}
+            {name === "person" ? <circle cx={x} cy={y} r="17.5" strokeOpacity="0.4" /> : null}
+            <text x={x} y={y + (name === "person" ? 25 : 16.5)} className="talk-world__poster-name">
+              {labels[name]}
+            </text>
+          </g>
+        );
+      })}
+      <rect x={countX - 18} y={countY - 8} width="36" height="16" rx="3" strokeOpacity="0.8" />
+      <text x={countX} y={countY + 2.6} className="talk-world__poster-name talk-world__poster-figure">
+        000
+      </text>
+      <text x={countX} y={countY + 15} className="talk-world__poster-name">
+        {labels.record}
+      </text>
+      <text x={cardX} y="-66" className="talk-world__poster-name">
+        {labels.card}
+      </text>
+      {/* The cord: one plug in the website's line, the other hanging beside the board. */}
+      <circle cx={webX} cy={webY} r="4.2" fill="currentColor" stroke="none" />
+      <path d={`M${webX} ${webY}C${webX - 14 * way} ${webY - 40} ${hangX} ${-48} ${hangX} -3`} strokeWidth="1.3" strokeOpacity="0.75" />
+      <rect x={hangX - 3.2} y="-3" width="6.4" height="17" rx="1.5" strokeOpacity="0.9" />
+      <line x1={hangX} y1="14" x2={hangX} y2="22" strokeOpacity="0.9" />
     </svg>
   );
 }

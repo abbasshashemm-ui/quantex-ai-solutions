@@ -1,4 +1,4 @@
-/* ——— AI assistants: the page as one conversation, under a cradle ——— */
+/* ——— AI assistants: the page as one conversation, at a switchboard ——— */
 .talk-page {
   --pad: clamp(1rem, 5vw, 5rem);
   --hair: rgb(255 255 255 / 0.14);
@@ -7,10 +7,10 @@
   /* Where the site's header ends (the page measures it). */
   --head: 4.75rem;
   --col: min(100vw - 2 * var(--pad), 40rem);
-  /* A narrow page: the cradle hangs in a band across the top, its balls this wide (cradle-view lays itself out to match). */
-  --ball: min(100vw / 6.4, (44svh - var(--head) - 48px) / 2);
-  --band: calc(var(--head) + 48px + var(--ball) * 2);
-  /* How tall the cradle's own box is: the band, or on a wide page the whole screen. */
+  /* A narrow page: the board is held in a band across the top, this tall under the header (board-view fits itself to the box). */
+  --board: min(57vw, 34svh);
+  --band: calc(var(--head) + var(--board));
+  /* How tall the board's own box is: the band, or on a wide page the whole screen. */
   --world: var(--band);
   position: relative;
   color: var(--foreground);
@@ -44,8 +44,8 @@
   cursor: default;
 }
 
-/* The cradle. The site's stage draws it over the page, so on a narrow page the conversation passes
-   under the band it hangs in: a curtain the colour of the page hides the words there. */
+/* The board. The site's stage draws it over the page, so on a narrow page the conversation passes
+   under the band it is held in: a curtain the colour of the page hides the words there. */
 .talk-body {
   position: relative;
 }
@@ -72,71 +72,67 @@
 }
 .talk-world .talk-world__stage {
   position: absolute;
-  inset: 0;
-}
-.talk-world__stage .stage-view__poster {
-  place-items: end center;
-  padding-bottom: 1.25rem;
+  inset: var(--head) 0 0;
 }
 .talk-world__poster {
-  width: min(92%, 34rem);
+  width: min(100% - 1rem, 46rem);
+  max-height: 100%;
   color: var(--foreground);
-  opacity: 0.6;
+  opacity: 0.7;
 }
-.talk-world__scrim {
-  display: none;
+.talk-world__poster-name {
+  font: 500 4.6px/1 var(--font-plex-mono), ui-monospace, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-anchor: middle;
+  fill: currentColor;
+  stroke: none;
 }
-/* Nothing to see: as wide as a ball, for the cradle to measure. */
-.talk-world__ball {
-  position: absolute;
-  width: var(--ball);
-  height: 0;
+.talk-world__poster-figure {
+  font-size: 7px;
+  letter-spacing: 0.14em;
 }
 
-/* What each ball stands for, under it. */
-.talk-world__balls {
-  position: absolute;
+/* What is on the board's face, in a layer above the stage that draws the board (and under the site's header). */
+.talk-labels {
+  --unit: 150px;
+  position: fixed;
   inset: 0;
+  z-index: 21;
   margin: 0;
   padding: 0;
   list-style: none;
+  pointer-events: none;
 }
-.talk-world__stage:not([data-live]) ~ .talk-world__balls {
-  display: none;
-}
-.talk-world__balls li {
+.talk-labels li {
   position: absolute;
   top: 0;
   left: 0;
-  translate: -50% 0.55rem;
-  font: 500 0.5625rem/1.3 var(--font-plex-mono), ui-monospace, monospace;
-  letter-spacing: 0.12em;
+  translate: -50% -50%;
+  font: 500 clamp(8px, var(--unit) * 0.068, 11px) / 1.2 var(--font-plex-mono), ui-monospace, monospace;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   white-space: nowrap;
-  color: var(--muted);
+  color: rgb(255 255 255 / 0.72);
+  /* The face under them is metal, and brighter where it catches the light. */
+  text-shadow: 0 0 0.4em rgb(0 0 0 / 0.9);
   will-change: transform;
+  transition: color 0.3s ease;
 }
-.talk-world__balls li[data-end] {
-  color: rgb(255 255 255 / 0.82);
+/* The socket the cord is in. */
+.talk-labels li[data-on] {
+  color: #fff;
 }
-.talk-world__balls li[data-small]:not([data-end]) {
-  display: none;
-}
-.talk-world__balls [data-when]:not([data-when="rest"]),
-.talk-world:is([data-busy], [data-person]) .talk-world__balls [data-when="rest"],
-.talk-world[data-busy] .talk-world__balls [data-when="person"] {
-  display: none;
-}
-.talk-world[data-busy] .talk-world__balls [data-when="busy"],
-.talk-world[data-person]:not([data-busy]) .talk-world__balls [data-when="person"] {
-  display: inline;
-}
-/* Those words are longer than "Answer": the label beside it makes room. */
-.talk-world:is([data-busy], [data-person]) .talk-world__balls li:nth-last-child(2) {
-  visibility: hidden;
+.talk-labels .talk-labels__figure {
+  font-size: calc(var(--unit) * 0.074);
+  letter-spacing: 0.18em;
+  /* The spacing after the last figure would set it off centre. */
+  margin-inline-end: -0.18em;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
 }
 
-/* The opening screen: the service's name, under the cradle. */
+/* The opening screen: the service's name, under the board. */
 .talk-hero {
   display: grid;
   justify-items: center;
@@ -197,7 +193,7 @@
 }
 .talk-turn {
   padding-top: clamp(4rem, 12vh, 7.5rem);
-  /* A question a link jumps to stops under the cradle, not behind it. */
+  /* A question a link jumps to stops under the board, not behind it. */
   scroll-margin-top: var(--band);
 }
 .talk-ask {
@@ -482,54 +478,9 @@
   left: clamp(1rem, 5vw, 5rem);
 }
 
-/* The other services, as the conversations beside this one. */
-.talk-others {
-  position: relative;
-  z-index: 5;
-  padding: clamp(4rem, 9vw, 7rem) calc((100% - var(--col)) / 2) clamp(4rem, 8vw, 6rem);
-  background: var(--ground);
-  border-top: 1px solid var(--hair);
-}
-.talk-others ul {
-  margin: 1rem 0 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--hair);
-}
-.talk-others__link {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.15rem 1.5rem;
-  padding-block: 1.1rem;
-  border-bottom: 1px solid var(--hair);
-  color: inherit;
-  text-decoration: none;
-}
-.talk-others__name {
-  font-family: var(--font-serif), serif;
-  font-size: clamp(1.5rem, 2.4vw, 2rem);
-  line-height: 1.1;
-}
-.rtl-page .talk-others__name,
 .rtl-page .talk-log__name {
   font-family: inherit;
   font-size: 1.3rem;
-}
-.talk-others__last {
-  grid-column: 1;
-  color: var(--muted);
-}
-.talk-others__arrow {
-  grid-row: 1 / span 2;
-  grid-column: 2;
-  transition: translate 0.3s ease;
-}
-.talk-others__link:hover .talk-others__arrow {
-  translate: 0.35rem 0;
-}
-.rtl-page .talk-others__link:hover .talk-others__arrow {
-  translate: -0.35rem 0;
 }
 
 @media (min-width: 900px) {
@@ -538,82 +489,86 @@
   }
 }
 
-/* A wide page: the cradle is behind the page, whole above the title at first, then down and larger
-   with its end balls either side of the conversation. The page is lifted over the stage for it. */
+/* A wide page: the conversation down the side a line starts from, and the board held beside it for the whole page. */
 @media (min-width: 1100px) {
-  :root main:has(.talk-page) {
-    z-index: 21;
-  }
   .talk-page {
-    --col: min(40rem, 49.5vw - 60px);
-    --ball: min(11vw, (50svh - var(--head)) / 2.3);
-    --band: calc(var(--head) + 14px + var(--ball) * 2 + 2rem);
+    --col: min(40rem, 46vw);
+    --gap: clamp(1.5rem, 3vw, 3.5rem);
     --world: 100lvh;
   }
+  .talk-body {
+    max-width: 104rem;
+    margin-inline: auto;
+    padding-inline: var(--pad) clamp(1rem, 2vw, 2rem);
+  }
   .talk-world {
-    z-index: 1;
-    overflow: hidden;
+    margin-inline-start: calc(var(--col) + var(--gap));
   }
   .talk-world__curtain {
     display: none;
   }
-  /* A shade behind the conversation, over the three balls in the middle. */
-  .talk-world__scrim {
-    position: absolute;
-    inset-block: 0;
-    left: 50%;
-    display: block;
-    width: calc(var(--col) + 11rem);
-    translate: -50% 0;
-    background: linear-gradient(to right, transparent, rgb(22 22 22 / 0.94) 16%, rgb(22 22 22 / 0.94) 84%, transparent);
-    opacity: var(--open, 0);
+  .talk-world .talk-world__stage {
+    inset: var(--head) 0 1.5rem;
   }
-  .talk-world__balls li {
-    font-size: 0.625rem;
-  }
-  .talk-world__balls li:not([data-end]) {
-    opacity: calc(1 - var(--open, 0) * 2);
-  }
-  .talk-body > :not(.talk-world, .talk-composer) {
+  .talk-hero {
     position: relative;
-    z-index: 2;
+    justify-items: start;
+    align-content: center;
+    width: var(--col);
+    padding: calc(var(--head) + 5rem) 0 8rem;
+    text-align: start;
+  }
+  /* The way back, at the top of the column. */
+  .talk-hero .page-back {
+    position: absolute;
+    top: calc(var(--head) + 2.5rem);
+    inset-inline-start: 0;
+  }
+  .talk-hero :is(.talk-hero__actions, .talk-hero__facts) {
+    justify-content: flex-start;
+  }
+  .talk-thread {
+    margin-inline: 0;
   }
   .talk-turn {
     scroll-margin-top: calc(var(--head) + 2rem);
   }
-  /* The way back, in the corner the page starts from, under the rails. */
-  .talk-hero .page-back {
-    position: absolute;
-    top: calc(var(--head) + 2.5rem);
-    inset-inline-start: var(--pad);
-  }
-  /* The title gives way as the cradle comes down through it. */
-  .talk-hero {
-    opacity: calc(1 - var(--open, 0) * 2.2);
-  }
+  /* The bar's ground is the column's own width and a little more, fading out at both sides. */
   .talk-composer {
-    width: calc(var(--col) + 11rem);
-    margin-inline: auto;
-    padding-inline: 5.5rem;
-    background: linear-gradient(to right, transparent, rgb(22 22 22 / 0.96) 9%, rgb(22 22 22 / 0.96) 91%, transparent);
-    mask-image: linear-gradient(transparent, #000 2.5rem);
+    width: var(--col);
+    padding-inline: 0;
+    background: none;
+  }
+  .talk-composer::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline: calc(-1 * var(--pad)) -5rem;
+    z-index: -1;
+    background: var(--ground);
+    mask-image: linear-gradient(transparent, #000 2.5rem), linear-gradient(to right, transparent, #000 var(--pad), #000 calc(100% - 5rem), transparent);
+    mask-composite: intersect;
+  }
+  .rtl-page .talk-composer::before {
+    mask-image: linear-gradient(transparent, #000 2.5rem), linear-gradient(to left, transparent, #000 var(--pad), #000 calc(100% - 5rem), transparent);
   }
   .talk-composer__note {
     max-width: none;
   }
-  :root:has(.talk-page) .sound-toggle,
+  /* The sound switch, in the bottom corner on the board's side. */
+  :root:has(.talk-page) .sound-toggle {
+    right: 1.25rem;
+    bottom: calc(1.25rem + env(safe-area-inset-bottom));
+    left: auto;
+  }
   :root:has(.talk-page.rtl-page) .sound-toggle {
     right: auto;
-    bottom: calc(1.25rem + env(safe-area-inset-bottom));
     left: 1.25rem;
   }
 }
 
-/* A short screen: a smaller cradle and title, so the opening screen still holds its buttons. */
+/* A short screen: a smaller title, so the opening screen still holds its buttons. */
 @media (max-height: 800px) {
-  .talk-page {
-    --ball: min(100vw / 6.4, (42svh - var(--head) - 48px) / 2);
-  }
   .talk-hero__title {
     font-size: clamp(3rem, 11vw, 4.75rem);
   }
@@ -629,23 +584,47 @@
     display: none;
   }
 }
-@media (min-width: 1100px) and (max-height: 800px) {
-  .talk-page {
-    --ball: min(11vw, (42svh - var(--head)) / 2.3);
+
+/* Without the scene the board is a drawing. On a narrow page it is over the title, and stays there. */
+@media (max-width: 1099.98px) {
+  .talk-page:has(.talk-world__stage[data-off]) .talk-world {
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--band);
+  }
+  .talk-page:has(.talk-world__stage[data-off]) .talk-world + .talk-hero {
+    margin-top: 0;
+  }
+  .talk-page:has(.talk-world__stage[data-off]) .talk-world__curtain {
+    display: none;
   }
 }
 
-/* Without the scene the cradle is a drawing over the title, and stays there. */
-.talk-page:has(.talk-world__stage[data-off]) .talk-world {
-  position: absolute;
-  inset: 0 0 auto;
-  height: var(--band);
-}
-.talk-page:has(.talk-world__stage[data-off]) .talk-world + .talk-hero {
-  margin-top: 0;
-}
-.talk-page:has(.talk-world__stage[data-off]) :is(.talk-world__curtain, .talk-world__scrim) {
+/* The page ends on the handover: under it the site's footer is its last line alone. */
+:root main:has(.talk-page) + .site-footer :is(.footer-grid, .footer-ask, .footer-mark) {
   display: none;
+}
+:root main:has(.talk-page) + .site-footer > div {
+  padding-top: 0;
+}
+:root main:has(.talk-page) + .site-footer .footer-base {
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 2rem;
+  margin-top: 0;
+  padding-inline: 9rem;
+  border-top: 0;
+  text-align: center;
+}
+@media (max-width: 639px) {
+  /* Clear of the sound switch, which is over the page's last lines here. */
+  :root main:has(.talk-page) + .site-footer > div {
+    padding-bottom: calc(5.75rem + env(safe-area-inset-bottom));
+  }
+  :root main:has(.talk-page) + .site-footer .footer-base {
+    padding-inline: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -656,10 +635,19 @@
 }
 
 /* Arabic letters join: spacing them out breaks the words apart. */
-.rtl-page :is(.talk-code, .talk-world__balls li, .talk-composer__send),
+.rtl-page :is(.talk-code, .talk-composer__send, .talk-world__poster-name),
+.talk-labels--rtl li,
 :root .rtl-page h2.talk-code.talk-code {
   letter-spacing: 0;
 }
-.rtl-page .talk-world__balls li {
-  font-size: 0.6875rem;
+.talk-labels--rtl li:not(.talk-labels__figure) {
+  font-family: var(--font-arabic), system-ui, sans-serif;
+  font-size: clamp(9px, var(--unit) * 0.06, 13px);
+}
+.talk-labels--rtl .talk-labels__figure {
+  margin-inline-end: 0;
+}
+.rtl-page .talk-world__poster-name:not(.talk-world__poster-figure) {
+  font-family: var(--font-arabic), system-ui, sans-serif;
+  font-size: 6px;
 }
