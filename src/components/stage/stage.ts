@@ -3,7 +3,6 @@ import {
   HalfFloatType,
   WebGLRenderTarget,
   MathUtils,
-  Mesh,
   type MeshStandardMaterial,
   PerspectiveCamera,
   Scene,
@@ -12,18 +11,15 @@ import {
 } from "three";
 import { createStudioEnvironment } from "@/components/hero/chrome-environment";
 import { chromeMaterial, turnStudio, type Finish } from "@/components/hero/chrome-material";
-import { buildObject, type ObjectKind } from "./objects";
-import { prefersCalm, setIncoming } from "./travel";
+import { prefersCalm } from "./travel";
 import { canAffordDepthOfField, steadyResolution } from "@/components/story/gpu";
 import { MotionBlender } from "@/components/story/motion-blur";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
-import { cue } from "@/components/sound/sound";
 
 /**
  * One WebGL renderer for the whole site. A single fixed canvas over the page
  * draws every 3D view into the box of the element that holds it, so a page
- * can have many scenes for the cost of one context, and an object can leave
- * one page and land on the next while the canvas stays.
+ * can have many scenes for the cost of one context.
  */
 
 export type Frame = {
@@ -76,25 +72,11 @@ export type Stage = {
     el: HTMLElement,
     factory: ViewFactory,
     calm: boolean,
-  ) => { view: View; remove: () => void; setHidden: (hidden: boolean) => void };
-  /** Lift an object off `from` and fly it to its place on the next page; `path` is the page being left. */
-  fly: (kind: ObjectKind, from: DOMRect, path?: string) => void;
+  ) => { view: View; remove: () => void };
   onFail: (fn: () => void) => () => void;
 };
 
-type Entry = { el: HTMLElement; view: View; calm: boolean; visible: boolean; hidden: boolean; phase: number };
-
-type Flight = {
-  kind: ObjectKind;
-  mesh: Mesh;
-  from: { x: number; y: number; size: number };
-  start: number;
-  /** When the object leaves for the target. */
-  leave: number;
-  /** The page it left from. */
-  path: string;
-  target: HTMLElement | null;
-};
+type Entry = { el: HTMLElement; view: View; calm: boolean; visible: boolean; phase: number };
 
 let stage: Stage | null = null;
 let failed = false;
@@ -110,8 +92,6 @@ export function getStage(): Stage | null {
   }
   return stage;
 }
-
-const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 function createStage(): Stage {
   const canvas = document.createElement("canvas");
@@ -132,7 +112,6 @@ function createStage(): Stage {
 
   const failures = new Set<() => void>();
   const entries = new Set<Entry>();
-  const flights: Flight[] = [];
 
   const watcher = new IntersectionObserver(
     (records) => {
@@ -196,12 +175,9 @@ function createStage(): Stage {
   });
   sizer.observe(canvas);
 
-  // The flight scene covers the whole viewport.
-  const flightScene = new Scene();
-  flightScene.environment = environment.texture;
-  const flightCamera = new PerspectiveCamera(30, 1, 0.1, 50);
-  flightCamera.position.set(0, 0, 10);
-  const worldPerPixel = () => (2 * 10 * Math.tan(MathUtils.degToRad(15))) / height;
+  // An empty scene over the whole viewport: see where it is drawn.
+  const nothing = new Scene();
+  const whole = new PerspectiveCamera(30, 1, 0.1, 50);
 
   let raf = 0;
   let last = -1;
@@ -243,14 +219,11 @@ function createStage(): Stage {
     // A dialog over the page: draw nothing under it.
     const modal = document.querySelector('[aria-modal="true"]');
 
-    // While an object flies the canvas is raised over the header: the views stay under it.
-    const roof = flights.length ? Math.max(0, document.querySelector(".site-header")?.getBoundingClientRect().bottom ?? 0) : 0;
-
     let live = false;
     let travelling = false;
     if (!modal) {
       for (const entry of entries) {
-        if (!entry.visible || entry.hidden) continue;
+        if (!entry.visible) continue;
         live = true;
         const rect = entry.el.getBoundingClientRect();
         if (rect.bottom < 0 || rect.top > height || rect.width < 2 || rect.height < 2) continue;
@@ -282,25 +255,19 @@ function createStage(): Stage {
         const y = height - rect.bottom;
         const sx = Math.max(0, rect.left);
         const sy = Math.max(0, y);
-        const sh = Math.min(height, height - Math.max(rect.top, roof)) - sy;
+        const sh = Math.min(height, height - Math.max(rect.top, 0)) - sy;
         if (sh <= 0) continue;
         box(rect.left, y, rect.width, rect.height, [sx, sy, Math.min(width, rect.right) - sx, sh]);
         renderer.render(view.scene, view.camera);
       }
     }
 
-    if (flights.length) {
-      live = true;
-      flyFrame(now);
-    }
-    // Drawn last and unclipped even when nothing is flying: a multisampled target is
-    // resolved into its texture only inside the clip of the draw that ends on it, so
-    // without this the parts of the texture no view covers keep what they last held.
-    if (flights.length || target) {
+    // Nothing, drawn last and unclipped: a multisampled target is resolved into its
+    // texture only inside the clip of the draw that ends on it, so without this the
+    // parts of the texture no view covers keep what they last held.
+    if (target) {
       box(0, 0, width, height);
-      flightCamera.aspect = width / height;
-      flightCamera.updateProjectionMatrix();
-      renderer.render(flightScene, flightCamera);
+      renderer.render(nothing, whole);
     }
 
     if (target && blender && output) {
@@ -333,68 +300,6 @@ function createStage(): Stage {
     if (!raf && !failed) raf = requestAnimationFrame(frame);
   }
 
-  // Flights: lift off the link, then travel to the element waiting for this kind.
-  const LIFT = 380;
-  const TRAVEL = 950;
-  const flyFrame = (now: number) => {
-    const k = worldPerPixel();
-    for (let i = flights.length - 1; i >= 0; i -= 1) {
-      const f = flights[i];
-      // Its landing place has gone (the visitor moved on again): so does the object.
-      if (f.target && !f.target.isConnected) {
-        land(i);
-        continue;
-      }
-      // Look for the landing place only once the next page is in (the one being left may have its own).
-      if (!f.target && window.location.pathname !== f.path) {
-        f.target = document.querySelector<HTMLElement>(`[data-land="${f.kind}"]`);
-        if (f.target) f.leave = Math.max(now, f.start + LIFT);
-      }
-      let x = f.from.x;
-      let y = f.from.y;
-      let size = f.from.size;
-      let scale = Math.min(1, (now - f.start) / LIFT);
-      let spin = 0;
-      if (f.target && now >= f.leave) {
-        const rect = f.target.getBoundingClientRect();
-        // The landing place says how much of its short side its own object fills, so the two match at the hand-over.
-        const fill = Number(f.target.dataset.landFill) || 0.62;
-        const to = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, size: Math.min(rect.width, rect.height) * fill };
-        const t = Math.min(1, (now - f.leave) / TRAVEL);
-        const e = ease(t);
-        x = MathUtils.lerp(f.from.x, to.x, e);
-        y = MathUtils.lerp(f.from.y, to.y, e) - Math.sin(Math.PI * e) * height * 0.08;
-        size = MathUtils.lerp(f.from.size, to.size, e);
-        spin = e * Math.PI * 2;
-        scale = 1;
-        if (t >= 1) {
-          cue("land");
-          f.target.dispatchEvent(new CustomEvent("stage:land", { bubbles: true, detail: f.kind }));
-          land(i);
-          continue;
-        }
-      } else if (now - f.start > 2400) {
-        // The page never asked for it: let it go.
-        scale = Math.max(0, 1 - (now - f.start - 2400) / 200);
-        if (scale <= 0) {
-          land(i);
-          continue;
-        }
-      }
-      f.mesh.position.set((x - width / 2) * k, -(y - height / 2) * k, 0);
-      f.mesh.scale.setScalar(size * k * ease(scale));
-      f.mesh.rotation.set(Math.sin(now / 300) * 0.1 * (1 - spin / (Math.PI * 2)), spin, 0);
-    }
-  };
-  const land = (i: number) => {
-    const [f] = flights.splice(i, 1);
-    flightScene.remove(f.mesh);
-    f.mesh.geometry.dispose();
-    (f.mesh.material as MeshStandardMaterial).dispose();
-    canvas.toggleAttribute("data-flying", flights.length > 0);
-    if (!flights.length) setIncoming(null);
-  };
-
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
     failed = true;
@@ -407,7 +312,7 @@ function createStage(): Stage {
     add: (el, factory, calm) => {
       const view = factory(tools);
       view.scene.environment = environment.texture;
-      const entry: Entry = { el, view, calm, visible: false, hidden: false, phase: entries.size * 1.9 };
+      const entry: Entry = { el, view, calm, visible: false, phase: entries.size * 1.9 };
       entries.add(entry);
       watcher.observe(el);
       wake();
@@ -419,32 +324,7 @@ function createStage(): Stage {
           view.dispose();
           wake();
         },
-        setHidden: (hidden: boolean) => {
-          entry.hidden = hidden;
-          wake();
-        },
       };
-    },
-    fly: (kind, from, path = window.location.pathname) => {
-      while (flights.length) land(flights.length - 1);
-      // The same finish as the view it lands in.
-      const mesh = new Mesh(buildObject(kind), tools.chrome());
-      flightScene.add(mesh);
-      const size = Math.max(36, Math.min(from.width, from.height, 120));
-      flights.push({
-        kind,
-        mesh,
-        from: { x: from.left + from.width / 2, y: from.top + from.height / 2, size },
-        start: performance.now(),
-        path,
-        leave: Infinity,
-        target: null,
-      });
-      setIncoming(kind);
-      // Over the header while it flies: most flights lift off a link in it.
-      canvas.toggleAttribute("data-flying", true);
-      cue("lift");
-      wake();
     },
     onFail: (fn) => {
       failures.add(fn);

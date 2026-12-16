@@ -7,10 +7,6 @@
   height: 100%;
   pointer-events: none;
 }
-/* An object in flight passes over the header (50), under the open chat (55). */
-.stage-canvas[data-flying] {
-  z-index: 52;
-}
 
 .stage-view {
   position: relative;

@@ -37,23 +37,3 @@ export const GUIDE_OBJECT: Record<string, ObjectKind> = {
   "search-visibility-checklist": "lens",
   "seo-aeo-geo-explained": "globe",
 };
-
-/** The other pages that wait for an object, by path (after any language prefix). */
-const PAGE_OBJECT: Record<string, ObjectKind> = {
-  "/contact": "bubble",
-  "/pricing": "stairs",
-  "/ai-solutions": "mark",
-  "/ai-solutions-lebanon": "cedar",
-  "/work/eacml-copilot": "layers",
-};
-
-/**
- * The object that travels with a link to `pathname`, if one does. Nothing flies to a service's
- * page: each opens on a scene of its own, and an object crossing it competes with that scene.
- */
-export function routeObject(pathname: string): ObjectKind | undefined {
-  const path = pathname.replace(/^\/(?:ar|fr)(?=\/|$)/, "").replace(/\/$/, "") || "/";
-  const guide = /^\/insights\/([a-z0-9-]+)$/.exec(path)?.[1];
-  if (guide) return GUIDE_OBJECT[guide] ?? "mark";
-  return PAGE_OBJECT[path];
-}

@@ -93,8 +93,6 @@ export type HelixScene = {
    * pixels: the arms are out only where they fit inside it.
    */
   setClear: (left: number, right: number) => void;
-  /** Leave section `i`'s object off its panel (-1: none), while the same object flies in to it. */
-  setAway: (i: number) => void;
   /** The section whose object (or vertebra) is under the point (CSS pixels), or -1. */
   hit: (x: number, y: number) => number;
   /** Compiles the shaders before the first frame, without blocking the page where the driver allows. */
@@ -714,11 +712,6 @@ export function createHelixScene(
     setClear: (left: number, right: number) => {
       clear.left = left;
       clear.right = right;
-    },
-    setAway: (i: number) => {
-      items.forEach((item, k) => {
-        item.mesh.visible = k !== i;
-      });
     },
     setTrack: (reading: number | null) => {
       track = reading;

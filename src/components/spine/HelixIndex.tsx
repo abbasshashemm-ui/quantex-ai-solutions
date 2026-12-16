@@ -5,7 +5,6 @@ import Image from "next/image";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { canAffordDepthOfField, canRunScene } from "@/components/story/gpu";
 import type { HelixScene } from "./helix-scene";
-import { isIncoming, whenLanded } from "@/components/stage/travel";
 import { cue } from "@/components/sound/sound";
 
 const MathClamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
@@ -68,17 +67,9 @@ export function HelixIndex({
     scene.current?.setPace(on ? 0.12 : 1);
   }, []);
 
-  const unland = useRef<() => void>(() => {});
   const onScene = useCallback((s: HelixScene | null) => {
     scene.current = s;
-    unland.current();
-    // The mark flying in from the last page lands on the first panel: leave it empty till then.
-    if (s && isIncoming("mark")) {
-      s.setAway(0);
-      unland.current = whenLanded("mark", () => s.setAway(-1));
-    }
   }, []);
-  useEffect(() => () => unland.current(), []);
   const keep = useRef<{ node: HTMLElement; top: number } | null>(null);
   /** No spine to show, so the station windows go: note the section the reader is looking at, to hold it in place. */
   const goFlat = useCallback(() => {
@@ -388,13 +379,11 @@ export function HelixIndex({
           height={1000}
           sizes="(max-width: 1024px) 70vw, 30vw"
           className="helix__poster"
-          // Until the spine is up, a mark flying in from the last page lands on this still one.
-          data-land={ready ? undefined : "mark"}
           loading="eager"
           fetchPriority="high"
         />
         {webgl ? <HelixCanvas sections={sections.length} labels={labels} rtl={rtl} calm={calm} bloom={bloom} onScene={onScene} onFail={onFail} /> : null}
-        <div className="helix__lock" data-lock data-land={ready ? "mark" : undefined} />
+        <div className="helix__lock" data-lock />
       </div>
 
       <span className="helix__leader" data-leader aria-hidden />

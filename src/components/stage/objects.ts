@@ -6,8 +6,7 @@ import { fitAll, merge, type Part } from "./objects/shared";
 
 /**
  * The site's chrome objects. Every 3D scene builds from this one set, so the
- * spine's speech bubble is the contact page's bubble, and the object that
- * flies from a link to a service page is the one that page takes apart.
+ * spine's speech bubble is the contact page's bubble.
  * The objects themselves are in ./objects: page.ts (one piece each) and
  * service.ts (four parts each), built with the helpers in shared.ts.
  */
