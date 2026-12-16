@@ -6,9 +6,8 @@ import { PRICE_GROUPS_FR } from "@/lib/i18n/pricing-fr";
 import { PRICE_GROUPS } from "@/lib/pricing/data";
 import { PRICE_GROUPS_AR } from "@/lib/pricing/data-ar";
 import { BOOK_MESSAGE, type ServiceCopy } from "@/lib/services/copy";
-import { getRelatedNavServices } from "@/lib/services/nav";
 import { bookCallHref, CONTACT } from "@/lib/site/contact";
-import { SignalWorld } from "./SignalWorld";
+import { BenchWorld } from "./BenchWorld";
 
 const SLUG = "seo";
 
@@ -16,10 +15,7 @@ const SLUG = "seo";
 const COPY = {
   en: {
     system: "SYS-05",
-    signal: "Signal",
-    reached: "Reached",
-    own: "Your site",
-    channel: "Ch",
+    bench: { slide: "Your site", filter: "Weight", lens: "Focus", stop: "Blocker", screen: "Google reads", base: "Baseline" },
     parts: ["Summary", "Contents", "Method", "Rates", "Request"],
     seeAlso: "See also",
     step: "Step",
@@ -27,10 +23,7 @@ const COPY = {
   },
   ar: {
     system: "SYS-05",
-    signal: "الإشارة",
-    reached: "وصلت إلى",
-    own: "موقعك",
-    channel: "قناة",
+    bench: { slide: "موقعك", filter: "الوزن", lens: "الوضوح", stop: "العائق", screen: "ما يقرأه غوغل", base: "البداية" },
     parts: ["الملخّص", "المحتويات", "الطريقة", "الأسعار", "الطلب"],
     seeAlso: "انظر أيضاً",
     step: "خطوة",
@@ -38,10 +31,7 @@ const COPY = {
   },
   fr: {
     system: "SYS-05",
-    signal: "Signal",
-    reached: "Atteints",
-    own: "Votre site",
-    channel: "Canal",
+    bench: { slide: "Votre site", filter: "Poids", lens: "Netteté", stop: "Blocage", screen: "Google lit", base: "Départ" },
     parts: ["Résumé", "Contenu", "Méthode", "Tarifs", "Demande"],
     seeAlso: "Voir aussi",
     step: "Étape",
@@ -52,12 +42,14 @@ const COPY = {
 const PRICES = { en: PRICE_GROUPS, ar: PRICE_GROUPS_AR, fr: PRICE_GROUPS_FR } as const;
 
 /**
- * SEO, as a signal. A transmitting mast stands beside the page (along the
- * foot of a narrow screen) in a field of phones lying face down. The mast is
- * the visitor's own site: at first its signal reaches only the few phones
- * nearest it, and reading down the page carries it further, until every phone
- * in the field has stood up and turned to face it. Each part of the page has a
- * signal meter in its heading, with one more bar than the part before.
+ * SEO, as what a search engine reads. An optical bench stands beside the page
+ * (along the foot of a narrow screen): a lamp shines through a slide, which
+ * is the visitor's own site, and a lens throws its page onto a phone-shaped
+ * screen. What arrives at first is half a page, dim and out of focus, for
+ * three reasons that are each a part on the rail. The page's four steps check
+ * it, clear what blocks it, take the weight out and bring it into focus, and
+ * last move a slider off its baseline. The page ends on its close, where the
+ * calls to action are.
  */
 export function SeoPage({ copy }: { copy: ServiceCopy }) {
   const { t, ui, locale, path } = copy;
@@ -66,25 +58,13 @@ export function SeoPage({ copy }: { copy: ServiceCopy }) {
   const back = rtl ? "→" : "←";
   const arrow = rtl ? "←" : "→";
   const prices = PRICES[locale].find((group) => group.serviceSlug === SLUG);
-  const related = getRelatedNavServices(SLUG);
-  const others = [
-    ...related.map((item) => ({ href: path(`/services/${item.slug}`), ...(copy.other(item.slug) ?? item) })),
-    { href: path("/about"), ...ui.aboutLink },
-  ];
   const number = (n: number) => String(n).padStart(2, "0");
 
-  /** One part of the page: its signal meter and name on a ruled line, then its title and what it holds. `station` is where the scene is when it is read. */
+  /** One part of the page: its number and name on a ruled line, then its title and what it holds. `station` is where the bench is when it is read. */
   const part = (index: number, title: string, children: ReactNode, station?: number) => (
     <section className="sig-part" aria-labelledby={`sig-part-${index}`} data-sig-station={station}>
       <p className="sig-code sig-part__head">
-        <span className="sig-bars" aria-hidden>
-          {words.parts.map((name, i) => (
-            <i key={name} data-on={i < index || undefined} />
-          ))}
-        </span>
-        <span>
-          {words.channel} {number(index + 1)}
-        </span>
+        <span>{number(index + 1)}</span>
         <span>{words.parts[index - 1]}</span>
       </p>
       <h2 id={`sig-part-${index}`} className="alu-display sig-h2" data-reveal>
@@ -238,27 +218,8 @@ export function SeoPage({ copy }: { copy: ServiceCopy }) {
           )}
         </div>
 
-        <SignalWorld rtl={rtl} labels={{ system: words.system, name: words.signal, reached: words.reached, own: words.own }} />
+        <BenchWorld rtl={rtl} labels={words.bench} />
       </div>
-
-      <nav className="sig-register" aria-labelledby="sig-register">
-        <h2 id="sig-register" className="sig-code">
-          {words.seeAlso}
-        </h2>
-        <ol>
-          {others.map((item) => (
-            <li key={item.href}>
-              <Link href={item.href} data-interactive className="sig-register__link">
-                <span className="sig-register__name">{item.label}</span>
-                <span className="sig-register__tagline">{item.tagline}</span>
-                <span aria-hidden className="sig-register__arrow">
-                  {arrow}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ol>
-      </nav>
     </article>
   );
 }

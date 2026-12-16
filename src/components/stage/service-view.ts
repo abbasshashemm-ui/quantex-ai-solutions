@@ -37,8 +37,6 @@ export type ServiceView = View & {
   setApart: (amount: number) => void;
   /** The step in focus (-1 for none). */
   setStep: (step: number) => void;
-  /** Hidden until an object flying in from the last page lands. */
-  setHidden: (hidden: boolean) => void;
 };
 
 /** How much of the view's height the whole object fills. */
@@ -234,8 +232,6 @@ export function serviceView(kind: ObjectKind, { rtl = false }: { rtl?: boolean }
     let apart = 0;
     let apartNow = 0;
     let step = -1;
-    let shown = 1;
-    let hidden = false;
     const tilt = { x: 0, y: 0 };
     let turn = 0;
 
@@ -243,7 +239,6 @@ export function serviceView(kind: ObjectKind, { rtl = false }: { rtl?: boolean }
       const k = 1 - Math.exp(-6 * dt);
       const live = calm ? 0 : 1;
       apartNow = calm ? apart : apartNow + (apart - apartNow) * k;
-      shown = hidden ? 0 : calm ? 1 : Math.min(1, shown + dt * 6);
 
       // Stand back far enough for the object, apart, to fit.
       const span = 1 + apartNow * 0.7;
@@ -262,8 +257,6 @@ export function serviceView(kind: ObjectKind, { rtl = false }: { rtl?: boolean }
         tilt.y + Math.sin(turn) * 0.45 + (rtl ? 0.25 : -0.25) * apartNow,
         0,
       );
-      object.scale.setScalar(shown);
-      object.visible = shown > 0;
 
       parts.forEach((part, i) => {
         part.on += ((i === step ? 1 : 0) - part.on) * (calm ? 1 : k);
@@ -287,7 +280,7 @@ export function serviceView(kind: ObjectKind, { rtl = false }: { rtl?: boolean }
         part.material.envMapIntensity = MathUtils.lerp(rest, SHINE.lit, part.on) * part.shine;
       });
 
-      const grounded = (1 - Math.min(1, apartNow * 2.5)) * shown;
+      const grounded = 1 - Math.min(1, apartNow * 2.5);
       reflection.setStrength(0.28 * grounded);
       reflection.group.visible = grounded > 0.01;
       floor.setContact(grounded);
@@ -304,11 +297,6 @@ export function serviceView(kind: ObjectKind, { rtl = false }: { rtl?: boolean }
       },
       setStep: (i: number) => {
         step = i;
-      },
-      setHidden: (value: boolean) => {
-        // Landing: the flying object becomes this one, at full size.
-        if (hidden && !value) shown = 1;
-        hidden = value;
       },
       dispose: () => {
         parts.forEach((part) => {

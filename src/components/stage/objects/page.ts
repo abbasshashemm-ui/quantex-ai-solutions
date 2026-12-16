@@ -5,7 +5,7 @@ import { arc, type Corner, disc, edge, fillet, hole, lathe, merge, type Point, p
 
 /**
  * The pages' objects, each in one piece: the AI Solutions spine's nine (one
- * per section), also used by the guides, the contact page and the flights.
+ * per section), also used by the guides and the contact page.
  */
 
 const TURN = Math.PI * 2;
