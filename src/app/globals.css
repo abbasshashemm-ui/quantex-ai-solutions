@@ -3318,7 +3318,8 @@ h3 em,
 /* ——— The page ends on the name ——— */
 .footer-mark {
   margin: 0;
-  padding: 0 clamp(0.75rem, 2vw, 1.5rem) clamp(0.5rem, 1.5vw, 1.25rem);
+  /* Room under the letters for the whole tail of the Q: the chrome is only painted inside the box. */
+  padding: 0 clamp(0.75rem, 2vw, 1.5rem) 0.24em;
   direction: ltr;
   overflow: hidden;
   font-family: var(--font-serif), serif;

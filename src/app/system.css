@@ -203,9 +203,19 @@
 :root .footer-mark {
   font-family: var(--font-serif), serif;
   font-weight: 400;
-  font-size: 19.5vw;
+  /* As wide as the screen allows, and never wider than the footer's own columns. */
+  font-size: min(19.5vw, 24.2rem);
   line-height: 0.8;
   letter-spacing: -0.02em;
+}
+/* A phone has no room for it under the two controls in the screen's bottom corners: the footer ends on its last line, clear of them. */
+@media (max-width: 639px) {
+  :root .footer-mark {
+    display: none;
+  }
+  :root .site-footer > div {
+    padding-bottom: calc(4.75rem + env(safe-area-inset-bottom));
+  }
 }
 
 /* ——— Chat: a charcoal panel on hairlines ——— */
