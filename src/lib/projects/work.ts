@@ -65,7 +65,7 @@ export const WORK_COPY = {
   en: {
     back: "Home",
     eyebrow: "Work",
-    title: "What we have built",
+    title: "Work you can inspect",
     lede: "An on-premises AI platform in development, client websites and internal tools, and a product of our own.",
     index: "Index",
     projects: "projects",
@@ -78,12 +78,12 @@ export const WORK_COPY = {
     sample: "Sample data",
     metaTitle: "Work: projects and case studies",
     metaDescription:
-      "What Quantex has built: an on-premises AI platform that checks drawings, in development, seven websites, web apps and custom software projects for clients, and Q Loyalty, a product of our own.",
+      "What Quantex has built: an on-premises AI platform that checks drawings, seven websites, apps and software projects for clients, and our own product, Q Loyalty.",
   },
   ar: {
     back: "الرئيسية",
     eyebrow: "أعمالنا",
-    title: "ما بنيناه",
+    title: "أعمال تستطيع فحصها",
     lede: "منصة ذكاء اصطناعي تعمل داخل المؤسسة وهي قيد التطوير، ومواقع وأدوات داخلية بُنيت لعملاء، ومنتج من صنعنا.",
     index: "الفهرس",
     projects: "مشاريع",

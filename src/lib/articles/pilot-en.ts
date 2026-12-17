@@ -81,6 +81,11 @@ export const PILOT_ARTICLE_EN: Article = {
         "Even if you stop, you should own the test examples with correct answers, the results including every failure, and a written estimate for the full build. With those, you can ask any other supplier to beat the score.",
       ],
     },
+    {
+      id: "next-step",
+      heading: "What is the next step?",
+      paragraphs: ["We run this as a fixed-fee workflow audit. If you go ahead with the full build, the fee comes off the price."],
+    },
   ],
   faq: [
     {

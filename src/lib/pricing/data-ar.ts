@@ -156,6 +156,12 @@ export const CUSTOM_SCOPES_AR = [
     slug: "custom-system-architectures",
     text: "يُحدَّد حسب أنظمتك وأهدافك، مع عرض سعر ثابت مسبقاً.",
   },
+  {
+    title: "تدقيق سير العمل",
+    slug: "workflow-audit",
+    href: "/insights/two-week-ai-pilot",
+    text: "أسبوعان، مسار عمل واحد، ونموذج أولي يعمل على مستنداتك أنت. رسم ثابت، يُخصم من السعر إن مضيت في البناء.",
+  },
 ] as const;
 
 export const PRICING_FAQ_AR = [

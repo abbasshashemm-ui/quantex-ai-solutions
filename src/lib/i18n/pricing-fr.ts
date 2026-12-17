@@ -161,6 +161,12 @@ export const CUSTOM_SCOPES_FR = [
     slug: "custom-system-architectures",
     text: "Défini selon vos systèmes et vos objectifs, avec un devis ferme dès le départ.",
   },
+  {
+    title: "Audit de processus",
+    slug: "workflow-audit",
+    href: "/insights/two-week-ai-pilot",
+    text: "Deux semaines, un processus, un prototype fonctionnel sur vos propres documents. Tarif fixe, déduit si vous poursuivez.",
+  },
 ] as const;
 
 export const PRICING_FAQ_FR = [

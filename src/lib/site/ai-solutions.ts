@@ -4,8 +4,8 @@ export const AI_SOLUTIONS_PATH = "/ai-solutions";
 
 export const AI_SOLUTIONS_HERO = {
   eyebrow: "AI solutions in Lebanon and worldwide",
-  title: "AI solutions that make your business faster, sharper and easier to run",
-  lead: "Quantex is a Beirut studio that builds AI systems for real businesses: assistants that answer customers on your website and WhatsApp, automation that removes repetitive work, and custom AI software built around how you operate. We serve companies across Lebanon and around the world.",
+  title: "Put AI on one job, and make it do that job properly",
+  lead: "AI projects often stall when they try to do everything at once. We start with one task that costs you real time, agree how to measure success and test it on your own material before you commit to more.",
 } as const;
 
 export const AI_SOLUTIONS_ANSWER = {
@@ -67,8 +67,8 @@ export const AI_BENEFITS = [
     body: "AI absorbs the extra volume when you get busier, so more customers do not automatically mean more headcount.",
   },
   {
-    title: "Make fewer mistakes",
-    body: "Systems follow the same rules every time. Prices, policies and steps are applied consistently, whoever is on shift.",
+    title: "Apply rules the same way every time",
+    body: "Fixed rules don't get tired or skip a step. Where judgment is needed, the system asks a person.",
   },
 ] as const;
 

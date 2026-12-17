@@ -23,8 +23,8 @@ const COPY = {
     back: "← Home",
     other: { href: "/ar/pricing", label: "العربية", lang: "ar" },
     eyebrow: "Pricing",
-    title: "Clear prices, in dollars",
-    lead: "Websites, search and AI assistants have a starting price. Custom work is quoted after a short call. Everything is built and looked after by the founder, so every project gets personal attention.",
+    title: "Real starting prices, in dollars",
+    lead: "These are the prices projects actually start at. Custom work gets a fixed quote after a short call, so you know the cost before we begin.",
     customTitle: "Custom work, quoted per project",
     customLead: "Tell us the problem. We reply within 24 hours with a fixed quote.",
     scoped: "Scoped per project",
@@ -40,8 +40,8 @@ const COPY = {
     back: "→ الرئيسية",
     other: { href: "/pricing", label: "English", lang: "en" },
     eyebrow: "الأسعار",
-    title: "أسعار واضحة بالدولار",
-    lead: "للمواقع والسيو ومساعدي الذكاء الاصطناعي سعر بداية معلن. الأعمال المخصصة تُسعَّر بعد مكالمة قصيرة. كل شيء يبنيه المؤسس ويعتني به بنفسه، فيحظى كل مشروع باهتمام شخصي.",
+    title: "أسعار بداية حقيقية، بالدولار",
+    lead: "هذه هي الأسعار التي تبدأ منها المشاريع فعلاً. الأعمال المخصصة تحصل على عرض سعر ثابت بعد مكالمة قصيرة، فتعرف الكلفة قبل أن نبدأ.",
     customTitle: "أعمال مخصصة، تُسعَّر لكل مشروع",
     customLead: "أخبرنا بالمشكلة. نردّ خلال 24 ساعة بعرض سعر ثابت.",
     scoped: "يُحدَّد حسب المشروع",
@@ -57,8 +57,8 @@ const COPY = {
     back: "← Accueil",
     other: { href: "/pricing", label: "English", lang: "en" },
     eyebrow: "Tarifs",
-    title: "Des prix clairs, en dollars",
-    lead: "Les sites web, le référencement et les assistants IA ont un prix de départ affiché. Les projets sur mesure sont chiffrés après un court appel. Tout est conçu et suivi par le fondateur, donc chaque projet reçoit une attention personnelle.",
+    title: "De vrais prix de départ, en dollars",
+    lead: "Ce sont les prix auxquels les projets commencent réellement. Le sur-mesure fait l'objet d'un devis fixe après un court appel : vous connaissez le coût avant le début.",
     customTitle: "Sur mesure, chiffré projet par projet",
     customLead: "Décrivez-nous le problème. Nous répondons sous 24 heures avec un devis ferme.",
     scoped: "Défini selon le projet",
@@ -135,14 +135,14 @@ export function PricingPageContent({ lang = "en" }: { lang?: "en" | "ar" | "fr" 
           <p className="mt-3 max-w-2xl text-base text-foreground/80">
             {t.customLead}
           </p>
-          <ul className="mt-6 grid gap-4 md:grid-cols-3">
+          <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {scopes.map((item) => (
               <li key={item.slug} className="rule-item pb-2">
                 <p className="page-label">{t.scoped}</p>
                 <h3 className="alu-display mt-3 text-heading">{item.title}</h3>
                 <p className="mt-3 text-sm text-foreground/85">{item.text}</p>
                 <Link
-                  href={`/services/${item.slug}`}
+                  href={"href" in item ? item.href : `/services/${item.slug}`}
                   data-interactive
                   className="btn-secondary mt-5 w-full text-center"
                 >

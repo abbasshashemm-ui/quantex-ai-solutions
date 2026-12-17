@@ -180,6 +180,7 @@ export function ContactForm({
             data-interactive
             className={`${inputClassName} min-h-[8.5rem] resize-y align-top`}
           />
+          <span className="mt-2 block text-xs leading-relaxed text-foreground/70">{copy.confidential}</span>
         </label>
 
         {error ? (
