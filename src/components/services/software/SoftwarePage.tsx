@@ -125,6 +125,7 @@ export function SoftwarePage({ copy }: { copy: ServiceCopy }) {
           <h1 className="alu-display dwg-hero__name">{t.label}</h1>
         </div>
         <div className="dwg-hero__words">
+          <p className="service-tagline">{t.tagline}</p>
           <p className="dwg-hero__lede">{t.description}</p>
           <AnswerNote slug={SLUG} locale={locale} />
           <div className="dwg-actions">
@@ -219,7 +220,7 @@ export function SoftwarePage({ copy }: { copy: ServiceCopy }) {
         5,
         ui.readyTitle,
         <div className="dwg-sheet__main">
-          <p className="dwg-lead">{ui.readyLead}</p>
+          <p className="dwg-lead">{t.close}</p>
           <p className="dwg-code dwg-notes__title">{words.notes}</p>
           <ol className="dwg-notes">
             {notes.map((note) => (

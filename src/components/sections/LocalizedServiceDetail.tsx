@@ -224,7 +224,7 @@ export function LocalizedServiceDetail({
 
         <div className="alu-glass mt-14 px-5 py-12 text-center sm:mt-20 sm:px-10 sm:py-16">
           <h2 className="alu-display mx-auto max-w-3xl text-[clamp(2.25rem,4.4vw,3.75rem)]">{ui.readyTitle}</h2>
-          <p className="mx-auto mt-4 max-w-lg text-base text-foreground/80">{ui.readyLead}</p>
+          <p className="mx-auto mt-4 max-w-lg text-base text-foreground/80">{t.close}</p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link href={localePath(locale, "/contact")} data-interactive className="btn-primary w-full max-w-xs sm:w-auto">
               {ui.startProject}

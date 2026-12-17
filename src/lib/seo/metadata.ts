@@ -31,12 +31,6 @@ export function fullTitle(title: string): string {
   return title;
 }
 
-/** A service's description for search results: what it is in a sentence, then its three highlights where a result has room to show them (about 160 characters). */
-export function serviceDescription(description: string, highlights: readonly string[]): string {
-  const full = `${description} ${highlights.join(" · ")}`;
-  return full.length <= 160 ? full : description;
-}
-
 export function createPageMetadata({
   title,
   description,

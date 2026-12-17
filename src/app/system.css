@@ -203,9 +203,19 @@
 :root .footer-mark {
   font-family: var(--font-serif), serif;
   font-weight: 400;
-  font-size: 19.5vw;
+  /* As wide as the screen allows, and never wider than the footer's own columns. */
+  font-size: min(19.5vw, 24.2rem);
   line-height: 0.8;
   letter-spacing: -0.02em;
+}
+/* A phone has no room for it under the two controls in the screen's bottom corners: the footer ends on its last line, clear of them. */
+@media (max-width: 639px) {
+  :root .footer-mark {
+    display: none;
+  }
+  :root .site-footer > div {
+    padding-bottom: calc(4.75rem + env(safe-area-inset-bottom));
+  }
 }
 
 /* ——— Chat: a charcoal panel on hairlines ——— */
@@ -818,4 +828,25 @@
 .service-guides a:focus-visible {
   border-color: currentColor;
   color: #fff;
+}
+
+/* ——— A service page's headline: the line under the service's name ——— */
+.service-tagline {
+  max-width: 34rem;
+  margin-top: 0.9rem;
+  font-family: var(--font-serif), serif;
+  font-style: italic;
+  font-size: clamp(1.375rem, 2.2vw, 2rem);
+  line-height: 1.15;
+  color: rgb(255 255 255 / 0.9);
+}
+/* Custom software sets its words in a column of their own: no gap above the first, one below it. */
+.dwg-hero__words .service-tagline {
+  margin-top: 0;
+  margin-bottom: 0.7rem;
+}
+.rtl-page .service-tagline {
+  font-family: inherit;
+  font-style: normal;
+  line-height: 1.4;
 }

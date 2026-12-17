@@ -130,6 +130,7 @@ export function AutomationPage({ copy }: { copy: ServiceCopy }) {
         </Link>
         <p className="line-code line-hero__system">{words.system}</p>
         <h1 className="alu-display line-hero__title">{t.label}</h1>
+        <p className="service-tagline">{t.tagline}</p>
         <p className="line-hero__lede">{t.description}</p>
         <AnswerNote slug={SLUG} locale={locale} />
         <div className="line-hero__actions">
@@ -226,7 +227,7 @@ export function AutomationPage({ copy }: { copy: ServiceCopy }) {
         <h2 id="line-end" className="alu-display line-end__title">
           {ui.readyTitle}
         </h2>
-        <p className="line-end__lead">{ui.readyLead}</p>
+        <p className="line-end__lead">{t.close}</p>
         <div className="line-end__actions">
           <Link href={path("/contact")} data-interactive className="btn-primary">
             {ui.startProject}

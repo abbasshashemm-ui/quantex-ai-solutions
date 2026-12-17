@@ -6,6 +6,11 @@ export type Locale = "ar" | "fr";
 export type LocalizedService = {
   label: string; // short name, e.g. "Websites"
   tagline: string; // nav tagline
+  /** The page's search listing. */
+  seoTitle: string;
+  seoDescription: string;
+  /** The line under "Ready to start?" at the page's close. */
+  close: string;
   description: string; // one sentence for cards
   overview: string; // "In plain words" paragraph
   highlights: string[]; // 3 chips

@@ -181,7 +181,7 @@ export function SystemPage({ copy }: { copy: ServiceCopy }) {
             5,
             ui.readyTitle,
             <>
-              <p className="gim-lead">{ui.readyLead}</p>
+              <p className="gim-lead">{t.close}</p>
               <dl className="gim-facts">
                 {ui.facts.map((fact) => (
                   <div key={fact.label}>

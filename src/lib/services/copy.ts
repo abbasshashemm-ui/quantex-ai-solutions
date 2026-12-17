@@ -57,6 +57,9 @@ export function getServiceCopy(locale: PageLocale, slug: string): ServiceCopy | 
     const fromEnglish = (s: NonNullable<ReturnType<typeof getServiceBySlug>>): LocalizedService => ({
       label: s.nav.label,
       tagline: s.nav.tagline,
+      seoTitle: s.seoTitle,
+      seoDescription: s.seoDescription,
+      close: s.close,
       description: s.description,
       overview: s.overview,
       highlights: s.detail.highlights,
