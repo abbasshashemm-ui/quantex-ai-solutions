@@ -66,7 +66,7 @@ export function Navbar() {
               <Link
                 href={link.href}
                 aria-current={isCurrent(pathname, link.href) ? "page" : undefined}
-                className="nav-link inline-flex min-h-11 items-center px-3 sm:px-4"
+                className="nav-link inline-flex min-h-11 items-center px-2.5 xl:px-4"
               >
                 {t.nav[NAV_KEY[link.href as keyof typeof NAV_KEY]] ?? link.label}
               </Link>
