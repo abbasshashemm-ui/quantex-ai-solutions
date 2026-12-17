@@ -1,7 +1,7 @@
-import type { EACML } from "@/lib/projects/eacml";
+import type { PLATFORM } from "@/lib/projects/platform";
 import type { PathFigure } from "@/lib/figures/types";
 
-/** `EACML` is declared `as const`, so widen its literal strings for translation. */
+/** `PLATFORM` is declared `as const`, so widen its literal strings for translation. */
 type Widen<T> = T extends string
   ? string
   : T extends readonly (infer U)[]
@@ -10,14 +10,14 @@ type Widen<T> = T extends string
       ? { -readonly [K in keyof T]: Widen<T[K]> }
       : T;
 
-export const EACML_AR: Widen<typeof EACML> = {
-  title: "EACML Copilot",
+export const PLATFORM_AR: Widen<typeof PLATFORM> = {
+  title: "Drawing Compliance Platform",
   eyebrow: "مشروع رئيسي · قيد التطوير",
   pitch:
     "منصة ذكاء اصطناعي تعمل داخل مقر الجهة، تفحص حزم المخططات الأولية مقابل أنظمة التخطيط والبناء، وتساعد موظفي الملفات على مراجعة النتائج.",
-  seoTitle: "EACML Copilot: فحص الأنظمة والتشريعات لحزم المخططات بالذكاء الاصطناعي",
+  seoTitle: "منصة فحص المخططات: فحص الأنظمة والتشريعات بالذكاء الاصطناعي",
   description:
-    "EACML Copilot منصة ذكاء اصطناعي من كوانتكس تعمل داخل مقر الجهة، تفحص حزم المخططات الأولية مقابل أنظمة التخطيط والبناء، بمحرك قواعد حتمي وسجل تدقيق كامل. قيد التطوير.",
+    "منصة ذكاء اصطناعي من كوانتكس تعمل داخل مقر الجهة، تفحص حزم المخططات الأولية مقابل أنظمة التخطيط والبناء، بمحرك قواعد حتمي وسجل تدقيق كامل. قيد التطوير.",
   stats: [
     { value: "92", label: "قاعدة تنظيمية مُدرجة" },
     { value: "30–50", label: "لوحة في الحزمة المعتادة" },
@@ -28,7 +28,7 @@ export const EACML_AR: Widen<typeof EACML> = {
     title: "مراجعة تبدأ بساعات من القياس",
     body: [
       "يستلم موظفو الملفات حزماً أولية من 30 إلى 50 مخططاً. ومعظم المراجعة الأولى عمل آلي: الارتدادات، وأبعاد مواقف السيارات، وعرض الدرج والممرات. هو عمل دقيق ومتكرر، ويجب أن يُنجَز بالطريقة نفسها في كل مرة.",
-      "يؤدي EACML Copilot هذا الجزء بثبات ويعرض طريقة عمله، فيصرف الموظفون وقتهم على التقدير والحكم.",
+      "تؤدي المنصة هذا الجزء بثبات وتعرض طريقة عملها، فيصرف الموظفون وقتهم على التقدير والحكم.",
     ],
   },
   steps: [
@@ -83,7 +83,7 @@ export const EACML_AR: Widen<typeof EACML> = {
   },
   status: {
     title: "أين وصل المشروع",
-    body: "محرك الفحص والبوابة وطبقة التفسير تعمل اليوم. EACML Copilot قيد التطوير، وما تبقى يتركز على الأحكام التنظيمية والبيانات التي يعتمد عليها وعلى الانتقال إلى التشغيل.",
+    body: "محرك الفحص والبوابة وطبقة التفسير تعمل اليوم. المنصة قيد التطوير، وما تبقى يتركز على الأحكام التنظيمية والبيانات التي يعتمد عليها وعلى الانتقال إلى التشغيل. ولا نذكر اسم العميل هنا.",
   },
   cta: {
     title: "هل تحتاج ذكاءً اصطناعياً لعمل منظَّم أو عالي المخاطر؟",
@@ -91,12 +91,12 @@ export const EACML_AR: Widen<typeof EACML> = {
   },
 };
 
-/** Arabic version of the five-step EACML pipeline figure. */
-export const EACML_FIGURE_AR: PathFigure = {
+/** Arabic version of the platform's five-step pipeline figure. */
+export const PLATFORM_FIGURE_AR: PathFigure = {
   kind: "path",
   title: "من الحزمة إلى القرار",
   caption:
     "خمس خطوات تأخذ حزمة المخططات من الرفع إلى مراجعة موظف الملفات. المحرك يقيس، والإنسان يقرّر.",
-  steps: EACML_AR.steps.map((step) => ({ label: step.label, detail: step.detail })),
+  steps: PLATFORM_AR.steps.map((step) => ({ label: step.label, detail: step.detail })),
   result: "ملاحظات مدعومة بأدلة، وقرار بيد شخص",
 };

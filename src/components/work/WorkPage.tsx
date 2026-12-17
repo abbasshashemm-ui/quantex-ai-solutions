@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CONVERSION_EVENTS } from "@/lib/analytics/events";
-import { EACML_AR } from "@/lib/i18n/eacml-ar";
-import { EACML, EACML_PATH } from "@/lib/projects/eacml";
+import { PLATFORM_AR } from "@/lib/i18n/platform-ar";
+import { PLATFORM, PLATFORM_PATH } from "@/lib/projects/platform";
 import { FLAGSHIP_ID, getWorkProjects, OWN_IDS, WORK_AR, WORK_COPY, workAnchor, type WorkLang } from "@/lib/projects/work";
 import { BOOK_MESSAGE, getServiceCopy } from "@/lib/services/copy";
 import { bookCallHref, CONTACT } from "@/lib/site/contact";
@@ -20,7 +20,7 @@ export function WorkPage({ lang }: { lang: WorkLang }) {
   const t = WORK_COPY[lang];
   const rtl = lang === "ar";
   const ui = getServiceCopy(lang, "seo")?.ui;
-  const flagship = lang === "ar" ? EACML_AR : EACML;
+  const flagship = lang === "ar" ? PLATFORM_AR : PLATFORM;
   const projects = getWorkProjects();
   const others = projects.filter((project) => project.id !== FLAGSHIP_ID);
   const groups = [
@@ -84,7 +84,7 @@ export function WorkPage({ lang }: { lang: WorkLang }) {
             </div>
           ))}
         </dl>
-        <Link href={rtl ? `/ar${EACML_PATH}` : EACML_PATH} data-interactive className="btn-primary">
+        <Link href={rtl ? `/ar${PLATFORM_PATH}` : PLATFORM_PATH} data-interactive className="btn-primary">
           {t.caseStudy}
         </Link>
       </section>

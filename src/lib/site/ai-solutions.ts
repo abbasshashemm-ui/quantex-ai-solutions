@@ -23,7 +23,7 @@ export type AiUseCase = {
 export const AI_USE_CASES: AiUseCase[] = [
   {
     title: "AI assistants and chatbots",
-    body: "An assistant trained on your products, prices and policies that replies to customers in Arabic, French and English, on your website and WhatsApp, 24 hours a day. It says so when it does not know, and hands the conversation to a person when it matters.",
+    body: "An assistant trained on your products, prices and policies that replies to customers in Arabic, English and Arabizi, on your website and WhatsApp, 24 hours a day. It says so when it does not know, and hands the conversation to a person when it matters.",
     href: "/services/custom-intelligent-chatbots",
   },
   {
@@ -78,7 +78,7 @@ export const AI_LEBANON = {
   lead: "Businesses here operate under conditions that generic overseas tools were not designed for. We build with those conditions in mind.",
   points: [
     {
-      title: "Arabic, French and English",
+      title: "Arabic, English and Arabizi",
       body: "Customers switch languages mid-conversation, often writing Arabic in Latin letters. Your assistant should follow, not break.",
     },
     {
@@ -132,9 +132,9 @@ export const AI_SOLUTIONS_FAQ: FaqItem[] = [
       "Quantex builds AI assistants and chatbots for websites and WhatsApp, business process automation, custom AI software, AI-ready SEO, and system design. We are based in Beirut and work with businesses across Lebanon.",
   },
   {
-    question: "Can AI chatbots work in Arabic, French and English?",
+    question: "Can AI chatbots work in Arabic and English?",
     answer:
-      "Yes. We build assistants that understand and reply in Arabic, French and English, including customers who mix languages in one conversation.",
+      "Yes. We build assistants that understand and reply in Arabic, English and Arabizi, including customers who mix languages in one conversation.",
   },
   {
     question: "Is AI only for large companies?",

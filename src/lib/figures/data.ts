@@ -200,7 +200,7 @@ const BY_SLUG: Record<string, ByLang> = {
       line: "The line",
       left: {
         label: "The assistant handles",
-        items: ["Opening hours and directions", "Appointment requests", "Reminders and preparation instructions", "Replies in Arabic, French and English"],
+        items: ["Opening hours and directions", "Appointment requests", "Reminders and preparation instructions", "Replies in Arabic, English and Arabizi"],
       },
       right: {
         label: "Your doctors and staff handle",
@@ -214,7 +214,7 @@ const BY_SLUG: Record<string, ByLang> = {
       line: "الخط الفاصل",
       left: {
         label: "يتولاه المساعد",
-        items: ["ساعات العمل والاتجاهات", "طلبات المواعيد", "التذكيرات وتعليمات التحضير", "الرد بالعربية والفرنسية والإنكليزية"],
+        items: ["ساعات العمل والاتجاهات", "طلبات المواعيد", "التذكيرات وتعليمات التحضير", "الرد بالعربية والإنكليزية والعربيزي"],
       },
       right: {
         label: "يتولاه أطباؤك وفريقك",

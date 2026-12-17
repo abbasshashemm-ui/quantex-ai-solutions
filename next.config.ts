@@ -49,7 +49,12 @@ const nextConfig: NextConfig = {
     qualities: [70],
   },
   async redirects() {
-    return [{ source: "/prototype", destination: "/", permanent: false }];
+    return [
+      { source: "/prototype", destination: "/", permanent: false },
+      // The flagship case study's first address.
+      { source: "/work/eacml-copilot", destination: "/work/drawing-compliance-platform", permanent: true },
+      { source: "/ar/work/eacml-copilot", destination: "/ar/work/drawing-compliance-platform", permanent: true },
+    ];
   },
   async headers() {
     const immutableSources = [

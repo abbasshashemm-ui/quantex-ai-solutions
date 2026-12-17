@@ -26,7 +26,7 @@ export type LebanonContent = {
 export const LEBANON_EN: LebanonContent = {
   seoTitle: "AI Solutions in Lebanon: Chatbots, Automation and Custom AI",
   description:
-    "AI solutions in Lebanon from Quantex, a Beirut studio: AI chatbots on WhatsApp and your website in Arabic, French and English, business automation and custom AI software for companies across Lebanon.",
+    "AI solutions in Lebanon from Quantex, a Beirut studio: AI chatbots on WhatsApp and your website in Arabic, English and Arabizi, business automation and custom AI software for companies across Lebanon.",
   keywords: [
     "AI solutions Lebanon",
     "AI company Lebanon",
@@ -40,17 +40,17 @@ export const LEBANON_EN: LebanonContent = {
   schemaName: "AI solutions in Lebanon",
   eyebrow: "AI solutions in Lebanon",
   title: "AI solutions in Lebanon, built by a Beirut studio",
-  lead: "Quantex builds AI assistants, automation and custom software for businesses across Lebanon: from Beirut and Tripoli to Jounieh, Sidon and Zahle. Everything works in Arabic, French and English, on WhatsApp and your website, and is trained on your own information.",
+  lead: "Quantex builds AI assistants, automation and custom software for businesses across Lebanon: from Beirut and Tripoli to Jounieh, Sidon and Zahle. Everything works in Arabic, English and Arabizi, on WhatsApp and your website, and is trained on your own information.",
   answer: {
     question: "Who builds AI solutions in Lebanon?",
     answer:
-      "Lebanon has local software houses, agencies and independent studios that build AI solutions: chatbots, AI agents, automation and custom software. Quantex is a Beirut studio that builds AI assistants for WhatsApp and websites in Arabic, French and English, automates repetitive business work, and builds custom AI software. We work with businesses across Lebanon and abroad, and you speak directly with the founder.",
+      "Lebanon has local software houses, agencies and independent studios that build AI solutions: chatbots, AI agents, automation and custom software. Quantex is a Beirut studio that builds AI assistants for WhatsApp and websites in Arabic, English and Arabizi, automates repetitive business work, and builds custom AI software. We work with businesses across Lebanon and abroad, and you speak directly with the founder.",
   },
   services: {
     eyebrow: "What we build",
     title: "What AI solutions can Quantex build for you in Lebanon?",
     items: [
-      { title: "AI chatbots and assistants", body: "Customer support and sales assistants on WhatsApp and your website that answer from your own prices, policies and details, in Arabic, French and English.", href: "/services/custom-intelligent-chatbots" },
+      { title: "AI chatbots and assistants", body: "Customer support and sales assistants on WhatsApp and your website that answer from your own prices, policies and details, in Arabic, English and Arabizi.", href: "/services/custom-intelligent-chatbots" },
       { title: "AI agents and business automation", body: "Systems that read incoming messages and documents, decide what they are, and move them to the right place: quotes, orders, invoices, reports and follow-ups.", href: "/services/business-process-automation" },
       { title: "Custom AI software", body: "Internal tools and customer-facing products with AI built in, such as search across your documents or tools that draft replies for your team.", href: "/services/custom-software-development" },
       { title: "AI customer service automation", body: "Instant first replies, qualified leads handed to your team with a clear summary, and a quick route to a person whenever it matters.", href: "/services/custom-intelligent-chatbots" },
@@ -70,7 +70,7 @@ export const LEBANON_EN: LebanonContent = {
     eyebrow: "Built for Lebanon",
     title: "Why does a local partner matter for AI?",
     items: [
-      { title: "Arabic, French, English and Arabizi", body: "Customers switch languages mid-conversation and often write Arabic in Latin letters. We test assistants on real messages like these before they go live." },
+      { title: "Arabic, English and Arabizi", body: "Customers switch languages mid-conversation and often write Arabic in Latin letters. We test assistants on real messages like these before they go live." },
       { title: "WhatsApp first", body: "Business in Lebanon runs on WhatsApp. We put AI where your customers already are, and connect it to your website, email and spreadsheets." },
       { title: "Lean teams and careful budgets", body: "We start with the one workflow that pays back fastest, launch it, and expand only when it earns its place." },
       { title: "Direct contact, your ownership", body: "You talk to the founder in Beirut, get a reply within 24 hours, and own the websites and software we build for you." },
@@ -105,7 +105,7 @@ export const LEBANON_EN: LebanonContent = {
   faqHeading: "AI solutions in Lebanon: common questions",
   faq: [
     { question: "Which companies provide AI solutions in Lebanon?", answer: "Lebanon has local software houses, agencies and independent studios that build AI solutions. Quantex is a Beirut studio that builds AI chatbots for WhatsApp and websites, business automation and custom AI software for businesses in Lebanon and worldwide." },
-    { question: "Do your AI chatbots work in Arabic, French and English?", answer: "Yes. They understand and reply in all three, including customers who mix languages or write Arabic in Latin letters." },
+    { question: "Do your AI chatbots work in Arabic and English?", answer: "Yes. They understand and reply in both, including customers who mix the two or write Arabic in Latin letters (Arabizi)." },
     { question: "Can you connect AI to WhatsApp?", answer: "Yes. We build assistants for WhatsApp and your website, and connect them to your email, spreadsheets and other tools." },
     { question: "Do you work with businesses outside Beirut?", answer: "Yes. We are based in Beirut and work remotely with businesses across Lebanon, including Tripoli, Jounieh, Sidon and Zahle, and with companies abroad." },
     { question: "How much does an AI solution cost in Lebanon?", answer: "It depends on scope. A focused assistant or automation costs far less than a full custom platform. Contact us and we reply within 24 hours with options and a realistic first step." },
@@ -120,7 +120,7 @@ export const LEBANON_EN: LebanonContent = {
 export const LEBANON_AR: LebanonContent = {
   seoTitle: "حلول الذكاء الاصطناعي في لبنان: روبوتات دردشة وأتمتة وأنظمة مخصصة",
   description:
-    "حلول الذكاء الاصطناعي في لبنان من كوانتكس، استوديو في بيروت: روبوتات دردشة على واتساب وموقعك بالعربية والفرنسية والإنكليزية، وأتمتة الأعمال، وبرمجيات ذكاء اصطناعي مخصصة للشركات في أنحاء لبنان.",
+    "حلول الذكاء الاصطناعي في لبنان من كوانتكس، استوديو في بيروت: روبوتات دردشة على واتساب وموقعك بالعربية والإنكليزية والعربيزي، وأتمتة الأعمال، وبرمجيات ذكاء اصطناعي مخصصة للشركات في أنحاء لبنان.",
   keywords: [
     "حلول الذكاء الاصطناعي لبنان",
     "شركة ذكاء اصطناعي في لبنان",
@@ -134,17 +134,17 @@ export const LEBANON_AR: LebanonContent = {
   schemaName: "حلول الذكاء الاصطناعي في لبنان",
   eyebrow: "حلول الذكاء الاصطناعي في لبنان",
   title: "حلول الذكاء الاصطناعي في لبنان، من استوديو في بيروت",
-  lead: "تبني كوانتكس مساعدين أذكياء وأتمتة وبرمجيات مخصصة للشركات في أنحاء لبنان: من بيروت وطرابلس إلى جونية وصيدا وزحلة. كل شيء يعمل بالعربية والفرنسية والإنكليزية، على واتساب وموقعك، ومدرَّب على معلوماتك الخاصة.",
+  lead: "تبني كوانتكس مساعدين أذكياء وأتمتة وبرمجيات مخصصة للشركات في أنحاء لبنان: من بيروت وطرابلس إلى جونية وصيدا وزحلة. كل شيء يعمل بالعربية والإنكليزية والعربيزي، على واتساب وموقعك، ومدرَّب على معلوماتك الخاصة.",
   answer: {
     question: "من يبني حلول الذكاء الاصطناعي في لبنان؟",
     answer:
-      "في لبنان شركات برمجيات ووكالات واستوديوهات مستقلة تبني حلول الذكاء الاصطناعي: روبوتات الدردشة ووكلاء الذكاء الاصطناعي والأتمتة والبرمجيات المخصصة. كوانتكس استوديو في بيروت يبني مساعدين أذكياء لواتساب والمواقع بالعربية والفرنسية والإنكليزية، ويؤتمت العمل التجاري المتكرر، ويبني برمجيات ذكاء اصطناعي مخصصة. نعمل مع شركات في لبنان وخارجه، وتتحدث مباشرة مع المؤسس.",
+      "في لبنان شركات برمجيات ووكالات واستوديوهات مستقلة تبني حلول الذكاء الاصطناعي: روبوتات الدردشة ووكلاء الذكاء الاصطناعي والأتمتة والبرمجيات المخصصة. كوانتكس استوديو في بيروت يبني مساعدين أذكياء لواتساب والمواقع بالعربية والإنكليزية والعربيزي، ويؤتمت العمل التجاري المتكرر، ويبني برمجيات ذكاء اصطناعي مخصصة. نعمل مع شركات في لبنان وخارجه، وتتحدث مباشرة مع المؤسس.",
   },
   services: {
     eyebrow: "ما نبنيه",
     title: "ما حلول الذكاء الاصطناعي التي تستطيع كوانتكس بناءها لك في لبنان؟",
     items: [
-      { title: "روبوتات الدردشة والمساعدون الأذكياء", body: "مساعدون لخدمة العملاء والمبيعات على واتساب وموقعك يجيبون من أسعارك وسياساتك وتفاصيلك الخاصة، بالعربية والفرنسية والإنكليزية.", href: "/services/custom-intelligent-chatbots" },
+      { title: "روبوتات الدردشة والمساعدون الأذكياء", body: "مساعدون لخدمة العملاء والمبيعات على واتساب وموقعك يجيبون من أسعارك وسياساتك وتفاصيلك الخاصة، بالعربية والإنكليزية والعربيزي.", href: "/services/custom-intelligent-chatbots" },
       { title: "وكلاء الذكاء الاصطناعي وأتمتة الأعمال", body: "أنظمة تقرأ الرسائل والمستندات الواردة، وتحدد ماهيتها، وتوجّهها إلى المكان الصحيح: عروض الأسعار والطلبات والفواتير والتقارير والمتابعات.", href: "/services/business-process-automation" },
       { title: "برمجيات ذكاء اصطناعي مخصصة", body: "أدوات داخلية ومنتجات للعملاء مزوّدة بالذكاء الاصطناعي، مثل البحث في مستنداتك أو أدوات تصوغ ردوداً لفريقك.", href: "/services/custom-software-development" },
       { title: "أتمتة خدمة العملاء بالذكاء الاصطناعي", body: "ردود أولى فورية، وعملاء محتملون مؤهلون يُسلَّمون لفريقك بملخص واضح، وطريق سريع إلى شخص حقيقي عند الحاجة.", href: "/services/custom-intelligent-chatbots" },
@@ -164,7 +164,7 @@ export const LEBANON_AR: LebanonContent = {
     eyebrow: "مبني للبنان",
     title: "لماذا يهمّ شريك محلي في الذكاء الاصطناعي؟",
     items: [
-      { title: "العربية والفرنسية والإنكليزية والعربيزي", body: "يبدّل العملاء لغتهم في منتصف المحادثة وكثيراً ما يكتبون العربية بحروف لاتينية. نختبر المساعدين على رسائل حقيقية كهذه قبل الإطلاق." },
+      { title: "العربية والإنكليزية والعربيزي", body: "يبدّل العملاء لغتهم في منتصف المحادثة وكثيراً ما يكتبون العربية بحروف لاتينية. نختبر المساعدين على رسائل حقيقية كهذه قبل الإطلاق." },
       { title: "واتساب أولاً", body: "الأعمال في لبنان تجري على واتساب. نضع الذكاء الاصطناعي حيث يوجد عملاؤك أصلاً، ونربطه بموقعك وبريدك وجداولك." },
       { title: "فرق صغيرة وميزانيات حذرة", body: "نبدأ بمسار العمل الذي يعيد كلفته أسرع، ونطلقه، ثم نتوسع فقط عندما يستحق ذلك." },
       { title: "تواصل مباشر وملكية لك", body: "تتحدث مع المؤسس في بيروت، وتتلقى رداً خلال 24 ساعة، وتملك المواقع والبرمجيات التي نبنيها لك." },
@@ -199,7 +199,7 @@ export const LEBANON_AR: LebanonContent = {
   faqHeading: "حلول الذكاء الاصطناعي في لبنان: أسئلة شائعة",
   faq: [
     { question: "ما الشركات التي تقدم حلول الذكاء الاصطناعي في لبنان؟", answer: "في لبنان شركات برمجيات ووكالات واستوديوهات مستقلة تبني حلول الذكاء الاصطناعي. كوانتكس استوديو في بيروت يبني روبوتات دردشة لواتساب والمواقع، وأتمتة للأعمال، وبرمجيات ذكاء اصطناعي مخصصة للشركات في لبنان وحول العالم." },
-    { question: "هل تعمل روبوتات الدردشة لديكم بالعربية والفرنسية والإنكليزية؟", answer: "نعم. تفهم وتردّ بالثلاث، بما في ذلك العملاء الذين يخلطون اللغات أو يكتبون العربية بحروف لاتينية." },
+    { question: "هل تعمل روبوتات الدردشة لديكم بالعربية والإنكليزية؟", answer: "نعم. تفهم وتردّ باللغتين، بما في ذلك العملاء الذين يخلطون بينهما أو يكتبون العربية بحروف لاتينية (العربيزي)." },
     { question: "هل تستطيعون ربط الذكاء الاصطناعي بواتساب؟", answer: "نعم. نبني مساعدين لواتساب وموقعك، ونربطهم ببريدك وجداولك وأدواتك الأخرى." },
     { question: "هل تعملون مع شركات خارج بيروت؟", answer: "نعم. مقرنا في بيروت ونعمل عن بُعد مع شركات في أنحاء لبنان، بما فيها طرابلس وجونية وصيدا وزحلة، ومع شركات في الخارج." },
     { question: "كم يكلّف حل الذكاء الاصطناعي في لبنان؟", answer: "يعتمد على النطاق. المساعد المحدد أو الأتمتة أقل كلفة بكثير من منصة مخصصة كاملة. تواصل معنا ونردّ خلال 24 ساعة بخيارات وخطوة أولى واقعية." },

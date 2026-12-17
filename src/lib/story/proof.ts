@@ -33,7 +33,7 @@ const en: StoryProof = {
     ],
     "custom-software-development": [{ text: "100% yours: code, domain, accounts" }],
     "custom-intelligent-chatbots": [
-      { text: "Arabic · French · English" },
+      { text: "Arabic · English · Arabizi" },
       { text: "Website and WhatsApp, around the clock" },
       { text: "From ", ltr: "$120", after: " a month" },
     ],
@@ -53,7 +53,7 @@ const ar: StoryProof = {
     ],
     "custom-software-development": [{ text: "ملكك بالكامل: الكود والنطاق والحسابات" }],
     "custom-intelligent-chatbots": [
-      { text: "العربية · الفرنسية · الإنجليزية" },
+      { text: "العربية · الإنجليزية · العربيزي" },
       { text: "على موقعك وواتساب، على مدار الساعة" },
       { text: "ابتداءً من ", ltr: "$120", after: " شهرياً" },
     ],
@@ -73,7 +73,7 @@ const fr: StoryProof = {
     ],
     "custom-software-development": [{ text: "100 % à vous : code, domaine, comptes" }],
     "custom-intelligent-chatbots": [
-      { text: "Arabe · français · anglais" },
+      { text: "Arabe · anglais · arabizi" },
       { text: "Site web et WhatsApp, jour et nuit" },
       { text: "À partir de ", ltr: "120 $", after: " par mois" },
     ],

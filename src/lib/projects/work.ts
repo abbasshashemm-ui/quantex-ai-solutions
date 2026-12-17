@@ -5,7 +5,7 @@ export const WORK_PATH = { en: "/work", ar: "/ar/work" } as const;
 export type WorkLang = keyof typeof WORK_PATH;
 
 /** The flagship: it leads the page, and has a case study of its own. */
-export const FLAGSHIP_ID = "eacml-copilot";
+export const FLAGSHIP_ID = "drawing-compliance-platform";
 
 /** The studio's own products: shown apart from the work done for clients. */
 export const OWN_IDS: readonly string[] = ["qloyalty"];
@@ -78,7 +78,7 @@ export const WORK_COPY = {
     sample: "Sample data",
     metaTitle: "Work: projects and case studies",
     metaDescription:
-      "What Quantex has built: EACML Copilot, an on-premises AI platform in development, seven websites, web apps and custom software projects for clients, and Q Loyalty, a product of our own.",
+      "What Quantex has built: an on-premises AI platform that checks drawings, in development, seven websites, web apps and custom software projects for clients, and Q Loyalty, a product of our own.",
   },
   ar: {
     back: "الرئيسية",
@@ -96,6 +96,6 @@ export const WORK_COPY = {
     sample: "بيانات تجريبية",
     metaTitle: "أعمالنا: مشاريع ودراسات حالة",
     metaDescription:
-      "ما بنته كوانتكس: EACML Copilot، منصة ذكاء اصطناعي تعمل داخل المؤسسة وهي قيد التطوير، وسبعة مواقع وتطبيقات ويب وبرمجيات مخصصة لعملاء، وQ Loyalty، منتج من صنعنا.",
+      "ما بنته كوانتكس: منصة ذكاء اصطناعي لفحص المخططات تعمل داخل المؤسسة وهي قيد التطوير، وسبعة مواقع وتطبيقات ويب وبرمجيات مخصصة لعملاء، وQ Loyalty، منتج من صنعنا.",
   },
 } as const;
