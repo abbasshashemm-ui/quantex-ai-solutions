@@ -22,8 +22,8 @@ export const ABOUT_STORY = {
 export const ABOUT_VALUES = [
   {
     index: "01",
-    title: "You own everything",
-    body: "Your code, domain, accounts and content are handed over to you. We are partners on the build, not gatekeepers of the result.",
+    title: "Clear ownership",
+    body: "Websites and custom software are yours: the code, domain, accounts and content are handed over. Hosted services, such as assistants, are labelled as hosted, with the terms in writing.",
   },
   {
     index: "02",

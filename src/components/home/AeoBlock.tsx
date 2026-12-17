@@ -51,8 +51,9 @@ export function AeoBlock() {
                 needed. Websites are fast, clear and easy to find on Google.
               </p>
               <p>
-                We use the right tools for each project, you own everything we
-                build, and you work directly with the person leading the work.
+                We use the right tools for each project, you own the websites
+                and software we build, and you work directly with the person
+                leading the work.
               </p>
             </div>
           </details>

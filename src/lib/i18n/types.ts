@@ -60,7 +60,6 @@ export type LocalizedHome = {
   };
   services: { eyebrow: string; title: string; lede: string; learnMore: string };
   work: { eyebrow: string; title: string; lede: string; visit: string };
-  stats: { value: string; label: string }[]; // 3
   process: {
     eyebrow: string;
     heading: string;

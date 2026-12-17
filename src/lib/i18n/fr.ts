@@ -18,7 +18,7 @@ export const FR: LocaleContent = {
       lede: "Conçus par un studio de Beyrouth que vous pouvez contacter directement",
       primary: "Lancer un projet",
       secondary: "Voir ce que nous créons",
-      chips: ["Plus de 10 clients payants", "Réponse sous 24 heures"],
+      chips: ["Studio à Beyrouth", "Réponse sous 24 heures"],
     },
     beats: [
       {
@@ -51,7 +51,7 @@ export const FR: LocaleContent = {
       paragraphs: [
         "Nous créons aussi les logiciels sur mesure, l'automatisation et le travail de référencement qui soutiennent votre activité.",
         "Les assistants sont formés sur vos propres informations, comme vos produits, vos prix et vos règles, et ils passent la conversation à une vraie personne dès que c'est nécessaire. Les sites sont rapides, clairs et faciles à trouver sur Google.",
-        "Nous choisissons les bons outils pour chaque projet, vous êtes propriétaire de tout ce que nous créons, et vous travaillez directement avec la personne qui dirige le travail.",
+        "Nous choisissons les bons outils pour chaque projet, vous êtes propriétaire des sites et des logiciels que nous créons, et vous travaillez directement avec la personne qui dirige le travail.",
       ],
       pillars: [
         { label: "Sites web", slug: "high-converting-websites", path: null },
@@ -72,11 +72,6 @@ export const FR: LocaleContent = {
       lede: "Des sites et des applications en service chez des entreprises au Liban et dans la région.",
       visit: "Voir le site",
     },
-    stats: [
-      { value: "10+", label: "Clients payants" },
-      { value: "100%", label: "À vous : code, domaine, comptes" },
-      { value: "24h", label: "Délai de réponse" },
-    ],
     process: {
       eyebrow: "Méthode",
       heading: "Comment se déroule un projet ?",
@@ -138,11 +133,6 @@ export const FR: LocaleContent = {
             "Six services : sites web, assistants IA et chatbots, automatisation des processus, logiciels sur mesure, visibilité dans les moteurs de recherche (SEO) et conception de systèmes. Vous pouvez en choisir un ou en combiner plusieurs.",
         },
         {
-          question: "Avec combien de clients Quantex a-t-il travaillé ?",
-          answer:
-            "Avec plus de dix clients payants, sur des projets allant des assistants IA et des sites d'entreprise aux logiciels sur mesure.",
-        },
-        {
           question: "Comment contacter Quantex ?",
           answer: `Utilisez la page de contact quantexai.solutions/contact, écrivez à ${CONTACT.email}, ou envoyez-nous un message sur WhatsApp. Nous répondons sous 24 heures.`,
         },
@@ -159,20 +149,20 @@ export const FR: LocaleContent = {
         {
           question: "Serai-je propriétaire de ce que vous créez ?",
           answer:
-            "Oui. Votre code, votre nom de domaine, vos comptes et votre contenu vous sont remis. Nous sommes des partenaires de la réalisation, pas les gardiens du résultat.",
+            "Pour les sites web et les logiciels sur mesure, oui : le code, le nom de domaine, les comptes et le contenu vous sont remis. Les assistants IA sont un service mensuel que nous hébergeons ; votre contenu et l'historique des conversations restent à vous.",
         },
         {
           question: "Quels outils et quelles technologies utilisez-vous ?",
           answer:
-            "Nous choisissons les bons outils pour chaque projet, au lieu d'imposer la même installation à tous les clients. Vous savez toujours ce qui est utilisé, et vous restez propriétaire de tout ce que nous créons.",
+            "Nous choisissons les bons outils pour chaque projet, au lieu d'imposer la même installation à tous les clients. Vous savez toujours ce qui est utilisé.",
         },
       ],
     },
     closing: {
       promises: [
         {
-          title: "Tout vous appartient",
-          body: "Le code, le nom de domaine et les comptes vous sont remis.",
+          title: "Une propriété claire",
+          body: "Les sites et les logiciels sur mesure sont à vous ; les services que nous hébergeons sont présentés comme tels.",
         },
         {
           title: "Réponse sous 24 heures",
@@ -492,8 +482,8 @@ export const FR: LocaleContent = {
     values: [
       {
         index: "01",
-        title: "Tout vous appartient",
-        body: "Votre code, votre nom de domaine, vos comptes et votre contenu vous sont remis. Nous sommes des partenaires de la réalisation, pas les gardiens du résultat.",
+        title: "Une propriété claire",
+        body: "Les sites web et les logiciels sur mesure sont à vous : le code, le nom de domaine, les comptes et le contenu vous sont remis. Les services que nous hébergeons, comme les assistants, sont présentés comme tels, avec des conditions écrites.",
       },
       {
         index: "02",

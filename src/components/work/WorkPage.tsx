@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CONVERSION_EVENTS } from "@/lib/analytics/events";
 import { EACML_AR } from "@/lib/i18n/eacml-ar";
 import { EACML, EACML_PATH } from "@/lib/projects/eacml";
-import { FLAGSHIP_ID, getWorkProjects, WORK_AR, WORK_COPY, workAnchor, type WorkLang } from "@/lib/projects/work";
+import { FLAGSHIP_ID, getWorkProjects, OWN_IDS, WORK_AR, WORK_COPY, workAnchor, type WorkLang } from "@/lib/projects/work";
 import { BOOK_MESSAGE, getServiceCopy } from "@/lib/services/copy";
 import { bookCallHref, CONTACT } from "@/lib/site/contact";
 import { FolioWorld } from "./FolioWorld";
@@ -12,8 +12,9 @@ import { ProjectFrame } from "./ProjectGallery";
  * The work page: everything the studio has built, in one place. It opens on
  * its index beside a chrome flat file with a drawer for each project. The
  * flagship comes first, with its figures and the way to its case study, then
- * the client projects one to a row: the screenshot, what it is, and where it
- * lives if that is public. It closes on the calls to action.
+ * the client projects and the studio's own product, one to a row: the
+ * screenshot, what it is, and where it lives if that is public. It closes on
+ * the calls to action.
  */
 export function WorkPage({ lang }: { lang: WorkLang }) {
   const t = WORK_COPY[lang];
@@ -21,7 +22,11 @@ export function WorkPage({ lang }: { lang: WorkLang }) {
   const ui = getServiceCopy(lang, "seo")?.ui;
   const flagship = lang === "ar" ? EACML_AR : EACML;
   const projects = getWorkProjects();
-  const clients = projects.filter((project) => project.id !== FLAGSHIP_ID);
+  const others = projects.filter((project) => project.id !== FLAGSHIP_ID);
+  const groups = [
+    { id: "folio-clients", title: t.client, projects: others.filter((project) => !OWN_IDS.includes(project.id)) },
+    { id: "folio-own", title: t.own, projects: others.filter((project) => OWN_IDS.includes(project.id)) },
+  ];
   const local = (path: string) => (rtl ? `/ar${path === "/" ? "" : path}` : path);
   const number = (n: number) => String(n).padStart(2, "0");
   const back = rtl ? "→" : "←";
@@ -84,40 +89,42 @@ export function WorkPage({ lang }: { lang: WorkLang }) {
         </Link>
       </section>
 
-      <section aria-labelledby="folio-clients">
-        <h2 id="folio-clients" className="folio-code folio-list__title">
-          {t.client}
-        </h2>
-        <ol className="folio-list">
-          {clients.map((project, i) => {
-            const { description, tags } = words(project.id, project.description, project.tags);
-            return (
-              <li key={project.id} id={workAnchor(project)} className="folio-row">
-                <p className="folio-code folio-row__head">
-                  <span>{number(i + 2)}</span>
-                  <span>{tags.join(" · ")}</span>
-                </p>
-                <div className="folio-row__shot" data-reveal>
-                  <ProjectFrame project={project} lead sampleLabel={t.sample} />
-                </div>
-                <div className="folio-row__text">
-                  <h3 className="alu-display folio-row__title" dir="ltr">
-                    {project.title}
-                  </h3>
-                  <p className="folio-row__body">{description}</p>
-                  {project.href ? (
-                    <a href={project.href} target="_blank" rel="noopener noreferrer" data-interactive className="folio-link">
-                      {t.visit} <bdi dir="ltr">{project.url}</bdi> <span aria-hidden>↗</span>
-                    </a>
-                  ) : (
-                    <p className="folio-code">{t.internal}</p>
-                  )}
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-      </section>
+      {groups.map((group) => (
+        <section key={group.id} aria-labelledby={group.id}>
+          <h2 id={group.id} className="folio-code folio-list__title">
+            {group.title}
+          </h2>
+          <ol className="folio-list">
+            {group.projects.map((project) => {
+              const { description, tags } = words(project.id, project.description, project.tags);
+              return (
+                <li key={project.id} id={workAnchor(project)} className="folio-row">
+                  <p className="folio-code folio-row__head">
+                    <span>{number(projects.indexOf(project) + 1)}</span>
+                    <span>{tags.join(" · ")}</span>
+                  </p>
+                  <div className="folio-row__shot" data-reveal>
+                    <ProjectFrame project={project} lead sampleLabel={t.sample} />
+                  </div>
+                  <div className="folio-row__text">
+                    <h3 className="alu-display folio-row__title" dir="ltr">
+                      {project.title}
+                    </h3>
+                    <p className="folio-row__body">{description}</p>
+                    {project.href ? (
+                      <a href={project.href} target="_blank" rel="noopener noreferrer" data-interactive className="folio-link">
+                        {t.visit} <bdi dir="ltr">{project.url}</bdi> <span aria-hidden>↗</span>
+                      </a>
+                    ) : (
+                      <p className="folio-code">{t.internal}</p>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      ))}
 
       {ui ? (
         <section className="folio-close" aria-labelledby="folio-close-title">

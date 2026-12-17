@@ -141,7 +141,7 @@ export const PRICE_GROUPS_FR: PriceGroup[] = [
         ],
       },
     ],
-    note: "Les frais WhatsApp et d'utilisation de l'IA sont facturés au prix coûtant. Ils restent généralement faibles pour une petite entreprise.",
+    note: "Meta facture les messages WhatsApp, réponses comprises, et le fournisseur d'IA facture l'utilisation. Nous répercutons les deux au prix coûtant et les estimons pour votre volume de messages avant la signature.",
   },
 ];
 

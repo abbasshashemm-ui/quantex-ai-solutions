@@ -159,7 +159,7 @@ export const AI_SOLUTIONS_FAQ: FaqItem[] = [
   {
     question: "Do I own what you build?",
     answer:
-      "Yes. Your code, domain, accounts and content are handed over to you.",
+      "For websites and custom software, yes: the code, domain, accounts and content are handed over to you. AI assistants are a monthly service that we host, and your content and conversation records remain yours.",
   },
   {
     question: "Do you work with businesses outside Lebanon?",

@@ -22,11 +22,6 @@ export const SITE_FAQ: FaqItem[] = [
       "Six services: websites, AI assistants and chatbots, business automation, custom software, search visibility (SEO), and system design. You can choose one or combine several.",
   },
   {
-    question: "How many clients has Quantex worked with?",
-    answer:
-      "Ten or more paying clients, on projects ranging from AI assistants and business websites to custom software.",
-  },
-  {
     question: "How do I contact Quantex?",
     answer: `Use the contact page at quantexai.solutions/contact, email ${CONTACT.email}, or message us on WhatsApp. We reply within 24 hours.`,
   },
@@ -43,11 +38,11 @@ export const SITE_FAQ: FaqItem[] = [
   {
     question: "Will I own what you build?",
     answer:
-      "Yes. Your code, domain, accounts and content are handed over to you. We are partners on the build, not gatekeepers of the result.",
+      "For websites and custom software, yes: the code, domain, accounts and content are handed over to you. AI assistants are a monthly service that we host, and your content and conversation records remain yours.",
   },
   {
     question: "Which tools and technologies do you use?",
     answer:
-      "We pick the right tools for each project instead of forcing every client onto the same setup. You will always know what is being used, and you keep ownership of everything we build.",
+      "We pick the right tools for each project instead of forcing every client onto the same setup. You will always know what is being used.",
   },
 ];
