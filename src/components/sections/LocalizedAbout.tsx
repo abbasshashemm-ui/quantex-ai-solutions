@@ -55,29 +55,10 @@ export function LocalizedAbout({ locale }: { locale: Locale }) {
           </h2>
           <div className="mt-6 max-w-3xl space-y-4 text-base leading-relaxed text-foreground/85 sm:text-lead sm:leading-[1.85]">
             {a.story.paragraphs.map((p, i) => (
-              <p key={i}>
-                {typeof p === "string" ? (
-                  p
-                ) : (
-                  <>
-                    {p.before}
-                    <strong className="font-semibold text-foreground">{p.highlight}</strong>
-                    {p.after}
-                  </>
-                )}
-              </p>
+              <p key={i}>{p}</p>
             ))}
           </div>
         </section>
-
-        <dl className="stat-wall__row mt-16 sm:mt-20">
-          {a.stats.map((stat) => (
-            <div key={stat.label} className="stat-wall__item">
-              <dd className="stat-wall__value" dir="ltr">{stat.value}</dd>
-              <dt className="stat-wall__label">{stat.label}</dt>
-            </div>
-          ))}
-        </dl>
 
         <section className="mt-20 sm:mt-28" aria-label={a.hero.title}>
           <ol className="grid gap-4 sm:grid-cols-2 sm:gap-5">

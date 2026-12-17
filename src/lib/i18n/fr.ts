@@ -487,19 +487,8 @@ export const FR: LocaleContent = {
       paragraphs: [
         "Abbas Hachem a fondé Quantex après des années passées à créer des logiciels pour des start-ups et des entreprises. Le constat était toujours le même : beaucoup de discours sur la croissance, mais des sites lents, des chatbots qui donnaient de mauvaises réponses et des systèmes difficiles à faire évoluer une fois les concepteurs partis.",
         "Quantex est conçu pour rompre avec ce schéma. Nous expliquons les choses en langage simple, nous testons tôt les points risqués, et nous remettons un travail que votre équipe peut réellement faire fonctionner. Nous choisissons les bons outils pour chaque projet au lieu d'imposer le même modèle à tous les clients.",
-        {
-          before: "Nous avons travaillé avec ",
-          highlight: "plus de 10 clients payants",
-          after:
-            " au Liban et dans la région, sur des sites web, des assistants IA, des logiciels sur mesure et de l'automatisation. Lorsque vous nous contactez, vous parlez directement à Abbas, la personne qui dirige le travail.",
-        },
       ],
     },
-    stats: [
-      { value: "10+", label: "Clients payants" },
-      { value: "100%", label: "À vous : code, domaine, comptes" },
-      { value: "24h", label: "Délai de réponse" },
-    ],
     values: [
       {
         index: "01",

@@ -82,8 +82,7 @@ export type LocalizedAbout = {
   metaDescription: string;
   back: string;
   hero: { eyebrow: string; title: string; lead: string };
-  story: { eyebrow: string; title: string; paragraphs: [string, string, { before: string; highlight: string; after: string }] };
-  stats: { value: string; label: string }[]; // 3
+  story: { eyebrow: string; title: string; paragraphs: [string, string] };
   values: { index: string; title: string; body: string }[]; // 4
   capabilities: { eyebrow: string; title: string; lead: string };
   cta: { eyebrow: string; title: string; lead: string; primary: string; secondary: string };

@@ -16,20 +16,8 @@ export const ABOUT_STORY = {
   paragraphs: [
     "Abbas Hachem started Quantex after years of building software for startups and businesses. The pattern was always the same: plenty of talk about growth, but slow websites, chatbots that gave wrong answers, and systems that were hard to change once the builders had left.",
     "Quantex is built to break that pattern. We explain things in plain language, test the risky parts early, and hand over work your team can actually run. We choose the right tools for each project instead of forcing every client into the same template.",
-    {
-      before: "We have worked with ",
-      highlight: "10+ paying clients",
-      after:
-        " across Lebanon and the wider region, on websites, AI assistants, custom software and automation. When you get in touch, you speak directly with Abbas, the person leading the work.",
-    },
   ],
 } as const;
-
-export const ABOUT_STATS = [
-  { value: "10+", label: "Paying clients" },
-  { value: "100%", label: "Yours: code, domain, accounts" },
-  { value: "24h", label: "Reply time" },
-] as const;
 
 export const ABOUT_VALUES = [
   {

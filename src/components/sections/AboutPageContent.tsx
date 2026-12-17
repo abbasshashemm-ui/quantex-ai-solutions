@@ -6,7 +6,6 @@ import {
   ABOUT_CAPABILITIES,
   ABOUT_CTA,
   ABOUT_HERO,
-  ABOUT_STATS,
   ABOUT_STORY,
   ABOUT_VALUES,
 } from "@/lib/site/about";
@@ -48,34 +47,10 @@ export function AboutPageContent() {
           </h2>
           <div className="mt-6 max-w-3xl space-y-4 text-base leading-relaxed text-foreground/85 sm:text-lead sm:leading-[1.75]">
             {ABOUT_STORY.paragraphs.map((paragraph, index) => (
-              <p key={index}>
-                {typeof paragraph === "string" ? (
-                  paragraph
-                ) : (
-                  <>
-                    {paragraph.before}
-                    <strong className="font-semibold text-foreground">
-                      {paragraph.highlight}
-                    </strong>
-                    {paragraph.after}
-                  </>
-                )}
-              </p>
+              <p key={index}>{paragraph}</p>
             ))}
           </div>
         </section>
-
-        <dl
-          className="stat-wall__row mt-16 sm:mt-20"
-          aria-label="Company highlights"
-        >
-          {ABOUT_STATS.map((stat) => (
-            <div key={stat.label} className="stat-wall__item">
-              <dd className="stat-wall__value" dir="ltr">{stat.value}</dd>
-              <dt className="stat-wall__label">{stat.label}</dt>
-            </div>
-          ))}
-        </dl>
 
         <section
           className="about-page__values mt-20 sm:mt-28"
