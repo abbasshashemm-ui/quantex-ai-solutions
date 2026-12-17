@@ -18,7 +18,8 @@ const SAMPLE_LABEL = {
   fr: "Données d'exemple",
 } as const;
 
-function Frame({
+/** A project's screenshot in its frame, with the address it lives at. Nothing for a project without a screenshot. */
+export function ProjectFrame({
   project,
   lead,
   sampleLabel,
@@ -82,10 +83,10 @@ function Card({
           className="work-card__link"
           aria-label={`${project.title}: ${visitLabel}`}
         >
-          <Frame project={project} lead={lead} sampleLabel={sampleLabel} />
+          <ProjectFrame project={project} lead={lead} sampleLabel={sampleLabel} />
         </a>
       ) : (
-        <Frame project={project} lead={lead} sampleLabel={sampleLabel} />
+        <ProjectFrame project={project} lead={lead} sampleLabel={sampleLabel} />
       )}
       <div className="work-card__meta">
         <h3 className="work-card__title" dir="ltr">

@@ -116,7 +116,7 @@ export function ServicesNavDropdown({
       <button
         type="button"
         data-interactive
-        className="nav-link inline-flex min-h-12 items-center gap-1.5 px-4"
+        className="nav-link inline-flex min-h-12 items-center gap-1.5 px-2.5 xl:px-4"
         aria-expanded={open}
         aria-haspopup="true"
         aria-controls={menuId}

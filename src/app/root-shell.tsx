@@ -23,6 +23,7 @@ import "./talk.css";
 import "./drawing.css";
 import "./signal.css";
 import "./gimbal.css";
+import "./folio.css";
 import "./system.css";
 
 export const rootViewport: Viewport = {

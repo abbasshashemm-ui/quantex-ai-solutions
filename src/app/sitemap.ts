@@ -2,7 +2,8 @@ import type { MetadataRoute } from "next";
 import { getAllServiceSlugs } from "@/lib/services/data";
 import { articlePath, getArticleSlugs } from "@/lib/articles";
 import { absoluteUrl } from "@/lib/seo/metadata";
-import { SERVICES_UPDATED, SITE_CONTENT_UPDATED, toDate } from "@/lib/seo/lastmod";
+import { SERVICES_UPDATED, SITE_CONTENT_UPDATED, toDate, WORK_UPDATED } from "@/lib/seo/lastmod";
+import { WORK_PATH } from "@/lib/projects/work";
 import { getArticle } from "@/lib/articles";
 import { AI_ARTICLE } from "@/lib/site/ai-in-lebanon";
 import { AR_ARTICLE } from "@/lib/site/ai-in-lebanon-ar";
@@ -21,6 +22,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: absoluteUrl("/ar/insights"), lastModified, changeFrequency: "weekly", priority: 0.75 },
     { url: absoluteUrl("/ai-solutions-lebanon"), lastModified, changeFrequency: "monthly", priority: 0.95 },
     { url: absoluteUrl("/ar/ai-solutions-lebanon"), lastModified, changeFrequency: "monthly", priority: 0.9 },
+    { url: absoluteUrl(WORK_PATH.en), lastModified: toDate(WORK_UPDATED), changeFrequency: "monthly", priority: 0.85 },
+    { url: absoluteUrl(WORK_PATH.ar), lastModified: toDate(WORK_UPDATED), changeFrequency: "monthly", priority: 0.8 },
     { url: absoluteUrl("/work/eacml-copilot"), lastModified, changeFrequency: "monthly", priority: 0.8 },
     { url: absoluteUrl("/pricing"), lastModified, changeFrequency: "monthly", priority: 0.9 },
     { url: absoluteUrl("/ar/pricing"), lastModified, changeFrequency: "monthly", priority: 0.85 },

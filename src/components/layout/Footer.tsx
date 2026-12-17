@@ -5,9 +5,10 @@ import { useChrome } from "@/lib/i18n/use-chrome";
 import { NAV_SERVICE_ITEMS } from "@/lib/services/nav";
 import { ASK_AI, COMPANY, CONTACT, FOOTER_LEGAL, FOOTER_NAV } from "@/lib/site/contact";
 
-const FOOTER_KEY: Record<string, "solutions" | "aiSolutions" | "guides" | "about" | "contact" | "pricing" | "siteCheck" | "aiLebanon"> = {
+const FOOTER_KEY: Record<string, "solutions" | "aiSolutions" | "work" | "guides" | "about" | "contact" | "pricing" | "siteCheck" | "aiLebanon"> = {
   "/#solutions": "solutions",
   "/ai-solutions": "aiSolutions",
+  "/work": "work",
   "/insights": "guides",
   "/about": "about",
   "/contact": "contact",

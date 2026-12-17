@@ -13,6 +13,7 @@ const NAV_LINKS = SITE_NAV.filter(
 
 const NAV_KEY = {
   "/ai-solutions": "aiSolutions",
+  "/work": "work",
   "/insights": "guides",
   "/about": "about",
   "/contact": "contact",

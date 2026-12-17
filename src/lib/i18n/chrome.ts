@@ -7,6 +7,7 @@ export type ChromeStrings = {
     home: string;
     solutions: string;
     aiSolutions: string;
+    work: string;
     guides: string;
     about: string;
     contact: string;
@@ -48,6 +49,7 @@ export const CHROME: Record<Lang, ChromeStrings> = {
       home: "Home",
       solutions: "Solutions",
       aiSolutions: "AI Solutions",
+      work: "Work",
       guides: "Guides",
       about: "About",
       contact: "Contact",
@@ -84,6 +86,7 @@ export const CHROME: Record<Lang, ChromeStrings> = {
       home: "الرئيسية",
       solutions: "الخدمات",
       aiSolutions: "حلول الذكاء الاصطناعي",
+      work: "أعمالنا",
       guides: "الأدلة",
       about: "من نحن",
       contact: "تواصل معنا",
@@ -127,6 +130,7 @@ export const CHROME: Record<Lang, ChromeStrings> = {
       home: "Accueil",
       solutions: "Solutions",
       aiSolutions: "Solutions IA",
+      work: "Réalisations",
       guides: "Guides",
       about: "À propos",
       contact: "Contact",
