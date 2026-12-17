@@ -39,7 +39,7 @@ function buildLlmsTxt(): string {
     link("Pricing", "/pricing", "Starting prices in USD: websites from $700, SEO from $250 a month, AI assistants on subscription; custom work is quoted per project"),
     link("Free site check", "/site-check", "Free tool that scores a website on Google and AI search visibility and mobile speed"),
     link("About", "/about", "The studio, its founder and how it works with clients"),
-    link("Work", "/work", "Every project: the flagship EACML Copilot platform and eight websites, web apps and custom software projects for clients"),
+    link("Work", "/work", "Every project: the flagship EACML Copilot platform, seven websites, web apps and custom software projects for clients, and Q Loyalty, a product of our own"),
     link(EACML.title, EACML_PATH, EACML.pitch),
     link("Contact", "/contact", "Start a project; replies within 24 hours"),
     "",

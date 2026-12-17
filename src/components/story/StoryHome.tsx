@@ -124,7 +124,6 @@ export function StoryHome({ lang }: Props) {
             <Line line={c.start.title} />
           </h2>
           <p className="story__body">{c.start.body}</p>
-          <Proof lines={proof.start} path={path} />
           <div className="story__actions">
             <Link
               href={path("/contact")}

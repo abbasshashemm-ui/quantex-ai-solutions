@@ -7,15 +7,23 @@ export type WorkLang = keyof typeof WORK_PATH;
 /** The flagship: it leads the page, and has a case study of its own. */
 export const FLAGSHIP_ID = "eacml-copilot";
 
-/** Every project on the work page, in order: the flagship, then the client work as the galleries order it. */
+/** The studio's own products: shown apart from the work done for clients. */
+export const OWN_IDS: readonly string[] = ["qloyalty"];
+
+/** Every project on the work page, in order: the flagship, the client work as the galleries order it, then the studio's own products. */
 export function getWorkProjects(): Project[] {
-  return [...PROJECTS.filter((project) => project.id === FLAGSHIP_ID), ...getGalleryProjects()];
+  const rest = getGalleryProjects();
+  return [
+    ...PROJECTS.filter((project) => project.id === FLAGSHIP_ID),
+    ...rest.filter((project) => !OWN_IDS.includes(project.id)),
+    ...rest.filter((project) => OWN_IDS.includes(project.id)),
+  ];
 }
 
 /** Where a project is on the work page. */
 export const workAnchor = (project: Project) => `work-${project.slug}`;
 
-/** The client projects' one sentence and tags in Arabic, by project id. The flagship's Arabic is with its case study. */
+/** The other projects' one sentence and tags in Arabic, by project id. The flagship's Arabic is with its case study. */
 export const WORK_AR: Record<string, { description: string; tags: string[] }> = {
   bahira: {
     description:
@@ -58,33 +66,36 @@ export const WORK_COPY = {
     back: "Home",
     eyebrow: "Work",
     title: "What we have built",
-    lede: "A flagship AI platform in development, and eight sites and apps built for clients.",
+    lede: "An on-premises AI platform in development, client websites and internal tools, and a product of our own.",
     index: "Index",
     projects: "projects",
     flagship: "Flagship project",
     caseStudy: "Read the case study",
     client: "Client work",
+    own: "Our own product",
     visit: "Visit the site",
     internal: "Not public",
     sample: "Sample data",
     metaTitle: "Work: projects and case studies",
     metaDescription:
-      "What Quantex has built: EACML Copilot, an on-premises AI platform in development, and eight websites, web apps and custom software projects for clients.",
+      "What Quantex has built: EACML Copilot, an on-premises AI platform in development, seven websites, web apps and custom software projects for clients, and Q Loyalty, a product of our own.",
   },
   ar: {
     back: "الرئيسية",
     eyebrow: "أعمالنا",
     title: "ما بنيناه",
-    lede: "منصة ذكاء اصطناعي رئيسية قيد التطوير، وثمانية مواقع وتطبيقات بُنيت لعملاء.",
+    lede: "منصة ذكاء اصطناعي تعمل داخل المؤسسة وهي قيد التطوير، ومواقع وأدوات داخلية بُنيت لعملاء، ومنتج من صنعنا.",
     index: "الفهرس",
     projects: "مشاريع",
     flagship: "المشروع الرئيسي",
     caseStudy: "اقرأ دراسة الحالة",
     client: "أعمال العملاء",
+    own: "منتجنا",
     visit: "زيارة الموقع",
     internal: "غير متاح للعامة",
     sample: "بيانات تجريبية",
     metaTitle: "أعمالنا: مشاريع ودراسات حالة",
-    metaDescription: "ما بنته كوانتكس: EACML Copilot، منصة ذكاء اصطناعي تعمل داخل المؤسسة وهي قيد التطوير، وثمانية مواقع وتطبيقات ويب وبرمجيات مخصصة لعملاء.",
+    metaDescription:
+      "ما بنته كوانتكس: EACML Copilot، منصة ذكاء اصطناعي تعمل داخل المؤسسة وهي قيد التطوير، وسبعة مواقع وتطبيقات ويب وبرمجيات مخصصة لعملاء، وQ Loyalty، منتج من صنعنا.",
   },
 } as const;

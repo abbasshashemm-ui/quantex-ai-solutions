@@ -18,7 +18,6 @@ export type ProofLine =
 export type StoryProof = {
   /** By service slug. */
   layers: Record<string, readonly ProofLine[]>;
-  start: readonly ProofLine[];
 };
 
 const en: StoryProof = {
@@ -39,7 +38,6 @@ const en: StoryProof = {
       { text: "From ", ltr: "$120", after: " a month" },
     ],
   },
-  start: [{ text: "10+ paying clients" }, { text: "A reply within 24 hours" }],
 };
 
 const ar: StoryProof = {
@@ -60,7 +58,6 @@ const ar: StoryProof = {
       { text: "ابتداءً من ", ltr: "$120", after: " شهرياً" },
     ],
   },
-  start: [{ text: "أكثر من 10 عملاء يدفعون" }, { text: "رد خلال 24 ساعة" }],
 };
 
 const fr: StoryProof = {
@@ -81,7 +78,6 @@ const fr: StoryProof = {
       { text: "À partir de ", ltr: "120 $", after: " par mois" },
     ],
   },
-  start: [{ text: "Plus de 10 clients payants" }, { text: "Une réponse sous 24 heures" }],
 };
 
 const PROOF: Record<"en" | Locale, StoryProof> = { en, ar, fr };

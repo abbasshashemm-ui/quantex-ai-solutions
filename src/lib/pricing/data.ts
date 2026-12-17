@@ -155,7 +155,7 @@ export const PRICE_GROUPS: PriceGroup[] = [
         ],
       },
     ],
-    note: "WhatsApp and AI usage fees are passed on at cost. Most small businesses pay little.",
+    note: "Meta charges for WhatsApp messages, including replies, and the AI provider charges for usage. We pass both on at cost and estimate them for your message volume before you sign.",
   },
 ];
 
