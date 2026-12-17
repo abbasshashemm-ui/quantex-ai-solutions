@@ -9,6 +9,7 @@ import { CUSTOM_SCOPES_AR } from "@/lib/pricing/data-ar";
 import { PROJECTS, SERVICE_PROJECT_IDS } from "@/lib/projects/data";
 import { BOOK_MESSAGE, type ServiceCopy } from "@/lib/services/copy";
 import { bookCallHref, CONTACT } from "@/lib/site/contact";
+import { ServiceGuides } from "../ServiceGuides";
 import { DrawingWorld } from "./DrawingWorld";
 
 const SLUG = "custom-software-development";
@@ -148,6 +149,7 @@ export function SoftwarePage({ copy }: { copy: ServiceCopy }) {
               <li key={item}>{item}</li>
             ))}
           </ol>
+          <ServiceGuides slug={SLUG} locale={locale} />
         </div>,
       )}
 

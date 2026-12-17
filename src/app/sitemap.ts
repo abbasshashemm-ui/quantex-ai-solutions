@@ -2,13 +2,14 @@ import type { MetadataRoute } from "next";
 import { getAllServiceSlugs } from "@/lib/services/data";
 import { articlePath, getArticleSlugs } from "@/lib/articles";
 import { absoluteUrl } from "@/lib/seo/metadata";
-import { SITE_CONTENT_UPDATED, toDate } from "@/lib/seo/lastmod";
+import { SERVICES_UPDATED, SITE_CONTENT_UPDATED, toDate } from "@/lib/seo/lastmod";
 import { getArticle } from "@/lib/articles";
 import { AI_ARTICLE } from "@/lib/site/ai-in-lebanon";
 import { AR_ARTICLE } from "@/lib/site/ai-in-lebanon-ar";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = toDate(SITE_CONTENT_UPDATED);
+  const servicesModified = toDate(SERVICES_UPDATED);
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: absoluteUrl("/"), lastModified, changeFrequency: "weekly", priority: 1 },
@@ -39,7 +40,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: absoluteUrl(`/${lang}/contact`), lastModified, changeFrequency: "monthly" as const, priority: 0.8 },
     ...getAllServiceSlugs().map((slug) => ({
       url: absoluteUrl(`/${lang}/services/${slug}`),
-      lastModified,
+      lastModified: servicesModified,
       changeFrequency: "monthly" as const,
       priority: 0.75,
     })),
@@ -47,7 +48,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const serviceRoutes: MetadataRoute.Sitemap = getAllServiceSlugs().map((slug) => ({
     url: absoluteUrl(`/services/${slug}`),
-    lastModified,
+    lastModified: servicesModified,
     changeFrequency: "monthly" as const,
     priority: 0.85,
   }));

@@ -2,16 +2,12 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ServicePage as ServiceBody } from "@/components/services/ServicePage";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { absoluteUrl, createPageMetadata } from "@/lib/seo/metadata";
+import { absoluteUrl, createPageMetadata, serviceDescription } from "@/lib/seo/metadata";
 import {
   buildBreadcrumbSchema,
   buildServiceSchema,
 } from "@/lib/seo/json-ld";
-import {
-  formatServiceTitle,
-  getAllServiceSlugs,
-  getServiceBySlug,
-} from "@/lib/services/data";
+import { getAllServiceSlugs, getServiceBySlug } from "@/lib/services/data";
 
 type ServicePageProps = {
   params: Promise<{ slug: string }>;
@@ -34,8 +30,8 @@ export async function generateMetadata({
   }
 
   return createPageMetadata({
-    title: formatServiceTitle(service.title),
-    description: service.overview,
+    title: `${service.nav.label}: ${service.nav.tagline}`,
+    description: serviceDescription(service.description, service.detail.highlights),
     path: `/services/${service.slug}`,
     languages: {
       en: absoluteUrl(`/services/${service.slug}`),

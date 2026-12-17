@@ -7,6 +7,7 @@ import { PRICE_GROUPS } from "@/lib/pricing/data";
 import { PRICE_GROUPS_AR } from "@/lib/pricing/data-ar";
 import { BOOK_MESSAGE, type ServiceCopy } from "@/lib/services/copy";
 import { bookCallHref, CONTACT } from "@/lib/site/contact";
+import { ServiceGuides } from "../ServiceGuides";
 import { BenchWorld } from "./BenchWorld";
 
 const SLUG = "seo";
@@ -110,6 +111,7 @@ export function SeoPage({ copy }: { copy: ServiceCopy }) {
                   <li key={item}>{item}</li>
                 ))}
               </ul>
+              <ServiceGuides slug={SLUG} locale={locale} />
             </>,
             1,
           )}

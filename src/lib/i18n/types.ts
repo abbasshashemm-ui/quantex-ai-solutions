@@ -33,7 +33,6 @@ export type ServiceUi = {
   facts: { label: string; value: string }[]; // 3: Ownership/Yours, Replies/Within 24h, Contact/Direct
   aboutLink: { label: string; tagline: string };
   contactLink: { label: string; tagline: string };
-  seoTitleSuffix: string; // appended to the service label in <title>, e.g. "| كوانتكس"
 };
 
 export type LocalizedHome = {

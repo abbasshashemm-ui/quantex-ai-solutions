@@ -1,4 +1,5 @@
 import { getArticles } from "@/lib/articles";
+import { getLocaleContent } from "@/lib/i18n";
 import { SERVICES } from "@/lib/services/data";
 import { AI_ARTICLE, AI_ARTICLE_PATH } from "@/lib/site/ai-in-lebanon";
 import { EACML, EACML_PATH } from "@/lib/projects/eacml";
@@ -29,6 +30,16 @@ function buildPages(): Record<string, OgPage> {
       title: service.nav.label,
     };
   }
+  // The French pages: the same cards, in French. (Arabic pages keep the default card: the cards have no Arabic font.)
+  const fr = getLocaleContent("fr");
+  /** A page's title without the studio's name before or after it. */
+  const plain = (title: string) => title.split(" | ").find((part) => !/^quantex$/i.test(part.trim())) ?? title;
+  pages.fr = { eyebrow: "Beyrouth · Studio IA", title: plain(fr.home.metaTitle) };
+  pages["fr-about"] = { eyebrow: "À propos", title: plain(fr.about.metaTitle) };
+  for (const service of SERVICES) {
+    const label = fr.services[service.slug]?.label;
+    if (label) pages[ogKeyFromPath(`/fr/services/${service.slug}`)] = { eyebrow: "Service", title: label };
+  }
   for (const article of getArticles("en")) {
     pages[ogKeyFromPath(`/insights/${article.slug}`)] = {
       eyebrow: "Guide",
@@ -43,7 +54,7 @@ export function getOgPages(): Record<string, OgPage> {
   return (cache ??= buildPages());
 }
 
-/** Share image for an English page path, or the default image if none. */
+/** Share image for an English or French page path, or the default image if none. */
 export function ogImageForPath(path: string): string {
   const key = ogKeyFromPath(path);
   return getOgPages()[key] ? `/og/${key}` : DEFAULT_OG_IMAGE;

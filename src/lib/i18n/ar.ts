@@ -213,7 +213,6 @@ export const AR: LocaleContent = {
     ],
     aboutLink: { label: "عن الاستوديو", tagline: "من يبني ذلك" },
     contactLink: { label: "ابدأ مشروعاً", tagline: "أخبرنا بما تحتاجه" },
-    seoTitleSuffix: "| كوانتكس",
   },
 
   services: {

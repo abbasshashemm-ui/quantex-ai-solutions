@@ -17,6 +17,7 @@ import { getRelatedNavServices } from "@/lib/services/nav";
 import { bookCallHref, CONTACT } from "@/lib/site/contact";
 import { ServiceObject } from "@/components/service/ServiceObject";
 import { ServiceSteps } from "@/components/service/ServiceSteps";
+import { ServiceGuides } from "@/components/services/ServiceGuides";
 
 function CheckIcon() {
   return (
@@ -134,6 +135,7 @@ export function LocalizedServiceDetail({
           <p className="mt-4 max-w-3xl text-base leading-relaxed text-foreground/90 sm:text-lg sm:leading-[1.8]">
             {t.overview}
           </p>
+          <ServiceGuides slug={service.slug} locale={locale} />
         </section>
 
         <div className="service-page__panels mt-12 lg:mt-14">

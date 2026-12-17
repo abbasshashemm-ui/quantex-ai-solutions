@@ -2,6 +2,7 @@ import { ogImageForPath } from "@/lib/seo/og-pages";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArticleFigure } from "@/components/figures/ArticleFigure";
+import { GuideServices } from "@/components/sections/GuideServices";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getArticleFigure } from "@/lib/figures/data";
 import { PageEyebrow } from "@/components/ui/PageEyebrow";
@@ -68,7 +69,7 @@ export default function AiInLebanonArticle() {
             datePublished: AI_ARTICLE.datePublished,
             dateModified: AI_ARTICLE.dateModified,
             mainEntityOfPage: absoluteUrl(AI_ARTICLE_PATH),
-            image: absoluteUrl("/og.png"),
+            image: absoluteUrl(ogImageForPath(AI_ARTICLE_PATH)),
             author: { "@id": `${getSiteUrl()}/#founder` },
             publisher: { "@id": `${getSiteUrl()}/#organization` },
             inLanguage: "en",
@@ -227,6 +228,7 @@ export default function AiInLebanonArticle() {
               </Link>
               .
             </p>
+            <GuideServices slug="ai-in-lebanon" lang="en" />
           </section>
         </div>
       </article>

@@ -51,7 +51,8 @@ export function buildArticleSchemas(lang: Lang, article: Article) {
       datePublished: article.datePublished,
       dateModified: article.dateModified,
       mainEntityOfPage: absoluteUrl(path),
-      image: absoluteUrl("/og.png"),
+      // The guide's own card; Arabic guides keep the default one, which the generated cards have no Arabic font for.
+      image: absoluteUrl(lang === "ar" ? "/og.png" : ogImageForPath(path)),
       author: { "@id": `${getSiteUrl()}/#founder` },
       publisher: { "@id": `${getSiteUrl()}/#organization` },
       inLanguage: lang,

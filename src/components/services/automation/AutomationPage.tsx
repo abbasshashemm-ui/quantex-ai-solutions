@@ -4,6 +4,7 @@ import { CONVERSION_EVENTS } from "@/lib/analytics/events";
 import { BOOK_MESSAGE, type ServiceCopy } from "@/lib/services/copy";
 import { bookCallHref, CONTACT } from "@/lib/site/contact";
 import { BEAT } from "@/components/stage/line-constants";
+import { ServiceGuides } from "../ServiceGuides";
 import { LineHero } from "./LineHero";
 import { LinePhases } from "./LinePhases";
 import { LineRail } from "./LineRail";
@@ -173,6 +174,7 @@ export function AutomationPage({ copy }: { copy: ServiceCopy }) {
               </div>
             ))}
           </dl>
+          <ServiceGuides slug={SLUG} locale={locale} />
         </div>
       </section>
 

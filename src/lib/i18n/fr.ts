@@ -214,7 +214,6 @@ export const FR: LocaleContent = {
     ],
     aboutLink: { label: "À propos du studio", tagline: "Qui réalise vos projets" },
     contactLink: { label: "Lancer un projet", tagline: "Dites-nous ce qu'il vous faut" },
-    seoTitleSuffix: "| Quantex",
   },
 
   services: {

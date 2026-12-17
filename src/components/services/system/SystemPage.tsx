@@ -7,6 +7,7 @@ import { CUSTOM_SCOPES } from "@/lib/pricing/data";
 import { CUSTOM_SCOPES_AR } from "@/lib/pricing/data-ar";
 import { BOOK_MESSAGE, type ServiceCopy } from "@/lib/services/copy";
 import { bookCallHref, CONTACT } from "@/lib/site/contact";
+import { ServiceGuides } from "../ServiceGuides";
 import { GimbalWorld } from "./GimbalWorld";
 
 const SLUG = "custom-system-architectures";
@@ -117,6 +118,7 @@ export function SystemPage({ copy }: { copy: ServiceCopy }) {
                   <li key={item}>{item}</li>
                 ))}
               </ul>
+              <ServiceGuides slug={SLUG} locale={locale} />
             </>,
             1,
           )}

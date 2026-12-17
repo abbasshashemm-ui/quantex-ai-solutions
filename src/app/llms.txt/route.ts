@@ -27,7 +27,7 @@ function buildLlmsTxt(): string {
     "",
     "> Beirut studio that builds websites that win customers, AI assistants that answer them on your website and WhatsApp, and the custom software, automation and search work behind your business.",
     "",
-    `Quantex (${COMPANY.name}) works with businesses in Lebanon and worldwide. Founder: ${FOUNDER.name} (${FOUNDER.role}). Location: ${CONTACT.location}. Clients own their code, domain, accounts and content. Replies within 24 hours. Pages are available in English and Arabic.`,
+    `Quantex (${COMPANY.name}) works with businesses in Lebanon and worldwide. Founder: ${FOUNDER.name} (${FOUNDER.role}). Location: ${CONTACT.location}. Clients own their code, domain, accounts and content. Replies within 24 hours. Pages are available in English and Arabic; the home, about, contact, pricing and service pages also in French.`,
     "",
     `Contact: [${CONTACT.email}](mailto:${CONTACT.email}), [WhatsApp ${CONTACT.phoneDisplay}](${CONTACT.whatsapp}), [LinkedIn](${CONTACT.linkedin}).`,
     "",
