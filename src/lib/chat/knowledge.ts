@@ -37,12 +37,7 @@ function formatBudgetRanges(): string {
 }
 
 function formatStory(): string {
-  const paragraphs = ABOUT_STORY.paragraphs
-    .map((paragraph) => {
-      if (typeof paragraph === "string") return paragraph;
-      return `${paragraph.before}${paragraph.highlight}${paragraph.after}`;
-    })
-    .join("\n\n");
+  const paragraphs = ABOUT_STORY.paragraphs.join("\n\n");
 
   return `${ABOUT_STORY.title}\n${paragraphs}`;
 }
