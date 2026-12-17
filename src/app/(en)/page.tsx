@@ -7,7 +7,7 @@ import { SITE } from "@/lib/seo/site";
 export const dynamic = "force-static";
 
 export const metadata = createPageMetadata({
-  title: SITE.name,
+  title: `${SITE.name} | Websites and AI assistants in Beirut`,
   description:
     "Quantex builds websites that win customers and AI assistants that answer them, plus software, automation and search, for businesses in Lebanon and beyond. We reply within 24 hours.",
   path: "/",

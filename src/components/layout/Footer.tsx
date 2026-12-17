@@ -2,6 +2,7 @@
 
 import { LocalLink as Link } from "@/components/ui/LocalLink";
 import { useChrome } from "@/lib/i18n/use-chrome";
+import { NAV_SERVICE_ITEMS } from "@/lib/services/nav";
 import { ASK_AI, COMPANY, CONTACT, FOOTER_LEGAL, FOOTER_NAV } from "@/lib/site/contact";
 
 const FOOTER_KEY: Record<string, "solutions" | "aiSolutions" | "guides" | "about" | "contact" | "pricing" | "siteCheck" | "aiLebanon"> = {
@@ -72,6 +73,17 @@ export function Footer() {
               </li>
             </ul>
           </div>
+
+          <nav aria-label={t.nav.solutions}>
+            <h2 className="page-eyebrow-plain">{t.nav.solutions}</h2>
+            <ul className="footer-nav footer-nav--services">
+              {NAV_SERVICE_ITEMS.map((item) => (
+                <li key={item.slug}>
+                  <Link href={item.href}>{t.services[item.slug]?.label ?? item.label}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
           <nav aria-label={t.footer.navigate}>
             <h2 className="page-eyebrow-plain">{t.footer.navigate}</h2>

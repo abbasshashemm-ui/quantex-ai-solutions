@@ -72,8 +72,8 @@ export function ServicesNavDropdown({
             />
           </svg>
         </button>
-        {open ? (
-          <ul className="pb-3 pl-1">
+        {/* Always in the page, so the services are linked from every page whether or not the menu is open. */}
+        <ul className="pb-3 pl-1" hidden={!open}>
             {NAV_SERVICE_ITEMS.map((item) => (
               <li key={item.slug}>
                 <Link
@@ -106,8 +106,7 @@ export function ServicesNavDropdown({
                 View all solutions
               </Link>
             </li>
-          </ul>
-        ) : null}
+        </ul>
       </li>
     );
   }
@@ -136,10 +135,11 @@ export function ServicesNavDropdown({
         </svg>
       </button>
 
-      {open ? (
-        <div
+      {/* Always in the page, so the services are linked from every page whether or not the menu is open. */}
+      <div
           id={menuId}
           role="menu"
+          hidden={!open}
           className="services-nav-dropdown absolute top-[calc(100%+0.65rem)] left-1/2 z-50 w-[min(22rem,calc(100vw-2rem))] -translate-x-1/2 border border-line-strong bg-[#161616] px-4 py-2 sm:left-0 sm:w-[20.5rem] sm:translate-x-0"
         >
           <ul>
@@ -201,8 +201,7 @@ export function ServicesNavDropdown({
               </span>
             </Link>
           </div>
-        </div>
-      ) : null}
+      </div>
     </div>
   );
 }

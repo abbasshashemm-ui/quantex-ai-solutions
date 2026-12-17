@@ -16,6 +16,7 @@ import { CONVERSION_EVENTS } from "@/lib/analytics/events";
 import { bookCallHref, CONTACT } from "@/lib/site/contact";
 import { ServiceObject } from "@/components/service/ServiceObject";
 import { ServiceSteps } from "@/components/service/ServiceSteps";
+import { ServiceGuides } from "@/components/services/ServiceGuides";
 
 type ServiceDetailSectionProps = {
   service: Service;
@@ -151,6 +152,7 @@ export function ServiceDetailSection({ service }: ServiceDetailSectionProps) {
           <p className="mt-4 max-w-3xl text-base leading-relaxed text-foreground/90 sm:text-lg sm:leading-[1.7]">
             {overview}
           </p>
+          <ServiceGuides slug={service.slug} locale="en" />
         </section>
 
         <div className="service-page__panels mt-12 lg:mt-14">

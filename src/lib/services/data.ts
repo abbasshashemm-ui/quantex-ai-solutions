@@ -339,6 +339,3 @@ export function getAllServiceSlugs(): string[] {
   return SERVICES.map((service) => service.slug);
 }
 
-export function formatServiceTitle(title: string): string {
-  return title.toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase());
-}

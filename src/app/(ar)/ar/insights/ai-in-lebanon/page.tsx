@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArticleFigure } from "@/components/figures/ArticleFigure";
+import { GuideServices } from "@/components/sections/GuideServices";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getArticleFigure } from "@/lib/figures/data";
 import { PageEyebrow } from "@/components/ui/PageEyebrow";
@@ -212,6 +213,7 @@ export default function AiInLebanonArticleAr() {
               </Link>
               .
             </p>
+            <GuideServices slug="ai-in-lebanon" lang="ar" />
           </section>
         </div>
       </article>

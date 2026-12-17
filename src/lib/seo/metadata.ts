@@ -19,6 +19,24 @@ export function absoluteUrl(path: string): string {
   return `${base}${normalized}`;
 }
 
+/**
+ * A page's full title: its own, with the site's name after it where that
+ * leaves a title a search result shows whole (about 65 characters), and
+ * where the page's title does not already name the studio.
+ */
+export function fullTitle(title: string): string {
+  if (/quantex|كوانتكس/i.test(title)) return title;
+  if (title.length <= 42) return `${title} | ${SITE.name}`;
+  if (title.length <= 54) return `${title} | Quantex`;
+  return title;
+}
+
+/** A service's description for search results: what it is in a sentence, then its three highlights where a result has room to show them (about 160 characters). */
+export function serviceDescription(description: string, highlights: readonly string[]): string {
+  const full = `${description} ${highlights.join(" · ")}`;
+  return full.length <= 160 ? full : description;
+}
+
 export function createPageMetadata({
   title,
   description,
@@ -34,10 +52,10 @@ export function createPageMetadata({
   const imageUrl = absoluteUrl(
     ogImage ?? (locale === "ar_LB" ? DEFAULT_OG_IMAGE : ogImageForPath(path)),
   );
-  const pageTitle = path === "/" ? SITE.name : `${title} | ${SITE.name}`;
+  const pageTitle = fullTitle(title);
 
   return {
-    ...(path === "/" ? {} : { title }),
+    title: { absolute: pageTitle },
     description,
     keywords: [
       "Quantex",

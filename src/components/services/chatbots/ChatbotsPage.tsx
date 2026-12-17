@@ -7,6 +7,7 @@ import { PRICE_GROUPS } from "@/lib/pricing/data";
 import { PRICE_GROUPS_AR } from "@/lib/pricing/data-ar";
 import { BOOK_MESSAGE, type ServiceCopy } from "@/lib/services/copy";
 import { bookCallHref, CONTACT } from "@/lib/site/contact";
+import { ServiceGuides } from "../ServiceGuides";
 import { TalkChat, TalkComposer, TalkSlot } from "./TalkChat";
 import { TalkWorld } from "./TalkWorld";
 
@@ -214,6 +215,7 @@ export function ChatbotsPage({ copy }: { copy: ServiceCopy }) {
               <div className="talk-say" data-reveal>
                 <p className="talk-code">{words.assistant}</p>
                 <p className="talk-say__text talk-say__text--lead">{t.overview}</p>
+                <ServiceGuides slug={SLUG} locale={locale} />
               </div>,
             )}
 

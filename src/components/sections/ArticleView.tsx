@@ -3,6 +3,7 @@ import { LocalLink as Link } from "@/components/ui/LocalLink";
 import { ArticleFigure } from "@/components/figures/ArticleFigure";
 import { PageEyebrow } from "@/components/ui/PageEyebrow";
 import { ArticleToc } from "./ArticleToc";
+import { GuideServices } from "./GuideServices";
 import { getArticleFigure } from "@/lib/figures/data";
 import { SITE } from "@/lib/seo/site";
 import {
@@ -222,6 +223,7 @@ export function ArticleView({ lang, article }: Props) {
             </Link>
             .
           </p>
+          <GuideServices slug={article.slug} lang={lang} />
         </section>
 
           </div>

@@ -28,7 +28,6 @@ const EN_UI: ServiceUi = {
   ],
   aboutLink: { label: "About the studio", tagline: "Who builds this" },
   contactLink: { label: "Start a project", tagline: "Tell us what you need" },
-  seoTitleSuffix: "",
 };
 
 /** Booking message for the 15-minute call, by language. */
