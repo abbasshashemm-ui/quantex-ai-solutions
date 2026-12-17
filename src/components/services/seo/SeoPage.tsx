@@ -187,7 +187,7 @@ export function SeoPage({ copy }: { copy: ServiceCopy }) {
             5,
             ui.readyTitle,
             <>
-              <p className="sig-lead">{ui.readyLead}</p>
+              <p className="sig-lead">{t.close}</p>
               <dl className="sig-facts">
                 {ui.facts.map((fact) => (
                   <div key={fact.label}>

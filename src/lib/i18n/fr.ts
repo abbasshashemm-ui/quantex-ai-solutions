@@ -209,11 +209,15 @@ export const FR: LocaleContent = {
   services: {
     "high-converting-websites": {
       label: "Sites web",
-      tagline: "Des sites rapides qui attirent des clients",
+      tagline: "Un site qui vous vaut l'appel",
+      seoTitle: "Création de sites web à Beyrouth, dès 700 $ | Quantex",
+      seoDescription:
+        "Des sites rapides, pensés pour le mobile, qui disent ce que vous faites et facilitent le contact. Le site, le code et le domaine sont à vous.",
+      close: "Vous avez déjà un site ? Lancez d'abord le test gratuit. Quelques corrections suffiront peut-être.",
       description:
         "Des sites rapides et clairs, conçus pour transformer les visiteurs en demandes.",
       overview:
-        "Votre site est la première conversation qu'un client a avec votre entreprise. Nous créons des sites qui se chargent vite sur tous les téléphones, disent clairement ce que vous faites, et rendent la prochaine étape (appeler, écrire ou demander un devis) impossible à manquer.",
+        "Un visiteur veut savoir trois choses : ce que vous faites, si vous le faites bien et comment vous joindre. Nous créons des pages qui répondent vite aux trois, même sur un vieux téléphone avec une connexion faible.",
       highlights: [
         "Rapide sur tous les téléphones",
         "Une seule action claire",
@@ -252,11 +256,15 @@ export const FR: LocaleContent = {
     },
     "custom-intelligent-chatbots": {
       label: "Assistants IA",
-      tagline: "Répond aux clients sur le web et WhatsApp",
+      tagline: "Chaque client reçoit une réponse, même à minuit",
+      seoTitle: "Assistants IA pour WhatsApp et site web au Liban | Quantex",
+      seoDescription:
+        "Un assistant qui répond à partir de vos prix et de vos règles, en arabe, anglais et arabizi, et vous passe le client quand il le faut. Dès 120 $ par mois.",
+      close: "Envoyez-nous dix questions que vos clients posent vraiment. Nous vous montrerons comment un assistant y répondrait.",
       description:
         "Des assistants qui connaissent votre activité, répondent aux clients sur votre site et sur WhatsApp, et vous passent la main quand une personne est nécessaire.",
       overview:
-        "Un widget de discussion générique frustre les clients quand ses réponses sont fausses ou ne vous ressemblent pas. Nous créons des assistants formés sur vos propres informations (vos produits, vos prix, vos règles et votre ton), pour que les réponses restent exactes, vous ressemblent et passent la conversation à une vraie personne dès que c'est important.",
+        "Vos clients demandent les prix, les horaires et les disponibilités pendant que vous êtes occupé ou que vous dormez. L'assistant répond à partir des informations que vous lui avez données. Quand il ne sait pas, il le dit et vous fait intervenir.",
       highlights: [
         "Parle comme vous",
         "Passe la main à une personne",
@@ -294,11 +302,15 @@ export const FR: LocaleContent = {
     },
     "business-process-automation": {
       label: "Automatisation",
-      tagline: "Moins de tâches manuelles, moins d'erreurs",
+      tagline: "Ne tapez plus deux fois la même chose",
+      seoTitle: "Automatisation des processus au Liban | Quantex",
+      seoDescription:
+        "Ne ressaisissez plus commandes, factures et validations. Nous automatisons les étapes qui coûtent le plus de temps et gardons une trace de chaque exécution.",
+      close: "Décrivez une tâche que votre équipe répète chaque jour. Nous vous dirons si elle vaut la peine d'être automatisée.",
       description:
         "Les tâches répétitives se font automatiquement, pour que le temps de votre équipe aille à vos clients.",
       overview:
-        "Recopier des données d'un tableur à l'autre, relancer des validations, transférer des e-mails : ces petites tâches représentent des heures chaque semaine. Nous cartographions la façon dont le travail circule réellement dans votre entreprise et nous automatisons les étapes répétitives, en reliant les outils que vous utilisez déjà pour que l'information soit saisie une seule fois et reste juste.",
+        "Une commande arrive sur WhatsApp, elle est saisie dans un tableur, puis ressaisie dans une facture. Chaque copie coûte du temps et ajoute un risque d'erreur. Nous relions ces étapes pour que l'information ne soit saisie qu'une fois.",
       highlights: [
         "Moins d'étapes manuelles",
         "Une vision claire",
@@ -336,11 +348,15 @@ export const FR: LocaleContent = {
     },
     "custom-software-development": {
       label: "Logiciels sur mesure",
-      tagline: "Des applications et portails faits pour vous",
+      tagline: "Quand le tableur ne suit plus",
+      seoTitle: "Développement de logiciels sur mesure à Beyrouth | Quantex",
+      seoDescription:
+        "Outils internes, portails et applications métier conçus autour de votre processus, livrés par étapes. Devis fixe, et le code est à vous.",
+      close: "Montrez-nous le tableur ou l'outil devenu trop étroit.",
       description:
         "Des logiciels construits autour de la façon dont votre entreprise fonctionne, et non l'inverse.",
       overview:
-        "Quand les outils du commerce ne conviennent pas, nous en créons qui conviennent : outils internes, portails clients ou produits complets. Chaque projet est cadré en langage simple, livré par étapes que vous pouvez essayer, puis remis à votre équipe, qui en est propriétaire.",
+        "Un logiciel du commerce est généralement moins cher, et nous vous dirons quand il suffit. Quand ce n'est pas le cas, nous créons l'outil dont votre processus a besoin et le livrons par étapes que votre équipe peut essayer.",
       highlights: [
         "Adapté à votre façon de travailler",
         "Livré par étapes",
@@ -379,11 +395,15 @@ export const FR: LocaleContent = {
     },
     seo: {
       label: "SEO",
-      tagline: "Soyez visible sur Google",
+      tagline: "Soyez là quand ils cherchent",
+      seoTitle: "SEO et recherche IA au Liban | Quantex",
+      seoDescription:
+        "Nous corrigeons ce qui écarte votre site de Google et des réponses des IA, et présentons les résultats simplement. Dès 250 $ par mois, sans engagement long.",
+      close: "Commencez par le test gratuit du site. Il prend environ 20 secondes.",
       description:
         "Nous corrigeons ce qui freine votre site sur Google, pour que les bons clients puissent vous trouver.",
       overview:
-        "Le classement ne dépend pas seulement des mots-clés. Il dépend de la capacité de Google à lire votre site, de la rapidité de vos pages et de la façon dont votre contenu répond à ce que les gens recherchent vraiment. Nous vérifions ce que voient réellement les moteurs de recherche et les visiteurs, corrigeons les problèmes techniques et les lacunes, et évitons les raccourcis risqués ou le contenu de remplissage.",
+        "Votre prochain client cherche déjà ce que vous vendez. Nous corrigeons les pages que Google ne peut pas lire, rédigeons les réponses que les gens cherchent et vous montrons chaque mois ce qui a changé. Personne ne peut garantir un classement, donc nous ne le faisons pas.",
       highlights: [
         "Bilan de santé du site",
         "Pages plus rapides",
@@ -420,11 +440,15 @@ export const FR: LocaleContent = {
     },
     "custom-system-architectures": {
       label: "Conception de systèmes",
-      tagline: "Un plan qui évolue avec vous",
+      tagline: "Sachez quoi construire avant de payer",
+      seoTitle: "Conception de systèmes et planification technique | Quantex",
+      seoDescription:
+        "Un plan écrit pour vos logiciels, votre hébergement, vos sauvegardes et votre sécurité : clair pour les dirigeants, détaillé pour les ingénieurs.",
+      close: "Un gros projet en vue ? Demandez d'abord un deuxième avis.",
       description:
         "Un plan clair pour la technologie qui soutient votre activité, conçu pour évoluer avec vous.",
       overview:
-        "Quand une entreprise grandit, la technologie qui la soutient peut commencer à craquer : outils lents, montages fragiles, failles de sécurité. Nous concevons un plan adapté à votre situation d'aujourd'hui et à votre direction, expliqué en langage simple pour que les décideurs et les ingénieurs puissent tous deux le suivre.",
+        "Les erreurs les plus coûteuses se commettent avant la première ligne de code. Nous examinons l'existant, testons les hypothèses risquées et vous remettons un plan par étapes. Vous pouvez le confier à nous ou à une autre équipe.",
       highlights: [
         "Un plan en langage simple",
         "Conçu pour évoluer",

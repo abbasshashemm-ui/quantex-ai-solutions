@@ -29,6 +29,11 @@ export type Service = {
   id: string;
   slug: string;
   title: string;
+  /** The page's search listing. */
+  seoTitle: string;
+  seoDescription: string;
+  /** The line under "Ready to start?" at the page's close. */
+  close: string;
   description: string;
   accent: ServiceAccent;
   index: number;
@@ -41,6 +46,10 @@ export const SERVICES: Service[] = [
   {
     id: "websites",
     slug: "high-converting-websites",
+    seoTitle: "Website Design in Beirut, from $700 | Quantex",
+    seoDescription:
+      "Fast, mobile-first websites that say what you do and make it easy to get in touch. You own the site, the code and the domain.",
+    close: "Already have a site? Run the free check first. You may only need a few fixes.",
     title: "HIGH-CONVERTING WEBSITES",
     description:
       "Fast, clear websites designed to turn visitors into enquiries.",
@@ -48,11 +57,11 @@ export const SERVICES: Service[] = [
     index: 0,
     nav: {
       label: "Websites",
-      tagline: "Fast sites that win customers",
+      tagline: "A website that gets you the call",
       icon: "monitor",
     },
     overview:
-      "Your website is the first conversation a customer has with your business. We build sites that load quickly on every phone, say clearly what you do, and make the next step—call, message or request a quote—impossible to miss.",
+      "Visitors want to know three things: what you do, whether you're any good and how to reach you. We build pages that answer all three quickly, even on an older phone with a weak connection.",
     detail: {
       highlights: [
         "Fast on every phone",
@@ -92,6 +101,10 @@ export const SERVICES: Service[] = [
   {
     id: "chatbots",
     slug: "custom-intelligent-chatbots",
+    seoTitle: "WhatsApp and Website AI Assistants in Lebanon | Quantex",
+    seoDescription:
+      "An assistant that answers from your own prices and policies in Arabic, English and Arabizi, and passes customers to you when it matters. From $120 a month.",
+    close: "Send us ten questions your customers really ask. We'll show you how an assistant would answer them.",
     title: "AI CHATBOTS & ASSISTANTS",
     description:
       "Assistants that know your business, answer customers on your website and WhatsApp, and hand over to you when a person is needed.",
@@ -99,11 +112,11 @@ export const SERVICES: Service[] = [
     index: 1,
     nav: {
       label: "AI assistants",
-      tagline: "Answers customers on web and WhatsApp",
+      tagline: "Every customer gets an answer, even at midnight",
       icon: "chat",
     },
     overview:
-      "A generic chat widget frustrates customers when its answers are wrong or off-brand. We build assistants trained on your own information—your products, prices, policies and tone—so replies stay accurate, sound like you, and pass the conversation to a real person whenever it matters.",
+      "Customers ask about prices, hours and availability while you're busy or asleep. The assistant answers from the information you gave it. When it doesn't know, it says so and brings you in.",
     detail: {
       highlights: [
         "Sounds like you",
@@ -143,6 +156,10 @@ export const SERVICES: Service[] = [
   {
     id: "automation",
     slug: "business-process-automation",
+    seoTitle: "Business Process Automation in Lebanon | Quantex",
+    seoDescription:
+      "Stop retyping orders, invoices and approvals. We map your process, automate the steps that waste the most time and keep a record of every run.",
+    close: "Describe one task your team repeats every day. We'll tell you whether it's worth automating.",
     title: "BUSINESS AUTOMATION",
     description:
       "Repetitive tasks handled automatically, so your team's time goes to customers.",
@@ -150,11 +167,11 @@ export const SERVICES: Service[] = [
     index: 2,
     nav: {
       label: "Automation",
-      tagline: "Less manual work, fewer mistakes",
+      tagline: "Stop typing the same thing twice",
       icon: "workflow",
     },
     overview:
-      "Copying data between spreadsheets, chasing approvals, forwarding emails—small tasks add up to hours every week. We map how work really moves through your business and automate the repetitive steps, connecting the tools you already use so information is entered once and stays right.",
+      "An order arrives on WhatsApp, gets typed into a sheet, then typed again into an invoice. Each copy costs time and adds a chance of error. We connect those steps so information is entered once.",
     detail: {
       highlights: ["Fewer manual steps", "Clear visibility", "Clear records"],
       deliverables: [
@@ -189,6 +206,10 @@ export const SERVICES: Service[] = [
   {
     id: "software",
     slug: "custom-software-development",
+    seoTitle: "Custom Software Development in Beirut | Quantex",
+    seoDescription:
+      "Internal tools, portals and business apps built around your process, delivered in stages you can try. Fixed quote, and you own the code.",
+    close: "Show us the spreadsheet or tool you've outgrown.",
     title: "CUSTOM SOFTWARE",
     description:
       "Software built around the way your business works, not the other way round.",
@@ -196,11 +217,11 @@ export const SERVICES: Service[] = [
     index: 3,
     nav: {
       label: "Custom software",
-      tagline: "Apps and portals built for you",
+      tagline: "When the spreadsheet stops coping",
       icon: "code",
     },
     overview:
-      "When off-the-shelf tools don't fit, we build ones that do: internal tools, customer portals, or full products. Each build is scoped in plain language, delivered in stages you can try, and handed over so your team owns it.",
+      "Off-the-shelf software is usually cheaper, and we'll tell you when it's enough. When it isn't, we build the tool your process needs and deliver it in stages your team can try.",
     detail: {
       highlights: [
         "Built for your workflow",
@@ -242,6 +263,10 @@ export const SERVICES: Service[] = [
   {
     id: "seo",
     slug: "seo",
+    seoTitle: "SEO and AI Search Services in Lebanon | Quantex",
+    seoDescription:
+      "We fix what keeps your site out of Google and AI answers, then report the results in plain words. From $250 a month, with no long contract.",
+    close: "Start with the free site check. It takes about 20 seconds.",
     title: "SEO",
     description:
       "We fix what holds your site back on Google, so the right customers can find you.",
@@ -249,11 +274,11 @@ export const SERVICES: Service[] = [
     index: 4,
     nav: {
       label: "SEO",
-      tagline: "Get found on Google",
+      tagline: "Be there when they search",
       icon: "search",
     },
     overview:
-      "Ranking isn't only about keywords. It depends on whether Google can read your site, whether your pages load quickly, and whether your content answers what people actually search for. We check what search engines and visitors really see, fix the technical problems and gaps, and avoid risky shortcuts or filler content.",
+      "Your next customer is already searching for what you sell. We fix the pages Google can't read, write the answers people look for and show you each month what changed. Nobody can guarantee a ranking, so we don't.",
     detail: {
       highlights: ["Site health check", "Faster pages", "Clear reporting"],
       deliverables: [
@@ -287,6 +312,10 @@ export const SERVICES: Service[] = [
   {
     id: "architecture",
     slug: "custom-system-architectures",
+    seoTitle: "System Design and Technical Planning | Quantex",
+    seoDescription:
+      "A written plan for your software, hosting, backups and security, clear enough for managers and detailed enough for engineers.",
+    close: "Planning something big? Get a second opinion first.",
     title: "SYSTEM DESIGN",
     description:
       "A clear plan for the technology behind your business, built to grow with you.",
@@ -294,11 +323,11 @@ export const SERVICES: Service[] = [
     index: 5,
     nav: {
       label: "System design",
-      tagline: "A plan that grows with you",
+      tagline: "Know what to build before you pay for it",
       icon: "layers",
     },
     overview:
-      "As a business grows, the technology behind it can start to creak: slow tools, fragile setups, security gaps. We design a plan that fits where you are today and where you're heading, explained in plain language so decision-makers and engineers can both follow it.",
+      "The most expensive mistakes are made before any code is written. We review what you have, test the risky assumptions and give you a phased plan. You can hand it to us or to any other team.",
     detail: {
       highlights: ["Plain-language plan", "Built to grow", "Phased steps"],
       deliverables: [

@@ -263,8 +263,7 @@ export function ServiceDetailSection({ service }: ServiceDetailSectionProps) {
             Ready to start?
           </h2>
           <p className="mx-auto mt-4 max-w-lg text-base text-foreground/80">
-            Tell us what you need. We will reply within 24 hours with a
-            practical plan and a realistic first step.
+            {service.close}
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link

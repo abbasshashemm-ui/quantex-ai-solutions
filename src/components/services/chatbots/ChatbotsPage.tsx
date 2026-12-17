@@ -188,6 +188,7 @@ export function ChatbotsPage({ copy }: { copy: ServiceCopy }) {
               {words.system} / {ui.eyebrow}
             </p>
             <h1 className="alu-display talk-hero__title">{t.label}</h1>
+            <p className="service-tagline">{t.tagline}</p>
             <p className="talk-hero__lede">{t.description}</p>
             <AnswerNote slug={SLUG} locale={locale} />
             <div className="talk-hero__actions">
@@ -305,7 +306,7 @@ export function ChatbotsPage({ copy }: { copy: ServiceCopy }) {
                 </p>
                 <div className="talk-say talk-say--person" data-reveal>
                   <p className="talk-code">{words.team}</p>
-                  <p className="talk-say__text talk-say__text--lead">{ui.readyLead}</p>
+                  <p className="talk-say__text talk-say__text--lead">{t.close}</p>
                   <div className="talk-say__actions">
                     <Link href={path("/contact")} data-interactive className="btn-primary">
                       {ui.startProject}
