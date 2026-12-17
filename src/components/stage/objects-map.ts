@@ -29,11 +29,17 @@ export const SERVICE_OBJECT: Record<string, ObjectKind> = {
 
 /** Each guide's object, by what it is about. */
 export const GUIDE_OBJECT: Record<string, ObjectKind> = {
+  "ai-document-processing": "gears",
+  "ai-drawing-compliance-checks": "gauge",
   "ai-for-clinics-lebanon": "chat",
   "ai-for-real-estate-lebanon": "stairs",
   "ai-for-restaurants-lebanon": "bubble",
   "ai-in-lebanon": "cedar",
   "get-recommended-by-chatgpt-and-ai-search": "question",
+  "on-premises-ai-guide": "layers",
   "search-visibility-checklist": "lens",
   "seo-aeo-geo-explained": "globe",
+  "two-week-ai-pilot": "stairs",
+  "whatsapp-ai-assistant-cost": "bubble",
+  "why-our-ai-never-decides": "arrow",
 };

@@ -3,14 +3,15 @@ import type { TowerGuide } from "./GuideTower";
 
 /** The short group names engraved on the tablets. */
 const ENGRAVED: Record<string, { en: string; ar: string }> = {
-  business: { en: "AI for business", ar: "الذكاء للأعمال" },
+  private: { en: "Private AI", ar: "ذكاء خاص" },
+  business: { en: "Plan and buy", ar: "خطّط واشترِ" },
   industries: { en: "Industries", ar: "القطاعات" },
   search: { en: "Search", ar: "البحث" },
   more: { en: "More", ar: "المزيد" },
 };
 
 /** Each group's metal, so a topic keeps its finish wherever its guides appear. */
-const FINISH: Record<string, number> = { business: 0, industries: 1, search: 2, more: 1 };
+const FINISH: Record<string, number> = { private: 0, business: 1, industries: 2, search: 0, more: 1 };
 
 /**
  * The guides as tower cartridges, in the order given by `hrefs` (default: every

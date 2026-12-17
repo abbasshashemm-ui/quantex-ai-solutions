@@ -8,9 +8,9 @@ import { buildBreadcrumbSchema } from "@/lib/seo/json-ld";
 export const dynamic = "force-static";
 
 export const metadata: Metadata = createPageMetadata({
-  title: "Guides: AI and Search for Businesses in Lebanon",
+  title: "AI, Automation and Search Guides for Business",
   description:
-    "All Quantex guides in one place: using AI in your business, guides for restaurants, clinics and real estate in Lebanon, and how to be found on Google and in AI search like ChatGPT.",
+    "Practical guides on what AI can do, what it costs and where it goes wrong: private AI and documents, planning and buying, guides by industry, and getting found in search.",
   path: "/insights",
   languages: {
     en: absoluteUrl("/insights"),
