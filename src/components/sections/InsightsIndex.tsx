@@ -7,8 +7,8 @@ const UI = {
   en: {
     back: "← Home",
     eyebrow: "Guides",
-    title: "Guides",
-    lead: "Practical, plain-language guides on using AI in your business and getting found on Google and in AI search. Written by the Quantex team in Beirut.",
+    title: "Read before you buy",
+    lead: "Practical guides on what AI can do, what it costs and where it goes wrong.",
     other: "العربية",
     jump: "Jump to",
     count: (n: number) => `${n} guides`,
@@ -22,8 +22,8 @@ const UI = {
   ar: {
     back: "→ الرئيسية",
     eyebrow: "أدلة",
-    title: "الأدلة",
-    lead: "أدلة عملية وبلغة بسيطة عن استخدام الذكاء الاصطناعي في عملك والظهور في غوغل وفي البحث بالذكاء الاصطناعي. بقلم فريق كوانتكس في بيروت.",
+    title: "اقرأ قبل أن تشتري",
+    lead: "أدلة عملية عمّا يستطيع الذكاء الاصطناعي فعله، وكم يكلّف، وأين يخطئ.",
     other: "English",
     jump: "انتقل إلى",
     count: (n: number) => `${n} أدلة`,

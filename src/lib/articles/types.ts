@@ -18,4 +18,6 @@ export type Article = {
   keywords: string[];
   sections: ArticleSection[];
   faq: { question: string; answer: string }[];
+  /** Outside pages the guide's facts come from, listed at its close. */
+  sources?: { label: string; href: string }[];
 };

@@ -8,10 +8,10 @@ import { getArticleFigure } from "@/lib/figures/data";
 import { SITE } from "@/lib/seo/site";
 import {
   articlePath,
-  getArticleListing,
   INSIGHTS_PATH,
   type Lang,
 } from "@/lib/articles";
+import { guidesAfter } from "@/lib/articles/related";
 import type { Article } from "@/lib/articles/types";
 import { AI_SOLUTIONS_PATH } from "@/lib/site/ai-solutions";
 import { AI_SOLUTIONS_AR_PATH } from "@/lib/site/ai-solutions-ar";
@@ -27,6 +27,7 @@ const UI = {
     contents: "Contents",
     inGuide: "In this guide",
     quick: "Quick answers",
+    sources: "Sources",
     ctaTitle: "Want to talk it through?",
     ctaLead: "Tell us what slows your business down. We reply within 24 hours.",
     start: "Start a project",
@@ -45,6 +46,7 @@ const UI = {
     contents: "المحتويات",
     inGuide: "في هذا الدليل",
     quick: "إجابات سريعة",
+    sources: "المصادر",
     ctaTitle: "هل تريد أن نناقش الأمر؟",
     ctaLead: "أخبرنا ما الذي يُبطئ عملك. نردّ خلال 24 ساعة.",
     start: "ابدأ مشروعك",
@@ -65,9 +67,7 @@ export function ArticleView({ lang, article }: Props) {
   const other: Lang = rtl ? "en" : "ar";
   const bodyClass = `text-base leading-relaxed text-foreground/85 sm:text-lead ${t.body}`;
   const figure = getArticleFigure(lang, article.slug);
-  const related = getArticleListing(lang).filter(
-    (item) => item.href !== articlePath(lang, article.slug),
-  );
+  const related = guidesAfter(article.slug, lang);
 
   return (
     <article
@@ -171,24 +171,43 @@ export function ArticleView({ lang, article }: Props) {
           </div>
         ))}
 
-        <section className="faq-section mt-14 sm:mt-16" aria-labelledby="art-faq">
-          <h2
-            id="art-faq"
-            className="alu-display page-h2 text-[clamp(1.75rem,4vw,2.5rem)]"
-          >
-            {t.quick}
-          </h2>
-          <dl className="mt-5 space-y-4">
-            {article.faq.map((item) => (
-              <div key={item.question}>
-                <dt className="font-semibold text-foreground">{item.question}</dt>
-                <dd className="mt-1 leading-relaxed text-foreground/80">
-                  {item.answer}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </section>
+        {article.faq.length ? (
+          <section className="faq-section mt-14 sm:mt-16" aria-labelledby="art-faq">
+            <h2
+              id="art-faq"
+              className="alu-display page-h2 text-[clamp(1.75rem,4vw,2.5rem)]"
+            >
+              {t.quick}
+            </h2>
+            <dl className="mt-5 space-y-4">
+              {article.faq.map((item) => (
+                <div key={item.question}>
+                  <dt className="font-semibold text-foreground">{item.question}</dt>
+                  <dd className="mt-1 leading-relaxed text-foreground/80">
+                    {item.answer}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        ) : null}
+
+        {article.sources?.length ? (
+          <section className="mt-14 sm:mt-16" aria-labelledby="art-sources">
+            <h2 id="art-sources" className="page-label">
+              {t.sources}
+            </h2>
+            <ul className="mt-4 space-y-2 text-body-sm leading-relaxed text-foreground/80">
+              {article.sources.map((source) => (
+                <li key={source.href}>
+                  <a href={source.href} target="_blank" rel="noopener noreferrer" data-interactive className="underline decoration-white/30 underline-offset-4 hover:decoration-white">
+                    <bdi>{source.label}</bdi> <span aria-hidden>↗</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
 
         <section className="alu-glass mt-16 px-5 py-10 text-center sm:px-10">
           <h2 className="alu-display text-[clamp(2rem,5vw,3rem)]">

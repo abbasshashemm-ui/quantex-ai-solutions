@@ -58,7 +58,7 @@ export function buildArticleSchemas(lang: Lang, article: Article) {
       inLanguage: lang,
       speakable: { "@type": "SpeakableSpecification", cssSelector: [".aeo-answer"] },
     },
-    buildFaqPageSchema(article.faq),
+    ...(article.faq.length ? [buildFaqPageSchema(article.faq)] : []),
     buildBreadcrumbSchema([
       { name: rtl ? "الرئيسية" : "Home", path: "/" },
       { name: rtl ? "حلول الذكاء الاصطناعي" : "AI Solutions", path: rtl ? AI_SOLUTIONS_AR_PATH : AI_SOLUTIONS_PATH },

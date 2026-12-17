@@ -2,11 +2,23 @@ import { AI_ARTICLE, AI_ARTICLE_PATH } from "@/lib/site/ai-in-lebanon";
 import { AR_ARTICLE, AI_ARTICLE_AR_PATH } from "@/lib/site/ai-in-lebanon-ar";
 import { CHOOSE_ARTICLE_AR } from "./choose-ar";
 import { CHOOSE_ARTICLE_EN } from "./choose-en";
+import { DECIDES_ARTICLE_AR } from "./decides-ar";
+import { DECIDES_ARTICLE_EN } from "./decides-en";
+import { DOCPROC_ARTICLE_AR } from "./docproc-ar";
+import { DOCPROC_ARTICLE_EN } from "./docproc-en";
+import { DRAWINGS_ARTICLE_AR } from "./drawings-ar";
+import { DRAWINGS_ARTICLE_EN } from "./drawings-en";
 import { INDUSTRY_ARTICLES_AR } from "./industry-ar";
 import { INDUSTRY_ARTICLES_EN } from "./industry-en";
+import { ONPREM_ARTICLE_AR } from "./onprem-ar";
+import { ONPREM_ARTICLE_EN } from "./onprem-en";
+import { PILOT_ARTICLE_AR } from "./pilot-ar";
+import { PILOT_ARTICLE_EN } from "./pilot-en";
 import { SEARCH_ARTICLES_AR } from "./search-ar";
 import { SEARCH_ARTICLES_EN } from "./search-en";
 import type { Article } from "./types";
+import { WHATSAPP_COST_ARTICLE_AR } from "./whatsapp-cost-ar";
+import { WHATSAPP_COST_ARTICLE_EN } from "./whatsapp-cost-en";
 
 export type Lang = "en" | "ar";
 
@@ -18,8 +30,28 @@ export function articlePath(lang: Lang, slug: string): string {
 
 export function getArticles(lang: Lang): Article[] {
   return lang === "ar"
-    ? [CHOOSE_ARTICLE_AR, ...INDUSTRY_ARTICLES_AR, ...SEARCH_ARTICLES_AR]
-    : [CHOOSE_ARTICLE_EN, ...INDUSTRY_ARTICLES_EN, ...SEARCH_ARTICLES_EN];
+    ? [
+        ONPREM_ARTICLE_AR,
+        DRAWINGS_ARTICLE_AR,
+        DOCPROC_ARTICLE_AR,
+        DECIDES_ARTICLE_AR,
+        PILOT_ARTICLE_AR,
+        WHATSAPP_COST_ARTICLE_AR,
+        CHOOSE_ARTICLE_AR,
+        ...INDUSTRY_ARTICLES_AR,
+        ...SEARCH_ARTICLES_AR,
+      ]
+    : [
+        ONPREM_ARTICLE_EN,
+        DRAWINGS_ARTICLE_EN,
+        DOCPROC_ARTICLE_EN,
+        DECIDES_ARTICLE_EN,
+        PILOT_ARTICLE_EN,
+        WHATSAPP_COST_ARTICLE_EN,
+        CHOOSE_ARTICLE_EN,
+        ...INDUSTRY_ARTICLES_EN,
+        ...SEARCH_ARTICLES_EN,
+      ];
 }
 
 export function getArticle(lang: Lang, slug: string): Article | undefined {
@@ -58,10 +90,16 @@ export function getArticleListing(lang: Lang): ListedGuide[] {
 
 const GROUPS = [
   {
+    id: "private",
+    label: { en: "Private AI and documents", ar: "الذكاء الخاص والمستندات" },
+    blurb: { en: "AI that reads and checks documents, and where it should run.", ar: "ذكاء اصطناعي يقرأ المستندات ويدقّقها، وأين ينبغي أن يعمل." },
+    slugs: ["on-premises-ai-guide", "ai-drawing-compliance-checks", "ai-document-processing", "why-our-ai-never-decides"],
+  },
+  {
     id: "business",
-    label: { en: "AI for your business", ar: "الذكاء الاصطناعي لعملك" },
-    blurb: { en: "Where to start, and how to choose a partner.", ar: "من أين تبدأ وكيف تختار شريكاً." },
-    slugs: ["ai-in-lebanon", "how-to-choose-ai-solutions-provider-lebanon"],
+    label: { en: "Plan and buy", ar: "خطّط واشترِ" },
+    blurb: { en: "How to test an idea, what it costs and how to choose a partner.", ar: "كيف تختبر الفكرة، وكم تكلّف، وكيف تختار شريكاً." },
+    slugs: ["two-week-ai-pilot", "whatsapp-ai-assistant-cost", "ai-in-lebanon", "how-to-choose-ai-solutions-provider-lebanon"],
   },
   {
     id: "industries",

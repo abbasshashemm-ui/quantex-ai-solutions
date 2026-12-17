@@ -8,9 +8,9 @@ import { buildBreadcrumbSchema } from "@/lib/seo/json-ld";
 export const dynamic = "force-static";
 
 export const metadata: Metadata = createPageMetadata({
-  title: "الأدلة: الذكاء الاصطناعي والبحث للشركات في لبنان",
+  title: "أدلة الذكاء الاصطناعي والأتمتة والبحث للشركات",
   description:
-    "كل أدلة كوانتكس في مكان واحد: استخدام الذكاء الاصطناعي في عملك، وأدلة للمطاعم والعيادات والعقارات في لبنان، وكيف تظهر في غوغل وفي البحث بالذكاء الاصطناعي مثل ChatGPT.",
+    "أدلة عملية عمّا يستطيع الذكاء الاصطناعي فعله، وكم يكلّف، وأين يخطئ: الذكاء الخاص والمستندات، والتخطيط والشراء، وأدلة حسب القطاع، والظهور في البحث.",
   path: "/ar/insights",
   locale: "ar_LB",
   languages: {
