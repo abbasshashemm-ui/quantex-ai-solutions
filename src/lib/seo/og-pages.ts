@@ -20,6 +20,7 @@ function buildPages(): Record<string, OgPage> {
     "ai-solutions-lebanon": { eyebrow: "AI in Lebanon", title: "AI chatbots, automation and custom AI across Lebanon" },
     insights: { eyebrow: "Guides", title: "AI and search guides for your business" },
     about: { eyebrow: "About", title: "A Beirut studio you can message directly" },
+    work: { eyebrow: "Work", title: "What we have built" },
     contact: { eyebrow: "Contact", title: "Tell us what you need" },
     [ogKeyFromPath(EACML_PATH)]: { eyebrow: "Flagship project", title: EACML.title },
     [ogKeyFromPath(AI_ARTICLE_PATH)]: { eyebrow: "Guide", title: AI_ARTICLE.title },

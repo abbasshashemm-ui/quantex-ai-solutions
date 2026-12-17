@@ -2,7 +2,7 @@ export type Lang = "en" | "ar" | "fr";
 
 export const LANG_COOKIE = "lang";
 
-const AR_ONLY = ["/work/eacml-copilot", "/ai-solutions", "/ai-solutions-lebanon"];
+const AR_ONLY = ["/work", "/work/eacml-copilot", "/ai-solutions", "/ai-solutions-lebanon"];
 const BOTH = ["/", "/about", "/contact", "/pricing"];
 
 /** Splits a pathname into its language and the English-equivalent path. */

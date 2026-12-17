@@ -58,8 +58,8 @@ export default function EacmlCopilotArPage() {
         <div className="relative mx-auto max-w-7xl">
           <div className="page-hero" data-force-dark data-dark-zone>
             <div className="flex items-center justify-between gap-4">
-              <Link href="/ar" data-interactive className="page-back">
-                → الرئيسية
+              <Link href="/ar/work" data-interactive className="page-back">
+                → أعمالنا
               </Link>
               <Link href={EACML_PATH} hrefLang="en" lang="en" dir="ltr" data-interactive className="text-link">
                 English
@@ -92,7 +92,9 @@ export default function EacmlCopilotArPage() {
           <dl className="mt-14 grid grid-cols-2 gap-3 sm:mt-20 sm:gap-5 lg:grid-cols-4" aria-label="المشروع في لمحة">
             {EACML.stats.map((stat) => (
               <div key={stat.label} className="alu-stat alu-stat--plain">
-                <dd className="alu-stat__value">{stat.value}</dd>
+                <dd className="alu-stat__value">
+                  <bdi>{stat.value}</bdi>
+                </dd>
                 <dt className="alu-stat__label">{stat.label}</dt>
               </div>
             ))}
