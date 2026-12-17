@@ -45,9 +45,9 @@ export const GALLERY_PROJECT_IDS = [
 
 export const PROJECTS: Project[] = [
   {
-    id: "eacml-copilot",
-    slug: "eacml-copilot",
-    title: "EACML Copilot",
+    id: "drawing-compliance-platform",
+    slug: "drawing-compliance-platform",
+    title: "Drawing Compliance Platform",
     description:
       "An on-premises AI platform that checks concept drawing packages against planning and building regulations, and helps case officers review the results.",
     url: "On-premises · in development",

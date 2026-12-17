@@ -1,14 +1,15 @@
 /**
- * Public copy for the EACML Copilot project. Written from the project's own
- * report, keeping to what is safe to publish: what it does and how it is
- * built, not the client's open issues or internal status.
+ * Public copy for the flagship project, a drawing compliance platform. The
+ * client is confidential and is named nowhere on the site. Written from the
+ * project's own report, keeping to what is safe to publish: what it does and
+ * how it is built, not the client's open issues or internal status.
  */
 import type { PathFigure } from "@/lib/figures/types";
 
-export const EACML_PATH = "/work/eacml-copilot";
+export const PLATFORM_PATH = "/work/drawing-compliance-platform";
 
 /** Who does what between the drawing and the decision. */
-export const EACML_FIGURE: PathFigure = {
+export const PLATFORM_FIGURE: PathFigure = {
   kind: "path",
   title: "From drawing to decision",
   caption: "The engine measures, the AI explains, and a person decides.",
@@ -21,14 +22,14 @@ export const EACML_FIGURE: PathFigure = {
   result: "Every action logged",
 };
 
-export const EACML = {
-  title: "EACML Copilot",
+export const PLATFORM = {
+  title: "Drawing Compliance Platform",
   eyebrow: "Flagship project · In development",
   pitch:
     "An on-premises AI platform that checks concept drawing packages against planning and building regulations, and helps case officers review the results.",
-  seoTitle: "EACML Copilot: AI Regulation Checking for Drawing Packages",
+  seoTitle: "Drawing Compliance Platform: AI Regulation Checking for Drawings",
   description:
-    "EACML Copilot is an on-premises AI platform by Quantex that checks concept drawing packages against planning and building regulations, with a deterministic rules engine and a full audit log. In development.",
+    "An on-premises AI platform by Quantex that checks concept drawing packages against planning and building regulations, with a deterministic rules engine and a full audit log. In development.",
   stats: [
     { value: "92", label: "Regulation rules mapped" },
     { value: "30–50", label: "Sheets in a typical package" },
@@ -39,7 +40,7 @@ export const EACML = {
     title: "A review that starts with hours of measuring",
     body: [
       "Case officers receive concept packages of 30 to 50 drawings. Much of the first review is mechanical: setbacks, parking stall sizes, stair and corridor widths. It is careful, repetitive work, and it has to be done the same way every time.",
-      "EACML Copilot does that part consistently and shows its working, so officers spend their time on judgement.",
+      "The platform does that part consistently and shows its working, so officers spend their time on judgement.",
     ],
   },
   steps: [
@@ -94,7 +95,7 @@ export const EACML = {
   },
   status: {
     title: "Where it stands",
-    body: "The checking engine, the portal and the interpretation layer work today. EACML Copilot is in development, with the remaining work focused on the regulatory rulings and data it depends on and on going live.",
+    body: "The checking engine, the portal and the interpretation layer work today. The platform is in development, with the remaining work focused on the regulatory rulings and data it depends on and on going live. The client is not named here.",
   },
   cta: {
     title: "Need AI for regulated or high-stakes work?",

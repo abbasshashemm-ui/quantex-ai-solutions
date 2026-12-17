@@ -2,7 +2,7 @@ import { getArticleListing, INSIGHTS_PATH } from "@/lib/articles";
 import { absoluteUrl } from "@/lib/seo/metadata";
 import { SERVICES } from "@/lib/services/data";
 import { FOUNDER } from "@/lib/site/about";
-import { EACML, EACML_PATH } from "@/lib/projects/eacml";
+import { PLATFORM, PLATFORM_PATH } from "@/lib/projects/platform";
 import { LEBANON_PATH } from "@/lib/site/lebanon";
 import { COMPANY, CONTACT } from "@/lib/site/contact";
 
@@ -39,8 +39,8 @@ function buildLlmsTxt(): string {
     link("Pricing", "/pricing", "Starting prices in USD: websites from $700, SEO from $250 a month, AI assistants on subscription; custom work is quoted per project"),
     link("Free site check", "/site-check", "Free tool that scores a website on Google and AI search visibility and mobile speed"),
     link("About", "/about", "The studio, its founder and how it works with clients"),
-    link("Work", "/work", "Every project: the flagship EACML Copilot platform, seven websites, web apps and custom software projects for clients, and Q Loyalty, a product of our own"),
-    link(EACML.title, EACML_PATH, EACML.pitch),
+    link("Work", "/work", "Every project: the flagship drawing compliance platform, seven websites, web apps and custom software projects for clients, and Q Loyalty, a product of our own"),
+    link(PLATFORM.title, PLATFORM_PATH, PLATFORM.pitch),
     link("Contact", "/contact", "Start a project; replies within 24 hours"),
     "",
     "## Services",
@@ -64,7 +64,7 @@ function buildLlmsTxt(): string {
     link("الصفحة الرئيسية", "/ar", "Arabic home page"),
     link("حول كوانتكس", "/ar/about", "About, Arabic version"),
     link("اتصل بنا", "/ar/contact", "Contact, Arabic version"),
-    link("EACML Copilot", "/ar/work/eacml-copilot", "Flagship project, Arabic version"),
+    link("Drawing Compliance Platform", "/ar/work/drawing-compliance-platform", "Flagship project, Arabic version"),
     link("كل الأدلة", INSIGHTS_PATH.ar, "Index of the Arabic guides"),
     ...getArticleListing("ar").map((guide) =>
       link(guide.title, guide.href, guide.description),

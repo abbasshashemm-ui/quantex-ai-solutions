@@ -2,7 +2,7 @@ import { getArticles } from "@/lib/articles";
 import { getLocaleContent } from "@/lib/i18n";
 import { SERVICES } from "@/lib/services/data";
 import { AI_ARTICLE, AI_ARTICLE_PATH } from "@/lib/site/ai-in-lebanon";
-import { EACML, EACML_PATH } from "@/lib/projects/eacml";
+import { PLATFORM, PLATFORM_PATH } from "@/lib/projects/platform";
 import { DEFAULT_OG_IMAGE } from "@/lib/seo/site";
 
 export type OgPage = { eyebrow: string; title: string };
@@ -22,7 +22,7 @@ function buildPages(): Record<string, OgPage> {
     about: { eyebrow: "About", title: "A Beirut studio you can message directly" },
     work: { eyebrow: "Work", title: "What we have built" },
     contact: { eyebrow: "Contact", title: "Tell us what you need" },
-    [ogKeyFromPath(EACML_PATH)]: { eyebrow: "Flagship project", title: EACML.title },
+    [ogKeyFromPath(PLATFORM_PATH)]: { eyebrow: "Flagship project", title: PLATFORM.title },
     [ogKeyFromPath(AI_ARTICLE_PATH)]: { eyebrow: "Guide", title: AI_ARTICLE.title },
   };
   for (const service of SERVICES) {

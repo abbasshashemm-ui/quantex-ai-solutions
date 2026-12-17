@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { WorkPage } from "@/components/work/WorkPage";
-import { EACML_PATH } from "@/lib/projects/eacml";
+import { PLATFORM_PATH } from "@/lib/projects/platform";
 import { FLAGSHIP_ID, getWorkProjects, WORK_COPY, WORK_PATH } from "@/lib/projects/work";
 import { buildBreadcrumbSchema } from "@/lib/seo/json-ld";
 import { absoluteUrl, createPageMetadata } from "@/lib/seo/metadata";
@@ -43,7 +43,7 @@ export default function Page() {
                 position: index + 1,
                 name: project.title,
                 // A project's own address where it has a public one: its case study, or its live site.
-                ...(project.id === FLAGSHIP_ID ? { url: absoluteUrl(EACML_PATH) } : project.href ? { url: project.href } : {}),
+                ...(project.id === FLAGSHIP_ID ? { url: absoluteUrl(PLATFORM_PATH) } : project.href ? { url: project.href } : {}),
               })),
             },
           },
