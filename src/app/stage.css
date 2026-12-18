@@ -278,6 +278,122 @@
   color: rgb(235 235 235 / 0.6);
 }
 
+/* ——— Home: the flagship project beside a drawing being checked ——— */
+.flagship {
+  display: grid;
+  gap: clamp(2rem, 5vw, 4rem);
+}
+.flagship__title {
+  margin-top: 0.9rem;
+  font-size: clamp(2.125rem, 4.4vw, 4rem);
+  line-height: 1;
+  text-wrap: balance;
+}
+.flagship__title em {
+  font-style: italic;
+  padding-inline-end: 0.06em;
+  background-image: var(--chrome-y2k);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.flagship__body {
+  max-width: 34rem;
+}
+.flagship__more {
+  margin-top: 1.5rem;
+}
+.sheet-check {
+  min-width: 0;
+}
+.sheet-check__stage {
+  height: clamp(15rem, 58vw, 26rem);
+}
+/* The readout: a line for each part, filled in when its check finishes. */
+.sheet-check__log {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgb(255 255 255 / 0.16);
+  font: 500 0.6875rem/1.4 var(--font-plex-mono), ui-monospace, monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.sheet-check__log li {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr) auto;
+  gap: 0.25rem 0.9rem;
+  align-items: baseline;
+  padding-block: 0.6rem;
+  border-bottom: 1px solid rgb(255 255 255 / 0.16);
+  color: rgb(235 235 235 / 0.42);
+  transition: color 0.3s ease;
+}
+.sheet-check__found,
+.sheet-check__verdict {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.sheet-check__verdict {
+  grid-column: 2 / -1;
+  color: #fff;
+}
+.sheet-check__log li[data-done] {
+  color: rgb(235 235 235 / 0.85);
+}
+.sheet-check__log li[data-done] :is(.sheet-check__found, .sheet-check__verdict) {
+  opacity: 1;
+}
+.sheet-check__log li[data-unproven] .sheet-check__verdict {
+  color: rgb(235 235 235 / 0.7);
+}
+.sheet-check__caption {
+  margin-top: 0.9rem;
+  font: 500 0.6875rem/1.4 var(--font-text), system-ui, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(235 235 235 / 0.6);
+}
+.rtl-page :is(.sheet-check__log, .sheet-check__caption) {
+  letter-spacing: 0;
+  font-family: var(--font-arabic), sans-serif;
+  font-size: 0.8125rem;
+}
+.rtl-page .flagship__title em {
+  font-style: normal;
+}
+/* The Arabic display face is heavier and wider: a size down keeps the headline to three lines. */
+.rtl-page .flagship__title {
+  font-size: clamp(1.75rem, 3.3vw, 3rem);
+  line-height: 1.3;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet-check__log li,
+  .sheet-check__found,
+  .sheet-check__verdict {
+    transition: none;
+  }
+}
+@media (min-width: 640px) {
+  .sheet-check__log li {
+    grid-template-columns: 1.75rem minmax(0, 1fr) 6rem minmax(9rem, auto);
+  }
+  .sheet-check__verdict {
+    grid-column: auto;
+    text-align: end;
+  }
+}
+@media (min-width: 960px) {
+  .flagship {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+    align-items: center;
+  }
+}
+/* Where 3D cannot run, the drawing's place closes and the readout stands alone. */
+.sheet-check__stage[data-off] {
+  display: none;
+}
+
 /* Space is kept while a scene may still load; it closes only where 3D cannot run. */
 .plan-check:has(.plan-check__stage[data-off]),
 .lebanon-map:has(.lebanon-map__stage[data-off]),
