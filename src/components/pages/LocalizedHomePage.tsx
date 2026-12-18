@@ -1,3 +1,4 @@
+import { FlagshipSection } from "@/components/home/FlagshipSection";
 import Link from "next/link";
 import { StoryHome } from "@/components/story/StoryHome";
 import { PageEyebrow } from "@/components/ui/PageEyebrow";
@@ -35,6 +36,8 @@ export function LocalizedHomePage({ locale }: { locale: Locale }) {
   return (
     <div lang={c.htmlLang} dir={c.dir} className={rtl ? "rtl-page" : undefined}>
       <StoryHome lang={locale} />
+
+      <FlagshipSection lang={locale} />
 
       <SiteCheckBand locale={locale} copy={h.siteCheck} />
 

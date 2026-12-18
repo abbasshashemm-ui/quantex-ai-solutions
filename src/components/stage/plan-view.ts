@@ -1,6 +1,7 @@
 import { BoxGeometry, Group, MathUtils, Mesh, MeshStandardMaterial, PerspectiveCamera, Scene } from "three";
 import { POLISH, SHINE, chromeMaterial, inkMaterial } from "../hero/chrome-material";
 import { merge } from "./objects";
+import { planPartAt } from "./plan-parts";
 import type { View, ViewFactory } from "./stage";
 
 /**
@@ -78,7 +79,11 @@ function dimensionGeometry([x1, z1, x2, z2]: Wall) {
   return { geometry: g, centre: [(x1 + x2) / 2, (z1 + z2) / 2] as const };
 }
 
-export function planView(): ViewFactory {
+/**
+ * `unproven` names a part the drawing does not show enough to check: it is
+ * left grey and off, with no dimension, for a person to decide.
+ */
+export function planView({ unproven = -1 }: { unproven?: number } = {}): ViewFactory {
   return (tools) => {
     const scene = new Scene();
     const camera = new PerspectiveCamera(24, 1, 0.1, 40);
@@ -131,7 +136,7 @@ export function planView(): ViewFactory {
       camera.lookAt(0, 0, 0.05);
 
       groups.forEach((group, g) => {
-        const goal = MathUtils.clamp(progress * GROUPS.length * 1.15 - g, 0, 1);
+        const goal = g === unproven ? 0 : planPartAt(progress, g);
         group.on += (goal - group.on) * (calm ? 1 : k);
         const t = group.on;
         group.material.color.setScalar(MathUtils.lerp(dull.color, chrome.color, t));
