@@ -12,11 +12,11 @@ import { GuideTower } from "@/components/guides/GuideTower";
 import { towerGuides } from "@/components/guides/tower-guides";
 
 const FEATURED = [
-  "get-recommended-by-chatgpt-and-ai-search",
-  "seo-aeo-geo-explained",
-  "ai-for-restaurants-lebanon",
-  "ai-for-clinics-lebanon",
-  "ai-for-real-estate-lebanon",
+  "on-premises-ai-guide",
+  "ai-drawing-compliance-checks",
+  "ai-document-processing",
+  "two-week-ai-pilot",
+  "whatsapp-ai-assistant-cost",
 ];
 
 export function LocalizedHomePage({ locale }: { locale: Locale }) {

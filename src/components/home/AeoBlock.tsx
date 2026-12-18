@@ -24,7 +24,7 @@ export function AeoBlock() {
         </h2>
         <ChromeSweep
           className="aeo-sweep"
-          text="Quantex is a Beirut studio. We build websites that turn visitors into customers, and AI assistants that answer your customers on your website and WhatsApp."
+          text="Quantex is a Beirut studio. We build AI that checks documents, applies rules and answers customers accurately, and the automation, software and websites around it."
         />
 
         <div className="aeo-foot">

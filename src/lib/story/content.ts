@@ -19,10 +19,10 @@ export type StoryLayer = {
 };
 
 export type StoryCopy = {
-  intro: { kicker: string; place: string; title: StoryLine; body: string };
+  intro: { kicker: string; place: string; title: StoryLine; body: string; cta: string; work: string; cue: string };
   turn: { kicker: string; note: string; title: StoryLine; body: string };
   stack: { kicker: string; note: string; title: StoryLine };
-  /** Base of the pyramid first. */
+  /** Tip of the pyramid first: the order the story shows them in. */
   layers: readonly StoryLayer[];
   start: {
     kicker: string;
@@ -30,7 +30,7 @@ export type StoryCopy = {
     title: StoryLine;
     body: string;
     cta: string;
-    whatsapp: string;
+    project: string;
   };
   /** Read by screen readers in place of the moving sculpture. */
   sculptureLabel: string;
@@ -45,13 +45,16 @@ const en: StoryCopy = {
     kicker: "Quantex",
     place: "Beirut",
     title: ["It looks like ", "magic."],
-    body: "Scroll, and we'll show you what it really is.",
+    body: "Quantex builds AI that reads your documents, answers your customers and stays under your control.",
+    cta: "Book a 15-minute call",
+    work: "See what we've built",
+    cue: "Scroll to see how it works",
   },
   turn: {
     kicker: "Turn it",
     note: "17 rings · 7.8%",
     title: ["And it's ", "engineering."],
-    body: "Seventeen rings, one rule: every corner sits 7.8% along the edge of the ring before it. Seen from the side, the logo is a pyramid.",
+    body: "When a system makes checks for you, it should show its working: where a result came from, which rule was applied and who approved it. The logo follows one rule too. Each corner sits 7.8% along the edge of the ring before it.",
   },
   stack: {
     kicker: "The stack",
@@ -60,52 +63,52 @@ const en: StoryCopy = {
   },
   layers: [
     {
-      slug: "custom-system-architectures",
-      name: "System design",
-      title: ["A plan before a single line of code.", ""],
-      body: "A clear plan for the technology behind your business, built to grow with you.",
+      slug: "custom-intelligent-chatbots",
+      name: "AI assistants",
+      title: ["It doesn't just chat. It ", "books the table."],
+      body: "Answers customers on WhatsApp and your website from your own prices and policies, then passes the conversation to you when it matters.",
     },
     {
-      slug: "high-converting-websites",
-      name: "Websites",
-      title: ["Fast on the phone your customer ", "actually has."],
-      body: "Fast, clear websites designed to turn visitors into enquiries.",
-    },
-    {
-      slug: "seo",
-      name: "SEO",
-      title: ["Found by the people already ", "looking."],
-      body: "We fix what holds your site back on Google, so the right customers can find you.",
+      slug: "business-process-automation",
+      name: "Automation",
+      title: ["Typed once. ", "Right everywhere."],
+      body: "Orders, invoices and approvals move between your tools without anyone copying them across.",
     },
     {
       slug: "custom-software-development",
       name: "Custom software",
       title: ["Built around how you work.", ""],
-      body: "Apps and portals shaped to the way your business already runs, not the other way round.",
+      body: "Portals and internal tools for the process no off-the-shelf product fits.",
     },
     {
-      slug: "business-process-automation",
-      name: "Automation",
-      title: ["The repetitive work, ", "done for you."],
-      body: "Repetitive tasks handled automatically, so your team's time goes to customers.",
+      slug: "custom-system-architectures",
+      name: "System design",
+      title: ["A plan before a line of code.", ""],
+      body: "We map what you have, find what will break first and set out what to build, in order.",
     },
     {
-      slug: "custom-intelligent-chatbots",
-      name: "AI assistants",
-      title: ["It doesn't chat. It ", "books the table."],
-      body: "Assistants that know your business, answer customers on your website and WhatsApp, and hand over to you when a person is needed.",
+      slug: "high-converting-websites",
+      name: "Websites",
+      title: ["Fast on the phone your customer ", "actually has."],
+      body: "Clear pages that say what you do and make it easy to call, message or ask for a quote.",
+    },
+    {
+      slug: "seo",
+      name: "SEO",
+      title: ["Found by people already ", "looking."],
+      body: "We fix what keeps your site out of Google and AI answers, starting with what matters most.",
     },
   ],
   start: {
     kicker: "Start",
     note: "Replies within 24 hours",
-    title: ["If it works here, it works ", "anywhere."],
-    body: "Websites, AI assistants and software, built in Beirut.",
-    cta: "Start a project",
-    whatsapp: "WhatsApp",
+    title: ["Which job should nobody be doing ", "by hand?"],
+    body: "Tell us in two lines. You'll hear back within 24 hours from the person who would build it, including if we think you don't need us.",
+    cta: "Book a 15-minute call",
+    project: "Start a project",
   },
   sculptureLabel:
-    "The Quantex mark, seventeen nested chrome triangles, seen from above and then from the side as a pyramid of six layers, which closes back into one pyramid.",
+    "The Quantex mark, seventeen nested chrome triangles, seen from above and then from the side as a pyramid. The pyramid then parts into six layers, shown from the tip down, and closes back into one.",
   turnHint: "Drag to turn it",
   turnKeys: "Turn it with the left and right arrow keys.",
 };
@@ -115,13 +118,16 @@ const ar: StoryCopy = {
     kicker: "كوانتكس",
     place: "بيروت",
     title: ["يبدو وكأنه ", "سحر."],
-    body: "مرّر للأسفل، وسنريك حقيقته.",
+    body: "تبني كوانتكس ذكاءً اصطناعياً يقرأ مستنداتك، ويجيب عملاءك، ويبقى تحت سيطرتك.",
+    cta: "احجز مكالمة 15 دقيقة",
+    work: "شاهد ما بنيناه",
+    cue: "مرّر لترى كيف يعمل",
   },
   turn: {
     kicker: "أدِره",
     note: "17 حلقة · 7.8%",
     title: ["لكنه ", "هندسة."],
-    body: "سبع عشرة حلقة وقاعدة واحدة: كل زاوية تقع على بُعد 7.8% من طول ضلع الحلقة التي قبلها. ومن الجانب، الشعار هرم.",
+    body: "حين يدقّق نظامٌ عنك، عليه أن يُظهر طريقة عمله: من أين جاءت النتيجة، وأي قاعدة طُبّقت، ومن وافق عليها. والشعار يتبع قاعدة واحدة أيضاً: كل زاوية تقع على بُعد 7.8% من طول ضلع الحلقة التي قبلها.",
   },
   stack: {
     kicker: "البنية",
@@ -130,52 +136,52 @@ const ar: StoryCopy = {
   },
   layers: [
     {
-      slug: "custom-system-architectures",
-      name: "تصميم الأنظمة",
-      title: ["خطة قبل أول سطر من الكود.", ""],
-      body: "خطة واضحة للتقنية التي تقوم عليها أعمالك، مبنية لتنمو معك.",
+      slug: "custom-intelligent-chatbots",
+      name: "المساعدات الذكية",
+      title: ["لا يكتفي بالدردشة. بل ", "يحجز الطاولة."],
+      body: "يجيب العملاء على واتساب وموقعك من أسعارك وسياساتك، ثم يحوّل المحادثة إليك حين يلزم.",
     },
     {
-      slug: "high-converting-websites",
-      name: "المواقع",
-      title: ["سريع على الهاتف الذي ", "يحمله عميلك فعلاً."],
-      body: "مواقع سريعة وواضحة، مصممة لتحويل الزوار إلى طلبات.",
-    },
-    {
-      slug: "seo",
-      name: "تحسين الظهور على Google",
-      title: ["يجدك من ", "يبحث عنك أصلاً."],
-      body: "نصلح ما يعيق موقعك على Google، ليجدك العملاء المناسبون.",
+      slug: "business-process-automation",
+      name: "الأتمتة",
+      title: ["يُكتب مرة واحدة. ", "ويصحّ في كل مكان."],
+      body: "الطلبات والفواتير والموافقات تتنقل بين أدواتك دون أن ينسخها أحد.",
     },
     {
       slug: "custom-software-development",
       name: "برمجيات مخصصة",
       title: ["مبنية على طريقة عملك.", ""],
-      body: "تطبيقات وبوابات مصممة على طريقة عمل شركتك، لا العكس.",
+      body: "بوابات وأدوات داخلية للعمل الذي لا يناسبه أي منتج جاهز.",
     },
     {
-      slug: "business-process-automation",
-      name: "الأتمتة",
-      title: ["العمل المتكرر، ", "يُنجز عنك."],
-      body: "المهام المتكررة تُنجز تلقائياً، ليذهب وقت فريقك إلى العملاء.",
+      slug: "custom-system-architectures",
+      name: "تصميم الأنظمة",
+      title: ["خطة قبل أول سطر من الكود.", ""],
+      body: "نرسم ما لديك، ونحدد ما سينكسر أولاً، ونرتّب ما يجب بناؤه.",
     },
     {
-      slug: "custom-intelligent-chatbots",
-      name: "المساعدات الذكية",
-      title: ["لا يدردش. بل ", "يحجز الطاولة."],
-      body: "مساعدات تعرف أعمالك، تجيب عملاءك على موقعك وعلى واتساب، وتحوّل المحادثة إليك حين يلزم شخص.",
+      slug: "high-converting-websites",
+      name: "المواقع",
+      title: ["سريع على الهاتف الذي ", "يحمله عميلك فعلاً."],
+      body: "صفحات واضحة تقول ما تقدّمه وتسهّل الاتصال أو المراسلة أو طلب عرض سعر.",
+    },
+    {
+      slug: "seo",
+      name: "تحسين الظهور على Google",
+      title: ["يجدك من ", "يبحث عنك أصلاً."],
+      body: "نصلح ما يُبقي موقعك خارج Google وإجابات الذكاء الاصطناعي، بدءاً بالأهم.",
     },
   ],
   start: {
     kicker: "ابدأ",
     note: "نرد خلال 24 ساعة",
-    title: ["إن نجح هنا، ينجح ", "في أي مكان."],
-    body: "مواقع ومساعدات ذكية وبرمجيات، تُبنى في بيروت.",
-    cta: "ابدأ مشروعاً",
-    whatsapp: "واتساب",
+    title: ["أي عمل لا ينبغي أن يُنجزه أحد ", "يدوياً؟"],
+    body: "أخبرنا في سطرين. ستسمع خلال 24 ساعة ممّن سيبنيه، حتى لو رأينا أنك لا تحتاج إلينا.",
+    cta: "احجز مكالمة 15 دقيقة",
+    project: "ابدأ مشروعاً",
   },
   sculptureLabel:
-    "شعار كوانتكس: سبعة عشر مثلثاً من الكروم، يُرى من الأعلى ثم من الجانب كهرم من ست طبقات، تعود في النهاية هرماً واحداً.",
+    "شعار كوانتكس: سبعة عشر مثلثاً من الكروم، يُرى من الأعلى ثم من الجانب كهرم. ثم ينفصل الهرم إلى ست طبقات تُعرض من القمة نزولاً، وتعود هرماً واحداً.",
   turnHint: "اسحبه لتدويره",
   turnKeys: "أدِره بمفتاحَي السهم الأيمن والأيسر.",
 };
@@ -185,13 +191,16 @@ const fr: StoryCopy = {
     kicker: "Quantex",
     place: "Beyrouth",
     title: ["On dirait de la ", "magie."],
-    body: "Faites défiler : on vous montre ce que c'est vraiment.",
+    body: "Quantex crée une IA qui lit vos documents, répond à vos clients et reste sous votre contrôle.",
+    cta: "Réserver un appel de 15 minutes",
+    work: "Voir nos réalisations",
+    cue: "Faites défiler pour voir comment ça marche",
   },
   turn: {
     kicker: "Tournez-le",
     note: "17 anneaux · 7,8 %",
     title: ["Et c'est de l'", "ingénierie."],
-    body: "Dix-sept anneaux, une seule règle : chaque coin se place à 7,8 % le long du côté de l'anneau précédent. Vu de côté, le logo est une pyramide.",
+    body: "Quand un système vérifie à votre place, il doit montrer son raisonnement : d'où vient un résultat, quelle règle a été appliquée et qui l'a validé. Le logo suit lui aussi une seule règle : chaque coin se place à 7,8 % le long du côté de l'anneau précédent.",
   },
   stack: {
     kicker: "La pile",
@@ -200,52 +209,52 @@ const fr: StoryCopy = {
   },
   layers: [
     {
-      slug: "custom-system-architectures",
-      name: "Conception de systèmes",
-      title: ["Un plan avant la première ligne de code.", ""],
-      body: "Un plan clair pour la technologie de votre entreprise, pensé pour grandir avec vous.",
+      slug: "custom-intelligent-chatbots",
+      name: "Assistants IA",
+      title: ["Il ne se contente pas de bavarder. Il ", "réserve la table."],
+      body: "Il répond aux clients sur WhatsApp et sur votre site à partir de vos prix et de vos règles, puis vous passe la conversation quand il le faut.",
     },
     {
-      slug: "high-converting-websites",
-      name: "Sites web",
-      title: ["Rapide sur le téléphone que vos clients ", "ont vraiment."],
-      body: "Des sites rapides et clairs, conçus pour transformer les visiteurs en demandes.",
-    },
-    {
-      slug: "seo",
-      name: "SEO",
-      title: ["Trouvé par ceux qui ", "cherchent déjà."],
-      body: "Nous corrigeons ce qui freine votre site sur Google, pour que les bons clients vous trouvent.",
+      slug: "business-process-automation",
+      name: "Automatisation",
+      title: ["Saisi une fois. ", "Juste partout."],
+      body: "Commandes, factures et validations passent d'un outil à l'autre sans que personne ne les recopie.",
     },
     {
       slug: "custom-software-development",
       name: "Logiciels sur mesure",
       title: ["Construit autour de votre façon de travailler.", ""],
-      body: "Applications et portails pensés selon le fonctionnement de votre entreprise, et pas l'inverse.",
+      body: "Portails et outils internes pour le processus qu'aucun produit du commerce ne couvre.",
     },
     {
-      slug: "business-process-automation",
-      name: "Automatisation",
-      title: ["Le travail répétitif, ", "fait pour vous."],
-      body: "Les tâches répétitives se font toutes seules, et le temps de votre équipe va aux clients.",
+      slug: "custom-system-architectures",
+      name: "Conception de systèmes",
+      title: ["Un plan avant la première ligne de code.", ""],
+      body: "Nous cartographions l'existant, repérons ce qui cassera en premier et établissons quoi construire, dans l'ordre.",
     },
     {
-      slug: "custom-intelligent-chatbots",
-      name: "Assistants IA",
-      title: ["Il ne bavarde pas. Il ", "réserve la table."],
-      body: "Des assistants qui connaissent votre entreprise, répondent à vos clients sur votre site et sur WhatsApp, et vous passent la main quand il faut une personne.",
+      slug: "high-converting-websites",
+      name: "Sites web",
+      title: ["Rapide sur le téléphone que vos clients ", "ont vraiment."],
+      body: "Des pages claires qui disent ce que vous faites et facilitent l'appel, le message ou la demande de devis.",
+    },
+    {
+      slug: "seo",
+      name: "SEO",
+      title: ["Trouvé par ceux qui ", "cherchent déjà."],
+      body: "Nous corrigeons ce qui écarte votre site de Google et des réponses des IA, en commençant par l'essentiel.",
     },
   ],
   start: {
     kicker: "Démarrer",
     note: "Réponse sous 24 h",
-    title: ["Si ça marche ici, ça marche ", "partout."],
-    body: "Sites web, assistants IA et logiciels, conçus à Beyrouth.",
-    cta: "Démarrer un projet",
-    whatsapp: "WhatsApp",
+    title: ["Quelle tâche ne devrait plus être faite ", "à la main ?"],
+    body: "Dites-le-nous en deux lignes. Vous aurez une réponse sous 24 heures de la personne qui le construirait, y compris si nous pensons que vous n'avez pas besoin de nous.",
+    cta: "Réserver un appel de 15 minutes",
+    project: "Démarrer un projet",
   },
   sculptureLabel:
-    "Le logo Quantex, dix-sept triangles de chrome imbriqués, vu de dessus puis de côté comme une pyramide de six couches, qui se referme à la fin en une seule pyramide.",
+    "Le logo Quantex, dix-sept triangles de chrome imbriqués, vu de dessus puis de côté comme une pyramide. La pyramide se sépare ensuite en six couches, montrées du sommet vers la base, puis se referme.",
   turnHint: "Faites-le tourner",
   turnKeys: "Faites-le tourner avec les flèches gauche et droite.",
 };

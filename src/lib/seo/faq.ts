@@ -1,5 +1,3 @@
-import { CONTACT } from "@/lib/site/contact";
-
 export type FaqItem = {
   question: string;
   answer: string;
@@ -9,40 +7,36 @@ export const SITE_FAQ: FaqItem[] = [
   {
     question: "What does Quantex do?",
     answer:
-      "Quantex is a Beirut studio. We build websites that turn visitors into customers, AI assistants that answer customer questions on your website and WhatsApp, and the custom software, automation and search work behind your business. We work with companies in Lebanon and abroad.",
+      "We build AI systems, automation, custom software and websites. Our main focus is work where a wrong answer is expensive: checking documents, applying rules and answering customers accurately.",
   },
   {
-    question: "Who is behind Quantex?",
+    question: "Who will I work with?",
     answer:
-      "Quantex is led by its founder, Abbas Hachem, a full-stack developer. When you get in touch, you speak directly with him throughout the project.",
+      "Abbas Hachem, the founder. He scopes the project, leads the build and answers your messages.",
   },
   {
-    question: "What services does Quantex offer?",
+    question: "Can the AI run on our own servers?",
     answer:
-      "Six services: websites, AI assistants and chatbots, business automation, custom software, search visibility (SEO), and system design. You can choose one or combine several.",
+      "Yes. For sensitive work we can run the model and the data on a machine inside your building, with nothing sent to an outside AI service.",
   },
   {
-    question: "How do I contact Quantex?",
-    answer: `Use the contact page at quantexai.solutions/contact, email ${CONTACT.email}, or message us on WhatsApp. We reply within 24 hours.`,
-  },
-  {
-    question: "Where is Quantex based?",
+    question: "Will the AI make things up?",
     answer:
-      "Quantex is based in Beirut, Lebanon, and works with clients locally and remotely across the Middle East and worldwide.",
-  },
-  {
-    question: "Can Quantex build a chatbot for WhatsApp?",
-    answer:
-      "Yes. We build assistants trained on your own information, such as your products, prices and policies. They reply on WhatsApp, your website, or both, and hand the conversation to a real person when needed.",
+      "Any AI model can. We limit it by having it answer from your information, using fixed rules for decisions, testing difficult cases before launch and passing uncertain ones to a person.",
   },
   {
     question: "Will I own what you build?",
     answer:
-      "For websites and custom software, yes: the code, domain, accounts and content are handed over to you. AI assistants are a monthly service that we host, and your content and conversation records remain yours.",
+      "For websites and custom software, yes: code, domain, accounts and content. Assistants are a monthly service that we host, and your content and conversation records remain yours.",
   },
   {
-    question: "Which tools and technologies do you use?",
+    question: "What does it cost?",
     answer:
-      "We pick the right tools for each project instead of forcing every client onto the same setup. You will always know what is being used.",
+      "Websites start at $700, SEO at $250 a month and assistants at $120 a month plus setup. Automation and custom software get a fixed quote after a short call.",
+  },
+  {
+    question: "Do you work outside Lebanon?",
+    answer:
+      "Yes. We are based in Beirut and work remotely with clients abroad.",
   },
 ];

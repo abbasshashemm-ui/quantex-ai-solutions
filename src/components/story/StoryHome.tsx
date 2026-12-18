@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { CONVERSION_EVENTS } from "@/lib/analytics/events";
 import { localePath } from "@/lib/i18n";
-import { CONTACT } from "@/lib/site/contact";
+import { WORK_PATH } from "@/lib/projects/work";
+import { BOOK_MESSAGE } from "@/lib/services/copy";
+import { bookCallHref } from "@/lib/site/contact";
 import { getStoryCopy, type StoryLine } from "@/lib/story/content";
 import { getStoryProof, type ProofLine } from "@/lib/story/proof";
 import { PaintProof } from "./PaintProof";
@@ -67,14 +69,17 @@ export function StoryHome({ lang }: Props) {
   const proof = getStoryProof(lang);
   const rtl = lang === "ar";
   const path = (p: string) => (lang === "en" ? p : localePath(lang, p));
+  const arrow = rtl ? "←" : "→";
+  const book = bookCallHref(BOOK_MESSAGE[lang]);
 
   return (
     <StoryStage rtl={rtl} sculptureLabel={c.sculptureLabel} turnHint={c.turnHint} turnKeys={c.turnKeys}>
+      {/* The scene numbers its layers from the base up; the story counts them from the tip down. */}
       <ol className="story__labels" aria-hidden>
-        {c.layers.map((layer, k) => (
+        {[...c.layers].reverse().map((layer, k) => (
           <li key={layer.slug} className="story__label" data-layer-label>
             <span className="story__label-in">
-              <span>{String(k + 1).padStart(2, "0")}</span> {layer.name}
+              <span>{String(c.layers.length - k).padStart(2, "0")}</span> {layer.name}
             </span>
           </li>
         ))}
@@ -87,6 +92,23 @@ export function StoryHome({ lang }: Props) {
             <Line line={c.intro.title} />
           </h1>
           <p className="story__body">{c.intro.body}</p>
+          <div className="story__actions">
+            <a
+              href={book}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-primary"
+              data-interactive
+              data-conversion={CONVERSION_EVENTS.BOOK_CALL_CLICK}
+              data-conversion-location="story_hero"
+            >
+              {c.intro.cta}
+            </a>
+            <Link href={lang === "ar" ? WORK_PATH.ar : WORK_PATH.en} className="btn-secondary" data-interactive>
+              {c.intro.work}
+            </Link>
+          </div>
+          <p className="story__cue">{c.intro.cue}</p>
         </div>
 
         <div className="story__chapter" data-chapter="turn">
@@ -113,7 +135,7 @@ export function StoryHome({ lang }: Props) {
             <p className="story__body">{layer.body}</p>
             <Proof lines={proof.layers[layer.slug]} path={path} />
             <Link className="story__more" href={path(`/services/${layer.slug}`)} data-interactive>
-              {layer.name} {rtl ? "←" : "→"}
+              {layer.name} {arrow}
             </Link>
           </div>
         ))}
@@ -125,26 +147,26 @@ export function StoryHome({ lang }: Props) {
           </h2>
           <p className="story__body">{c.start.body}</p>
           <div className="story__actions">
+            <a
+              href={book}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-primary"
+              data-interactive
+              data-conversion={CONVERSION_EVENTS.BOOK_CALL_CLICK}
+              data-conversion-location="story"
+            >
+              {c.start.cta}
+            </a>
             <Link
               href={path("/contact")}
-              className="btn-primary"
+              className="btn-secondary"
               data-interactive
               data-conversion={CONVERSION_EVENTS.CTA_CLICK}
               data-conversion-location="story"
             >
-              {c.start.cta}
+              {c.start.project}
             </Link>
-            <a
-              href={CONTACT.whatsapp}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-secondary"
-              data-interactive
-              data-conversion={CONVERSION_EVENTS.WHATSAPP_CLICK}
-              data-conversion-location="story"
-            >
-              {c.start.whatsapp}
-            </a>
           </div>
         </div>
       </div>

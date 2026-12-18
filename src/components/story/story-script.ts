@@ -96,6 +96,9 @@ export const CHAPTERS = {
   start: [0.885, 1],
 } as const;
 
+/** The layer a services chapter shows: the story walks the pyramid from its tip down. */
+export const chapterLayer = (chapter: number) => LAYER_COUNT - 1 - chapter;
+
 /** Which mark on the progress rail is lit. */
 export function railStep(p: number) {
   if (p < 0.11) return 0;
@@ -131,15 +134,17 @@ export type StoryPose = {
 
 type Key = readonly [p: number, el: number, az: number, d: number, ty: number, open: number, split: number, mix: number, focus: number];
 
+const TOP = LAYER_COUNT - 1;
 const KEYS: Key[] = [
-  [0, 89.5, 0, 4.9, 0, 0, 0, 0, 0],
-  [0.1, 89.5, 0, 4.9, 0, 0, 0, 0, 0],
-  [0.27, 13, -38, 6, 0.62, 1, 0, 0, 0],
-  [0.33, 10, -30, 8.2, 1.45, 1, 1, 0, 0],
+  [0, 89.5, 0, 4.9, 0, 0, 0, 0, TOP],
+  [0.1, 89.5, 0, 4.9, 0, 0, 0, 0, TOP],
+  [0.27, 13, -38, 6, 0.62, 1, 0, 0, TOP],
+  [0.33, 10, -30, 8.2, 1.45, 1, 1, 0, TOP],
 ];
-for (let k = 0; k < LAYER_COUNT; k++) {
-  const [a, b] = CHAPTERS.layers[k];
-  const az = -24 + k * 11;
+for (let chapter = 0; chapter < LAYER_COUNT; chapter++) {
+  const [a, b] = CHAPTERS.layers[chapter];
+  const k = chapterLayer(chapter);
+  const az = -24 + chapter * 11;
   // Higher over the small layers, so a small triangle still reads as one.
   const el = 9 + 2.5 * k;
   const d = layerDistance(k);
@@ -148,10 +153,10 @@ for (let k = 0; k < LAYER_COUNT; k++) {
 }
 // The close: the layers rejoin into one pyramid as the camera comes round to it.
 KEYS.push(
-  [0.89, 14, 30, 8.4, 1.45, 1, 1, 0, 5],
-  [0.925, 16, 16, 7.4, 0.7, 1, 0, 0, 5],
-  [0.985, 18, 4, 6.6, 0.62, 1, 0, 0, 5],
-  [1, 18, 4, 6.6, 0.62, 1, 0, 0, 5],
+  [0.89, 14, 30, 8.4, 1.45, 1, 1, 0, 0],
+  [0.925, 16, 16, 7.4, 0.7, 1, 0, 0, 0],
+  [0.985, 18, 4, 6.6, 0.62, 1, 0, 0, 0],
+  [1, 18, 4, 6.6, 0.62, 1, 0, 0, 0],
 );
 
 export function poseAt(p: number): StoryPose {
