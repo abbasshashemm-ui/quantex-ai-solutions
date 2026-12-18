@@ -3338,18 +3338,52 @@ h3 em,
 }
 
 /*
- * ——— Grain ———
- * A still 4 KB tile over everything, so large charcoal areas stop looking
- * flat and digital. Still on purpose: moving grain repaints every frame.
+ * ——— Atmosphere ———
+ * Two still layers over every page.
+ *
+ * The first darkens the edges of the screen and lets a little light fall from
+ * the top. It lies over the page and its scenes but under the header, the menu
+ * and the fixed controls, so those keep their full strength.
+ *
+ * The second is film grain. Blended as overlay it varies whatever is under it,
+ * so black stays black and white text stays white; laid on plainly it would
+ * turn the page grey, which is why browsers without the blend get a trace of
+ * it and no more. Still on purpose: moving grain repaints every frame.
  */
+html::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  background:
+    radial-gradient(70% 50% at 50% -12%, rgb(255 255 255 / 0.06), transparent 65%),
+    radial-gradient(108% 84% at 50% 44%, transparent 30%, rgb(0 0 0 / 0.72) 100%);
+}
+
 body::after {
   content: "";
   position: fixed;
   inset: 0;
   z-index: 90;
   pointer-events: none;
-  background: url("/grain.png") repeat;
-  opacity: 0.03;
+  background: url("/grain-film.png") repeat;
+  background-size: 192px;
+  opacity: 0.04;
+}
+
+@supports (mix-blend-mode: overlay) {
+  body::after {
+    opacity: 0.62;
+    mix-blend-mode: overlay;
+  }
+}
+
+@media (prefers-contrast: more), (forced-colors: active), print {
+  html::before,
+  body::after {
+    display: none;
+  }
 }
 
 /*
