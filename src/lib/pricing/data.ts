@@ -175,6 +175,12 @@ export const CUSTOM_SCOPES = [
     slug: "custom-system-architectures",
     text: "Scoped to your systems and goals, with a fixed quote up front.",
   },
+  {
+    title: "Workflow audit",
+    slug: "workflow-audit",
+    href: "/insights/two-week-ai-pilot",
+    text: "Two weeks, one workflow, a working prototype on your own documents. Fixed fee, credited if you go ahead.",
+  },
 ] as const;
 
 export const PRICING_FAQ = [

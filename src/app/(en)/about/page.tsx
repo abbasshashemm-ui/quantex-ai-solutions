@@ -10,9 +10,9 @@ import {
 export const dynamic = "force-static";
 
 export const metadata: Metadata = createPageMetadata({
-  title: "About",
+  title: "About Quantex | A Beirut AI and Software Studio",
   description:
-    "Quantex is a Beirut studio led by its founder, Abbas Hachem. We build websites, AI assistants, custom software and automation, and you work directly with the person building them.",
+    "Quantex is a Beirut studio founded by Abbas Hachem. We build private AI, automation, custom software and websites, and you work with the person who builds them.",
   path: "/about",
   languages: {
     en: absoluteUrl("/about"),

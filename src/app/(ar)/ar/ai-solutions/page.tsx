@@ -13,12 +13,12 @@ import {
 
 export const dynamic = "force-static";
 
-const TITLE = "حلول الذكاء الاصطناعي في لبنان والعالم";
+const TITLE = "حلول الذكاء الاصطناعي للأعمال: ذكاء خاص ومساعدون وأتمتة | كوانتكس";
 
 export const metadata: Metadata = createPageMetadata({
   title: TITLE,
   description:
-    "حلول الذكاء الاصطناعي للأعمال: روبوتات دردشة ذكية ومساعدون على واتساب وأتمتة وأنظمة مخصصة. تبنيها كوانتكس في بيروت للشركات في لبنان والعالم.",
+    "ذكاء اصطناعي يدقّق المستندات ويجيب العملاء ويزيل العمل المتكرر. يُبنى في بيروت، ويستطيع العمل على خوادمك أنت.",
   path: AI_SOLUTIONS_AR_PATH,
   locale: "ar_LB",
   languages: {

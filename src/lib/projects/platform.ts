@@ -98,7 +98,7 @@ export const PLATFORM = {
     body: "The checking engine, the portal and the interpretation layer work today. The platform is in development, with the remaining work focused on the regulatory rulings and data it depends on and on going live. The client is not named here.",
   },
   cta: {
-    title: "Need AI for regulated or high-stakes work?",
-    lead: "We build systems that explain their working, never guess, and keep a person in charge. Tell us what you need to check, review or automate.",
+    title: "Reviewing documents against rules by hand?",
+    lead: "Send us one blank form or public regulation and we'll show you how we'd check it.",
   },
 } as const;

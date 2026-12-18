@@ -16,12 +16,12 @@ import {
 
 export const dynamic = "force-static";
 
-const TITLE = "AI Solutions in Lebanon & Worldwide";
+const TITLE = "AI Solutions for Business: Private AI, Assistants, Automation | Quantex";
 
 export const metadata: Metadata = createPageMetadata({
   title: TITLE,
   description:
-    "AI solutions for business: AI chatbots, WhatsApp assistants, automation and custom AI systems. Built by Quantex in Beirut for companies in Lebanon and worldwide.",
+    "AI that checks documents, answers customers and removes repetitive work. Built in Beirut, and able to run on your own servers.",
   path: AI_SOLUTIONS_PATH,
   languages: {
     en: absoluteUrl(AI_SOLUTIONS_PATH),

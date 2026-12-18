@@ -6,39 +6,39 @@ export const FOUNDER = {
 
 export const ABOUT_HERO = {
   eyebrow: "About Quantex",
-  title: "A Beirut studio that builds what it promises",
-  lead: "Quantex is a Beirut studio. We build websites that win customers, AI assistants that answer them, and the software and automation behind your business—and we explain everything in plain language, from the first call.",
+  title: "You work with the person who builds it",
+  lead: "I'm Abbas Hachem, founder of Quantex. I kept seeing the same problems: slow websites, chatbots that invented answers and software nobody could change once the builder left. I started Quantex to build things that keep working after the handover.",
 } as const;
 
 export const ABOUT_STORY = {
   eyebrow: "Background",
   title: "Who is behind Quantex?",
   paragraphs: [
-    "Abbas Hachem started Quantex after years of building software for startups and businesses. The pattern was always the same: plenty of talk about growth, but slow websites, chatbots that gave wrong answers, and systems that were hard to change once the builders had left.",
-    "Quantex is built to break that pattern. We explain things in plain language, test the risky parts early, and hand over work your team can actually run. We choose the right tools for each project instead of forcing every client into the same template.",
+    "Quantex was founded by Abbas Hachem, a full-stack developer, who scopes each project, leads the build and answers your messages.",
+    "We explain things in plain language, test the risky parts early, and hand over work your team can actually run. We choose the right tools for each project instead of forcing every client into the same template.",
   ],
 } as const;
 
 export const ABOUT_VALUES = [
   {
     index: "01",
-    title: "Clear ownership",
-    body: "Websites and custom software are yours: the code, domain, accounts and content are handed over. Hosted services, such as assistants, are labelled as hosted, with the terms in writing.",
+    title: "Straight answers",
+    body: "If a cheaper tool will do the job, we say so.",
   },
   {
     index: "02",
-    title: "A direct line",
-    body: "You talk to the person doing the work, on WhatsApp or email. No account managers, and no waiting for messages to be passed along.",
+    title: "Risk first",
+    body: "We test the part most likely to fail before building the rest.",
   },
   {
     index: "03",
-    title: "A reply within 24 hours",
-    body: "Message us and you get a reply from a real person within 24 hours, not an automatic response.",
+    title: "Clear ownership",
+    body: "Websites and custom software are yours. Hosted services are labelled as hosted, with the terms in writing.",
   },
   {
     index: "04",
-    title: "Honest AI",
-    body: "Our assistants answer only from your information, say so when they don't know, and hand over to a person when it matters.",
+    title: "A person in charge",
+    body: "Our AI shows its evidence and hands uncertain cases to people.",
   },
 ] as const;
 

@@ -2,13 +2,12 @@ import type { LocalizedContact } from "@/lib/i18n/types";
 
 export const CONTACT_EN: LocalizedContact = {
   metaTitle: "Contact",
-  metaDescription: "Start a project with Quantex.",
+  metaDescription: "Tell Quantex what's slowing you down. Two lines are enough: you get a reply within 24 hours with a first step, or an honest no.",
   back: "Home",
   eyebrow: "Contact",
-  title: "Tell us what you need",
-  lead: "We reply within 24 hours.",
-  intro:
-    "A website, an AI assistant, custom software or automation: send a short brief and we'll point you to the right next step.",
+  title: "Tell us what's slowing you down",
+  lead: "Two lines are enough.",
+  intro: "Say what the task is and how often it happens. You'll get a reply within 24 hours with a first step, or an honest no.",
   browsing: "Still browsing?",
   seeBuild: "See what we build",
   aboutStudio: "About the studio",
@@ -31,7 +30,8 @@ export const CONTACT_EN: LocalizedContact = {
     phone: "Phone (optional)",
     phonePlaceholder: "+961 XX XXX XXX",
     message: "Message *",
-    messagePlaceholder: "What do you need, and by when?",
+    messagePlaceholder: 'For example: "We check about 40 contracts a month against the same list, and it takes two people three days."',
+    confidential: "Please don't send confidential documents through this form. We can agree on a safe way to share them first.",
     consent:
       "By submitting, you agree we may use your name, email, phone number, and message to respond to your inquiry. Sending opens WhatsApp, where their privacy terms also apply. See our",
     privacy: "Privacy Policy",

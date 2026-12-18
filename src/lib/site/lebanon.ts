@@ -39,8 +39,8 @@ export const LEBANON_EN: LebanonContent = {
   ],
   schemaName: "AI solutions in Lebanon",
   eyebrow: "AI solutions in Lebanon",
-  title: "AI solutions in Lebanon, built by a Beirut studio",
-  lead: "Quantex builds AI assistants, automation and custom software for businesses across Lebanon: from Beirut and Tripoli to Jounieh, Sidon and Zahle. Everything works in Arabic, English and Arabizi, on WhatsApp and your website, and is trained on your own information.",
+  title: "AI that works the way Lebanon does business",
+  lead: "Your customers write on WhatsApp, switch between Arabic and English and type Arabic in Latin letters. We build and test for that from the start, from a Beirut studio you can call.",
   answer: {
     question: "Who builds AI solutions in Lebanon?",
     answer:
@@ -133,8 +133,8 @@ export const LEBANON_AR: LebanonContent = {
   ],
   schemaName: "حلول الذكاء الاصطناعي في لبنان",
   eyebrow: "حلول الذكاء الاصطناعي في لبنان",
-  title: "حلول الذكاء الاصطناعي في لبنان، من استوديو في بيروت",
-  lead: "تبني كوانتكس مساعدين أذكياء وأتمتة وبرمجيات مخصصة للشركات في أنحاء لبنان: من بيروت وطرابلس إلى جونية وصيدا وزحلة. كل شيء يعمل بالعربية والإنكليزية والعربيزي، على واتساب وموقعك، ومدرَّب على معلوماتك الخاصة.",
+  title: "ذكاء اصطناعي يعمل كما تُدار الأعمال في لبنان",
+  lead: "عملاؤك يكتبون على واتساب، ويتنقلون بين العربية والإنكليزية، ويكتبون العربية بحروف لاتينية. نبني ونختبر لذلك منذ البداية، من استوديو في بيروت تستطيع الاتصال به.",
   answer: {
     question: "من يبني حلول الذكاء الاصطناعي في لبنان؟",
     answer:

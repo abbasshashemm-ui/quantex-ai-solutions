@@ -118,6 +118,8 @@ export type LocalizedContact = {
     phonePlaceholder: string;
     message: string;
     messagePlaceholder: string;
+    /** Under the message box: what not to send through the form. */
+    confidential: string;
     consent: string; // text before the privacy link
     privacy: string; // privacy link label
     submit: string;

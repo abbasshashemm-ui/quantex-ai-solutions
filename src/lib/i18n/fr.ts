@@ -486,43 +486,42 @@ export const FR: LocaleContent = {
   },
 
   about: {
-    metaTitle: "À propos de Quantex | Studio web et IA à Beyrouth",
-    metaDescription:
-      "Quantex est un studio de Beyrouth dirigé par Abbas Hachem. Sites web, assistants IA, logiciels sur mesure et automatisation, avec une ligne directe.",
+    metaTitle: "À propos de Quantex | Studio d'IA et de logiciels à Beyrouth",
+    metaDescription: "Quantex est un studio de Beyrouth fondé par Abbas Hachem : IA privée, automatisation, logiciels sur mesure et sites web, avec la personne qui les construit.",
     back: "Accueil",
     hero: {
       eyebrow: "À propos de Quantex",
-      title: "Un studio de Beyrouth qui tient ses promesses",
-      lead: "Quantex est un studio basé à Beyrouth. Nous créons des sites web qui attirent des clients, des assistants IA qui leur répondent, ainsi que les logiciels et l'automatisation qui soutiennent votre activité, et nous expliquons tout en langage simple, dès le premier appel.",
+      title: "Vous travaillez avec la personne qui construit",
+      lead: "Je suis Abbas Hachem, fondateur de Quantex. Je voyais toujours les mêmes problèmes : des sites lents, des chatbots qui inventaient des réponses et des logiciels que personne ne pouvait modifier une fois leur auteur parti. J'ai créé Quantex pour construire des choses qui continuent de fonctionner après la livraison.",
     },
     story: {
       eyebrow: "Parcours",
       title: "Qui est derrière Quantex ?",
       paragraphs: [
-        "Abbas Hachem a fondé Quantex après des années passées à créer des logiciels pour des start-ups et des entreprises. Le constat était toujours le même : beaucoup de discours sur la croissance, mais des sites lents, des chatbots qui donnaient de mauvaises réponses et des systèmes difficiles à faire évoluer une fois les concepteurs partis.",
-        "Quantex est conçu pour rompre avec ce schéma. Nous expliquons les choses en langage simple, nous testons tôt les points risqués, et nous remettons un travail que votre équipe peut réellement faire fonctionner. Nous choisissons les bons outils pour chaque projet au lieu d'imposer le même modèle à tous les clients.",
+        "Quantex a été fondé par Abbas Hachem, développeur full-stack, qui cadre chaque projet, dirige sa réalisation et répond à vos messages.",
+        "Nous expliquons les choses en langage simple, nous testons tôt les points risqués, et nous remettons un travail que votre équipe peut réellement faire fonctionner. Nous choisissons les bons outils pour chaque projet au lieu d'imposer le même modèle à tous les clients.",
       ],
     },
     values: [
       {
         index: "01",
-        title: "Une propriété claire",
-        body: "Les sites web et les logiciels sur mesure sont à vous : le code, le nom de domaine, les comptes et le contenu vous sont remis. Les services que nous hébergeons, comme les assistants, sont présentés comme tels, avec des conditions écrites.",
+        title: "Des réponses franches",
+        body: "Si un outil moins cher fait l'affaire, nous le disons.",
       },
       {
         index: "02",
-        title: "Une ligne directe",
-        body: "Vous parlez à la personne qui fait le travail, sur WhatsApp ou par e-mail. Pas de chargés de compte, et pas d'attente que les messages soient transmis.",
+        title: "Le risque d'abord",
+        body: "Nous testons la partie la plus susceptible d'échouer avant de construire le reste.",
       },
       {
         index: "03",
-        title: "Une réponse sous 24 heures",
-        body: "Écrivez-nous et vous recevez, sous 24 heures, la réponse d'une vraie personne, pas un message automatique.",
+        title: "Une propriété claire",
+        body: "Les sites web et les logiciels sur mesure sont à vous. Les services hébergés sont présentés comme tels, avec des conditions écrites.",
       },
       {
         index: "04",
-        title: "Une IA honnête",
-        body: "Nos assistants ne répondent qu'à partir de vos informations, le disent quand ils ne savent pas, et passent la main à une personne quand c'est important.",
+        title: "Une personne aux commandes",
+        body: "Notre IA montre ses preuves et confie les cas incertains à des personnes.",
       },
     ],
     capabilities: {
@@ -545,10 +544,9 @@ export const FR: LocaleContent = {
       "Écrivez à Quantex pour un site web, un assistant IA, un logiciel sur mesure ou de l'automatisation. Une vraie personne vous répond sous 24 heures.",
     back: "Accueil",
     eyebrow: "Contact",
-    title: "Dites-nous ce dont vous avez besoin",
-    lead: "Nous répondons sous 24 heures.",
-    intro:
-      "Un site web, un assistant IA, un logiciel sur mesure ou de l'automatisation : envoyez un bref message et nous vous indiquerons la prochaine étape.",
+    title: "Dites-nous ce qui vous ralentit",
+    lead: "Deux lignes suffisent.",
+    intro: "Dites-nous quelle est la tâche et à quelle fréquence elle revient. Vous recevrez une réponse sous 24 heures avec une première étape, ou un non franc.",
     browsing: "Vous préférez d'abord explorer ?",
     seeBuild: "Voir ce que nous créons",
     aboutStudio: "À propos du studio",
@@ -572,7 +570,8 @@ export const FR: LocaleContent = {
       phone: "Téléphone (facultatif)",
       phonePlaceholder: "+961 XX XXX XXX",
       message: "Message *",
-      messagePlaceholder: "De quoi avez-vous besoin, et pour quand ?",
+      messagePlaceholder: "Par exemple : « Nous vérifions environ 40 contrats par mois avec la même liste, et cela occupe deux personnes pendant trois jours. »",
+      confidential: "Merci de ne pas envoyer de documents confidentiels par ce formulaire. Nous conviendrons d'abord d'un moyen sûr de les partager.",
       consent:
         "En envoyant ce formulaire, vous acceptez que nous utilisions votre nom, votre e-mail, votre numéro de téléphone et votre message pour répondre à votre demande. L'envoi ouvre WhatsApp, dont les conditions de confidentialité s'appliquent aussi. Consultez notre",
       privacy: "Politique de confidentialité",

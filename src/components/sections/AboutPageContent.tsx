@@ -61,7 +61,7 @@ export function AboutPageContent() {
             id="about-values-heading"
             className="alu-display page-h2 mt-3 max-w-2xl"
           >
-            How do we work with clients?
+            What do we promise?
           </h2>
           <ol className="about-page__values-grid mt-8 grid gap-4 sm:grid-cols-2 sm:gap-5">
             {ABOUT_VALUES.map((item) => (
