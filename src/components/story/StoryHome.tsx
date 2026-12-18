@@ -73,7 +73,7 @@ export function StoryHome({ lang }: Props) {
   const book = bookCallHref(BOOK_MESSAGE[lang]);
 
   return (
-    <StoryStage rtl={rtl} sculptureLabel={c.sculptureLabel} turnHint={c.turnHint} turnKeys={c.turnKeys}>
+    <StoryStage rtl={rtl} sculptureLabel={c.sculptureLabel} markAlt={c.markAlt} turnHint={c.turnHint} turnKeys={c.turnKeys}>
       {/* The scene numbers its layers from the base up; the story counts them from the tip down. */}
       <ol className="story__labels" aria-hidden>
         {[...c.layers].reverse().map((layer, k) => (

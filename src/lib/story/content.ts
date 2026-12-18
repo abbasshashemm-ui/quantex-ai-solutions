@@ -34,6 +34,8 @@ export type StoryCopy = {
   };
   /** Read by screen readers in place of the moving sculpture. */
   sculptureLabel: string;
+  /** What the still picture of the mark shows, for search engines and wherever the picture is shown alone. */
+  markAlt: string;
   /** Shown by the sculpture while it can be turned by hand. */
   turnHint: string;
   /** Read by screen readers once the sculpture can be turned from the keyboard. */
@@ -109,6 +111,7 @@ const en: StoryCopy = {
   },
   sculptureLabel:
     "The Quantex mark, seventeen nested chrome triangles, seen from above and then from the side as a pyramid. The pyramid then parts into six layers, shown from the tip down, and closes back into one.",
+  markAlt: "The Quantex mark: seventeen nested chrome triangles",
   turnHint: "Drag to turn it",
   turnKeys: "Turn it with the left and right arrow keys.",
 };
@@ -182,6 +185,7 @@ const ar: StoryCopy = {
   },
   sculptureLabel:
     "شعار كوانتكس: سبعة عشر مثلثاً من الكروم، يُرى من الأعلى ثم من الجانب كهرم. ثم ينفصل الهرم إلى ست طبقات تُعرض من القمة نزولاً، وتعود هرماً واحداً.",
+  markAlt: "شعار كوانتكس: سبعة عشر مثلثاً متداخلاً من الكروم",
   turnHint: "اسحبه لتدويره",
   turnKeys: "أدِره بمفتاحَي السهم الأيمن والأيسر.",
 };
@@ -255,6 +259,7 @@ const fr: StoryCopy = {
   },
   sculptureLabel:
     "Le logo Quantex, dix-sept triangles de chrome imbriqués, vu de dessus puis de côté comme une pyramide. La pyramide se sépare ensuite en six couches, montrées du sommet vers la base, puis se referme.",
+  markAlt: "Le logo Quantex : dix-sept triangles de chrome imbriqués",
   turnHint: "Faites-le tourner",
   turnKeys: "Faites-le tourner avec les flèches gauche et droite.",
 };
