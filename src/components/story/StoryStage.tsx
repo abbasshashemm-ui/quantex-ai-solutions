@@ -27,6 +27,8 @@ class SceneBoundary extends Component<{ onError: (e: unknown) => void; children:
 type Props = {
   rtl: boolean;
   sculptureLabel: string;
+  /** The still picture's own description. The sculpture's label speaks for both to a screen reader. */
+  markAlt: string;
   /** Shown while the sculpture can be turned by hand, and read out for the keyboard. */
   turnHint: string;
   turnKeys: string;
@@ -52,7 +54,7 @@ const CHAPTER_WINDOWS: Record<string, readonly number[]> = {
  * camera, the copy and the labels from one animation loop. Without JavaScript
  * the same copy reads as an ordinary page (see the .js rules in story.css).
  */
-export function StoryStage({ rtl, sculptureLabel, turnHint, turnKeys, children }: Props) {
+export function StoryStage({ rtl, sculptureLabel, markAlt, turnHint, turnKeys, children }: Props) {
   const root = useRef<HTMLElement>(null);
   const scene = useRef<PyramidScene | null>(null);
   const [mode, setMode] = useState<"poster" | "webgl">("poster");
@@ -436,7 +438,7 @@ export function StoryStage({ rtl, sculptureLabel, turnHint, turnKeys, children }
         >
           <Image
             src="/hero/chrome-mark.webp"
-            alt=""
+            alt={markAlt}
             width={1000}
             height={1000}
             sizes="(max-width: 700px) 72vw, 44vw"

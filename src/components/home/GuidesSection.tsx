@@ -6,14 +6,14 @@ import { PageEyebrow } from "@/components/ui/PageEyebrow";
 import { articlePath, getArticleListing, INSIGHTS_PATH } from "@/lib/articles";
 import { AI_ARTICLE_PATH } from "@/lib/site/ai-in-lebanon";
 
-// Shown in this order; AI search first, then the general guide and industries.
+// Shown in this order: private AI and documents first, then how to test and what it costs, then the general guide.
 const FEATURED = [
-  articlePath("en", "get-recommended-by-chatgpt-and-ai-search"),
-  articlePath("en", "seo-aeo-geo-explained"),
+  articlePath("en", "on-premises-ai-guide"),
+  articlePath("en", "ai-drawing-compliance-checks"),
+  articlePath("en", "ai-document-processing"),
+  articlePath("en", "two-week-ai-pilot"),
+  articlePath("en", "whatsapp-ai-assistant-cost"),
   AI_ARTICLE_PATH,
-  articlePath("en", "ai-for-restaurants-lebanon"),
-  articlePath("en", "ai-for-clinics-lebanon"),
-  articlePath("en", "ai-for-real-estate-lebanon"),
 ];
 
 export function GuidesSection() {
@@ -30,11 +30,11 @@ export function GuidesSection() {
         <div data-reveal>
           <PageEyebrow>Guides</PageEyebrow>
           <h2 id="guides-heading" className="alu-display alu-section__title">
-            AI and search guides
+            Read before you buy
           </h2>
           <p className="alu-lede max-w-2xl">
-            Plain-language guides on using AI in your business and getting found
-            on Google and in AI search like ChatGPT, Gemini and Perplexity.
+            What AI can do for a business, what it costs and where it goes wrong. Written to be useful even if you hire
+            someone else.
           </p>
         </div>
 

@@ -24,19 +24,16 @@ const en: StoryProof = {
   layers: {
     "high-converting-websites": [
       { text: "From ", ltr: "$700" },
-      { text: "You own the site, the code and the domain" },
       { live: "paint", text: "This page: drawn in {s} s on your connection" },
     ],
     seo: [
       { text: "From ", ltr: "$250", after: " a month" },
       { text: "Check your site now", href: "/site-check" },
     ],
-    "custom-software-development": [{ text: "100% yours: code, domain, accounts" }],
-    "custom-intelligent-chatbots": [
-      { text: "Arabic · English · Arabizi" },
-      { text: "Website and WhatsApp, around the clock" },
-      { text: "From ", ltr: "$120", after: " a month" },
-    ],
+    "custom-software-development": [{ text: "You own the code" }],
+    "business-process-automation": [{ text: "Fixed quote after we map the process" }],
+    "custom-system-architectures": [{ text: "Written for managers and engineers" }],
+    "custom-intelligent-chatbots": [{ text: "From ", ltr: "$120", after: " a month" }, { text: "Arabic · English · Arabizi" }],
   },
 };
 
@@ -44,19 +41,16 @@ const ar: StoryProof = {
   layers: {
     "high-converting-websites": [
       { text: "ابتداءً من ", ltr: "$700" },
-      { text: "الموقع والكود والنطاق ملكك" },
       { live: "paint", text: "هذه الصفحة: رُسمت في {s} ث على اتصالك" },
     ],
     seo: [
       { text: "ابتداءً من ", ltr: "$250", after: " شهرياً" },
       { text: "افحص موقعك الآن", href: "/site-check" },
     ],
-    "custom-software-development": [{ text: "ملكك بالكامل: الكود والنطاق والحسابات" }],
-    "custom-intelligent-chatbots": [
-      { text: "العربية · الإنجليزية · العربيزي" },
-      { text: "على موقعك وواتساب، على مدار الساعة" },
-      { text: "ابتداءً من ", ltr: "$120", after: " شهرياً" },
-    ],
+    "custom-software-development": [{ text: "الكود ملكك" }],
+    "business-process-automation": [{ text: "عرض سعر ثابت بعد أن نرسم العملية" }],
+    "custom-system-architectures": [{ text: "مكتوبة للمديرين والمهندسين" }],
+    "custom-intelligent-chatbots": [{ text: "ابتداءً من ", ltr: "$120", after: " شهرياً" }, { text: "العربية · الإنجليزية · العربيزي" }],
   },
 };
 
@@ -64,19 +58,16 @@ const fr: StoryProof = {
   layers: {
     "high-converting-websites": [
       { text: "À partir de ", ltr: "700 $" },
-      { text: "Le site, le code et le domaine sont à vous" },
       { live: "paint", text: "Cette page : affichée en {s} s sur votre connexion" },
     ],
     seo: [
       { text: "À partir de ", ltr: "250 $", after: " par mois" },
       { text: "Testez votre site", href: "/site-check" },
     ],
-    "custom-software-development": [{ text: "100 % à vous : code, domaine, comptes" }],
-    "custom-intelligent-chatbots": [
-      { text: "Arabe · anglais · arabizi" },
-      { text: "Site web et WhatsApp, jour et nuit" },
-      { text: "À partir de ", ltr: "120 $", after: " par mois" },
-    ],
+    "custom-software-development": [{ text: "Le code est à vous" }],
+    "business-process-automation": [{ text: "Devis fixe après avoir cartographié le processus" }],
+    "custom-system-architectures": [{ text: "Écrit pour les dirigeants et les ingénieurs" }],
+    "custom-intelligent-chatbots": [{ text: "À partir de ", ltr: "120 $", after: " par mois" }, { text: "Arabe · anglais · arabizi" }],
   },
 };
 

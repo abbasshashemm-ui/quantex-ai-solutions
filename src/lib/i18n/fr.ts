@@ -1,5 +1,4 @@
 import type { LocaleContent } from "@/lib/i18n/types";
-import { CONTACT } from "@/lib/site/contact";
 
 export const FR: LocaleContent = {
   locale: "fr",
@@ -9,9 +8,8 @@ export const FR: LocaleContent = {
   switcher: { en: "English", ar: "العربية", fr: "Français" },
 
   home: {
-    metaTitle: "Quantex | Sites web et assistants IA à Beyrouth, Liban",
-    metaDescription:
-      "Quantex est un studio de Beyrouth, au Liban. Sites web qui convainquent, assistants IA sur WhatsApp, logiciels sur mesure, automatisation et SEO.",
+    metaTitle: "Quantex | IA privée, automatisation et sites web à Beyrouth",
+    metaDescription: "Quantex crée une IA qui vérifie des documents, répond aux clients et tourne sur vos serveurs s'il le faut. Aussi : automatisation, logiciels et sites web.",
     hero: {
       eyebrow: "Beyrouth · Studio IA",
       headline: ["Sites web.", "Assistants.", "Clients."],
@@ -39,14 +37,13 @@ export const FR: LocaleContent = {
     siteCheck: {
       label: "Outil gratuit · 20 secondes",
       title: "Vos clients et l'IA trouvent-ils votre site ?",
-      text: "Obtenez une note pour Google, la recherche par IA et la vitesse sur mobile, avec une liste de corrections en termes simples.",
-      button: "Analyser mon site gratuitement",
+      text: "Saisissez votre adresse. En 20 secondes environ, vous obtenez des notes pour Google, la recherche par IA et la vitesse sur mobile, avec la liste des corrections.",
+      button: "Analyser mon site",
     },
     aeo: {
       eyebrow: "Le studio",
       title: "Que fait Quantex ?",
-      statement:
-        "Quantex est un studio à Beyrouth. Nous créons des sites qui transforment les visiteurs en clients, et des assistants IA qui répondent à vos clients sur votre site et sur WhatsApp.",
+      statement: "Quantex est un studio basé à Beyrouth. Nous créons une IA qui vérifie des documents, applique des règles et répond aux clients avec exactitude, ainsi que l'automatisation, les logiciels et les sites web qui l'entourent.",
       more: "Notre façon de travailler",
       paragraphs: [
         "Nous créons aussi les logiciels sur mesure, l'automatisation et le travail de référencement qui soutiennent votre activité.",
@@ -106,8 +103,8 @@ export const FR: LocaleContent = {
     },
     guides: {
       eyebrow: "Guides",
-      title: "Guides sur l'IA et la recherche",
-      lede: "Des guides en langage simple pour utiliser l'IA dans votre activité et être trouvé sur Google et dans la recherche par IA, comme ChatGPT, Gemini et Perplexity.",
+      title: "À lire avant d'acheter",
+      lede: "Ce que l'IA peut faire pour une entreprise, ce qu'elle coûte et où elle se trompe. Utile même si vous engagez quelqu'un d'autre.",
       readGuide: "Lire le guide",
       viewAll: "Voir tous les guides (en anglais)",
     },
@@ -119,42 +116,31 @@ export const FR: LocaleContent = {
       items: [
         {
           question: "Que fait Quantex ?",
-          answer:
-            "Quantex est un studio basé à Beyrouth. Nous créons des sites web qui transforment les visiteurs en clients, des assistants IA qui répondent aux questions de vos clients sur votre site et sur WhatsApp, ainsi que les logiciels sur mesure, l'automatisation et le travail de référencement qui soutiennent votre activité. Nous travaillons avec des entreprises au Liban et à l'étranger.",
+          answer: "Nous créons des systèmes d'IA, de l'automatisation, des logiciels sur mesure et des sites web. Notre priorité : le travail où une mauvaise réponse coûte cher, comme vérifier des documents, appliquer des règles et répondre aux clients avec exactitude.",
         },
         {
-          question: "Qui est derrière Quantex ?",
-          answer:
-            "Quantex est dirigé par son fondateur, Abbas Hachem, développeur full-stack. Lorsque vous nous contactez, vous échangez directement avec lui tout au long du projet.",
+          question: "Avec qui vais-je travailler ?",
+          answer: "Avec Abbas Hachem, le fondateur. Il cadre le projet, dirige la réalisation et répond à vos messages.",
         },
         {
-          question: "Quels services propose Quantex ?",
-          answer:
-            "Six services : sites web, assistants IA et chatbots, automatisation des processus, logiciels sur mesure, visibilité dans les moteurs de recherche (SEO) et conception de systèmes. Vous pouvez en choisir un ou en combiner plusieurs.",
+          question: "L'IA peut-elle fonctionner sur nos propres serveurs ?",
+          answer: "Oui. Pour les travaux sensibles, nous pouvons faire tourner le modèle et les données sur une machine dans vos locaux, sans rien envoyer à un service d'IA extérieur.",
         },
         {
-          question: "Comment contacter Quantex ?",
-          answer: `Utilisez la page de contact quantexai.solutions/contact, écrivez à ${CONTACT.email}, ou envoyez-nous un message sur WhatsApp. Nous répondons sous 24 heures.`,
-        },
-        {
-          question: "Où est basé Quantex ?",
-          answer:
-            "Quantex est basé à Beyrouth, au Liban, et travaille avec des clients sur place et à distance, au Moyen-Orient et dans le monde entier.",
-        },
-        {
-          question: "Quantex peut-il créer un chatbot pour WhatsApp ?",
-          answer:
-            "Oui. Nous créons des assistants formés sur vos propres informations, comme vos produits, vos prix et vos règles. Ils répondent sur WhatsApp, sur votre site, ou les deux, et passent la conversation à une vraie personne quand c'est nécessaire.",
+          question: "L'IA va-t-elle inventer des réponses ?",
+          answer: "N'importe quel modèle d'IA peut le faire. Nous limitons ce risque : elle répond à partir de vos informations, les décisions suivent des règles fixes, les cas difficiles sont testés avant le lancement et les cas incertains sont confiés à une personne.",
         },
         {
           question: "Serai-je propriétaire de ce que vous créez ?",
-          answer:
-            "Pour les sites web et les logiciels sur mesure, oui : le code, le nom de domaine, les comptes et le contenu vous sont remis. Les assistants IA sont un service mensuel que nous hébergeons ; votre contenu et l'historique des conversations restent à vous.",
+          answer: "Pour les sites web et les logiciels sur mesure, oui : le code, le nom de domaine, les comptes et le contenu vous sont remis. Les assistants IA sont un service mensuel que nous hébergeons ; votre contenu et l'historique des conversations restent à vous.",
         },
         {
-          question: "Quels outils et quelles technologies utilisez-vous ?",
-          answer:
-            "Nous choisissons les bons outils pour chaque projet, au lieu d'imposer la même installation à tous les clients. Vous savez toujours ce qui est utilisé.",
+          question: "Combien ça coûte ?",
+          answer: "Les sites web commencent à 700 $, le SEO à 250 $ par mois et les assistants à 120 $ par mois, plus la mise en place. L'automatisation et les logiciels sur mesure font l'objet d'un devis fixe après un court appel.",
+        },
+        {
+          question: "Travaillez-vous hors du Liban ?",
+          answer: "Oui. Nous sommes basés à Beyrouth et travaillons à distance avec des clients à l'étranger.",
         },
       ],
     },

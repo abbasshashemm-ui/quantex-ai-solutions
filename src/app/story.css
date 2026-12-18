@@ -161,6 +161,20 @@
   margin-top: 1.4rem;
 }
 
+/* Under the opening screen's links: what to do next, set like the readouts. */
+.story__cue {
+  margin: 1.5rem 0 0;
+  font: 500 0.6875rem/1.5 var(--font-text), system-ui, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--story-mute);
+}
+.rtl-page .story__cue,
+[dir="rtl"] .story__cue {
+  letter-spacing: 0;
+  font: 600 0.75rem/1.6 var(--font-arabic), sans-serif;
+}
+
 .story__more:focus-visible {
   outline: 2px solid var(--story-ink);
   outline-offset: 3px;
@@ -591,6 +605,13 @@
     padding-top: 0.5rem;
   }
   .js .story__proof > li:not(:first-child) {
+    display: none;
+  }
+}
+
+/* A phone on its side has no room for the cue under the links. */
+@media (max-height: 520px) and (min-aspect-ratio: 81/100) {
+  .story__cue {
     display: none;
   }
 }

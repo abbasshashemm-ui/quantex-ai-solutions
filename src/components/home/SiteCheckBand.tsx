@@ -7,8 +7,8 @@ type SiteCheckCopy = { label: string; title: string; text: string; button: strin
 const EN_COPY: SiteCheckCopy = {
   label: "Free tool · 20 seconds",
   title: "Can customers and AI find your website?",
-  text: "Get a score for Google, AI search and mobile speed, with a fix list in plain words.",
-  button: "Check it",
+  text: "Enter your address. In about 20 seconds you get scores for Google, AI search and mobile speed, plus a list of what to fix.",
+  button: "Check my site",
 };
 
 /** The free site check, usable from here: the address goes straight to the tool. */
